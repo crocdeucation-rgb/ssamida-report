@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""쌤이다 총괄보고 빌드: data/*.json -> index.html + reports/YYYY-MM-DD.html
+"""마케팅 총괄보고 빌드: data/*.json -> index.html + reports/YYYY-MM-DD.html
 
 사용법:  python build.py
 데이터 규칙 (data/YYYY-MM-DD.json)
@@ -63,7 +63,7 @@ def page(title, body, prefix):
 <link rel="stylesheet" href="{prefix}assets/style.css?v={CSSV}">
 </head><body>{body}
 <div id="lb" class="lb" hidden><img alt=""></div><script>(function(){{var lb=document.getElementById("lb"),im=lb.querySelector("img");document.addEventListener("click",function(ev){{var a=ev.target.closest("[data-full]");if(a){{ev.preventDefault();im.src=a.getAttribute("data-full");lb.hidden=false;return}}if(!lb.hidden&&ev.target.closest("#lb")){{lb.hidden=true;im.src=""}}}});document.addEventListener("keydown",function(ev){{if(ev.key==="Escape")lb.hidden=true}})}})();</script>
-<footer class="ft">쌤이다 총괄보고 · 아이스캔 그룹 내부용 · 외부 공유 금지</footer>
+<footer class="ft">마케팅 총괄보고 · 아이스캔 그룹 내부용 · 외부 공유 금지</footer>
 </body></html>"""
 
 def issue_html(i, who=None):
@@ -138,10 +138,10 @@ for day in days:
 <div class="cols"><div><h3 class="sec">오늘 한 일 <em>{len(r.get('done',[]))}</em></h3><ul class="list">{dn}</ul></div>
 <div><h3 class="sec">내일 할 일 <em>{len(r.get('todo',[]))}</em></h3><ul class="list">{td}</ul></div></div></section>""")
     body = f"""<header class="hd"><div class="in"><a class="back" href="{P}index.html">← 대시보드</a>
-<div class="kick">쌤이다 총괄보고 · 일일</div><h1>{d(day['date']).year}. {d(day['date']).month}. {d(day['date']).day} ({WD[d(day['date']).weekday()]})</h1>
+<div class="kick">마케팅 총괄보고 · 일일</div><h1>{d(day['date']).year}. {d(day['date']).month}. {d(day['date']).day} ({WD[d(day['date']).weekday()]})</h1>
 <p class="meta">제출 {sub_n} / {len(rs)}명</p><nav class="pnav">{nav}</nav></div></header>
 <main class="in">{''.join(cards)}</main>"""
-    open(os.path.join(ROOT, "reports", day["date"] + ".html"), "w", encoding="utf-8").write(page(f"쌤이다 총괄보고 {day['date']}", body, P))
+    open(os.path.join(ROOT, "reports", day["date"] + ".html"), "w", encoding="utf-8").write(page(f"마케팅 총괄보고 {day['date']}", body, P))
 
 # ---------- 대시보드 ----------
 P = ""
@@ -176,8 +176,8 @@ for x in reversed(days):
             for a, b in t.get("files", []):
                 outs.append(f'<li>{link(a, b, P)}<span>{e(r["name"])} · {md(x["date"])} · {e(t["text"])}</span></li>')
 
-body = f"""<header class="hd"><div class="in"><div class="kick">쌤이다 총괄보고 · Dashboard</div>
-<h1>쌤이다 총괄 현황</h1><p class="meta">기준 {md(latest['date'])} · 보고 {e(', '.join(r['name']+' '+r.get('title','') for r in rs))}</p>{kpi}</div></header>
+body = f"""<header class="hd"><div class="in"><div class="kick">마케팅 총괄보고 · Dashboard</div>
+<h1>마케팅 총괄 현황</h1><p class="meta">기준 {md(latest['date'])} · 보고 {e(', '.join(r['name']+' '+r.get('title','') for r in rs))}</p>{kpi}</div></header>
 <main class="in">
 <h3 class="sec big">할 일 <em>{len(open_todos)}</em><a class="more" href="reports/{latest['date']}.html">{md(latest['date'])} 보고 전체 →</a></h3>
 <div class="boards">{''.join(boards)}</div>
@@ -185,7 +185,7 @@ body = f"""<header class="hd"><div class="in"><div class="kick">쌤이다 총괄
 <div class="cols2"><div><h3 class="sec big">일자별 보고</h3><ul class="hist">{hist}</ul></div>
 <div><h3 class="sec big">산출물</h3><ul class="outs">{''.join(outs)}</ul></div></div>
 </main>"""
-open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(page("쌤이다 총괄보고", body, P))
+open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(page("마케팅 총괄보고", body, P))
 print("built:", len(days), "day(s),", len(open_todos), "open todos")
 
 # ---------- 산출물 HTML 모바일 보정 (갤럭시 폴드 커버/메인 화면) ----------
