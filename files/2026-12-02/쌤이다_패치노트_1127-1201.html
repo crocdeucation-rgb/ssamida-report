@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>쌤이다 패치노트 11/27–12/1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 운영 기록 — 담담하게, 무엇이 바뀌었고 어디서 확인하는지
+   IDEA: 출고 전표 묶음 — 패치마다 번호 도장, 상태 도장(적용/대기)
+   PICTURE: 첫 화면의 세션별 패치 수 막대 + 오늘 할 일 3줄
+   COLOUR and TYPE: 쌤이다 라임 #C6F432 · 잉크 #171A14 · 종이 흰색, 경고 주황 / IBM Plex Sans KR 네 크기
+   LAYOUT: 상단 요약 밴드 → 세션별 표(모바일은 카드로 쌓기) → 남은 일 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121410);--ink:light-dark(#171A14,#ECEFE6);--sub:light-dark(#5E6559,#A7AE9F);--line:light-dark(#E3E6DD,#2C3027);--lime:#C6F432;--band:light-dark(#171A14,#0B0C09);--warn:light-dark(#B8453C,#FF8A7A);--soft:light-dark(#F5F7F0,#1B1E17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+header.band{background:var(--band);color:#F2F5EA}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.08;margin:0 0 10px;text-wrap:balance;font-weight:700}
+h2{font-size:24px;line-height:1.2;margin:0 0 6px}
+h3{font-size:17px;margin:22px 0 8px}
+.lead{color:#C9CFC0;max-width:62ch;margin:0}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:end}
+.bars{display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 2.6em;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:22px;border-radius:5px;background:var(--lime)}
+.bar b{text-align:right;font-size:18px}
+.bar span{color:#C9CFC0}
+.todo{margin-top:22px;border-top:1px solid #343a2e;padding-top:14px;font-size:14px;color:#DDE3D3}
+.todo b{color:var(--lime)}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);white-space:nowrap}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:7px;background:var(--soft)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+.sec-h{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:12px}
+.sec-h p{margin:0;color:var(--sub);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;font-size:13px;color:var(--sub);font-weight:600;border-bottom:1.5px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:10px;vertical-align:top}
+td.id{white-space:nowrap;font-weight:700}
+td.id code{background:var(--lime);color:#171A14;border-radius:5px;padding:2px 7px;font-size:13px}
+.st{white-space:nowrap;font-size:12.5px;font-weight:700;border-radius:6px;padding:2px 8px;display:inline-block}
+.ok{background:light-dark(#E6F4D7,#24361a);color:light-dark(#2F5D12,#B9E58E)}
+.wait{background:light-dark(#FFF0D9,#3a2b12);color:light-dark(#8A5600,#F5C46B)}
+.drop{background:light-dark(#EEF0EA,#26291f);color:var(--sub);text-decoration:line-through}
+td small{display:block;color:var(--sub);font-size:13px;margin-top:3px}
+.note{background:var(--soft);border-radius:10px;padding:14px 16px;font-size:14.5px;margin:14px 0}
+.note b{color:var(--warn)}
+ul.plain{margin:6px 0 0;padding-left:1.1em}
+ul.plain li{margin:4px 0}
+footer{color:var(--sub);font-size:13px}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:5.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5em;margin-inline-start:-5.5em;color:var(--sub);font-size:12px;font-weight:600}.stack td:empty{display:none}.bar{grid-template-columns:7.5em minmax(0,1fr) 2.2em}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<!--ssr-mobile--><meta name="robots" content="noindex,nofollow,noarchive"><style>@media(max-width:900px){html{-webkit-text-size-adjust:100%}
+img,video,svg{max-width:100%;height:auto}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+pre,code{white-space:pre-wrap;word-break:break-all}}</style></head>
+<body>
+<header class="band"><div class="wrap top">
+ <div>
+  <h1>쌤이다 패치노트<br>11/27 – 12/1</h1>
+  <p class="lead">리드 보드를 상태 하나로 다시 짰고, 30분·주1회 수강권을 열었고, 11/29부터 멈춰 있던 알림톡 결과 수신을 복구했어요. 아래는 세션별 패치 전부와 서버 적용 상태입니다.</p>
+ </div>
+ <div>
+  <div class="bars" id="bars"></div>
+  <div class="todo"><b>먼저 볼 것</b> · 류서현(206) 정규 확정 결과 · 리드 보드 상태 버튼·번호 추가 첫 사용 · 「바로 추가」 오류 문구</div>
+ </div>
+</div></header>
+<nav class="scroll" aria-label="목차"><a href="#today">12/1 저녁 (이 세션)</a><a href="#dev">11/27–12/1 개발 세션</a><a href="#ads">광고·랜딩 세션</a><a href="#db">DB 직접 작업</a><a href="#left">남은 일</a></nav>
+
+<section class="band" id="today"><div class="wrap">
+ <div class="sec-h"><h2>12/1 저녁 — 이 세션</h2><p>패치 10개 · 모두 서버 적용 (적용 출력 sha 일치)</p></div>
+ <table class="stack"><thead><tr><th>패치</th><th>무엇이 바뀌었나</th><th>화면</th><th>상태</th></tr></thead><tbody id="t-today"></tbody></table>
+ <div class="note"><b>알림톡 결과 수신 장애 (11/29 00:00 ~ 12/1 18:49)</b> — 비즈고 결과 묶음에 우리 워커가 보내지 않은(ref 없는) 결과가 섞이면 워커가 묶음 확인을 안 해서, 그 뒤 결과가 전부 멈춰 있었어요. 발송 자체는 계속 나갔고 기록만 비어 있었습니다. bz1 적용 직후 밀린 결과 DELIVERED 58 · 실패 2 · 짝 없는 결과 7건이 한 번에 들어왔어요.</div>
+ <h3>리드 보드 ld12 — 한눈에</h3>
+ <ul class="plain">
+  <li><b>상태 하나</b>: 신규 · 부재(연달아 누를 때만 부재2·3) · 음성 · OFF · 오홀 · 홀딩 · 거절 · 무효 + 자동 시강전환 · 방문전환 · 회원. 옛 값은 화면에서만 새 이름으로 읽음(연락 중→오홀, 우선·오더·방문 취소→홀딩, 종결→거절/무효)</li>
+  <li>상태 버튼 → 아래에 <b>[상태] 메모 [저장]</b> 한 줄 → 최근 기록에 같이 남음. 통계용 통화 기록도 같이 쌓임</li>
+  <li>목록: 탭 = 오늘 할 일·전체·신규 + 상태별 · 20개씩 쪽 · ⚙ 칸 보이기/숨기기(브라우저 저장) · 가로 스크롤 없음 · 통화상대+희망과목 칸 · 이름 옆 경과시간·성적입력 알람 삭제</li>
+  <li>옆 창: 번호마다 통화상대(부·모·학생·직접입력) · 번호 글자를 눌러야 전화 · 앞 아이콘 = 대표번호(알림톡도 대표번호로) · ＋ 추가 / － 삭제</li>
+  <li>고정: 이유·응대 내용 필수 · 시강전환·방문전환·회원이 되면 오늘 할 일에서 자동으로 빠짐</li>
+  <li>메모 글자 제한 300자 → 해제 (전에는 누적 2,000자를 넘으면 오래된 메모가 잘렸음)</li>
+ </ul>
+</div></section>
+
+<section class="band" id="dev" style="background:var(--soft)"><div class="wrap">
+ <div class="sec-h"><h2>11/27 – 12/1 개발 세션 (문서 122)</h2><p>대입지도 · 쌤로그 · 온보딩 · 알림톡 · 리드 보드 · 강사 목록</p></div>
+ <table class="stack"><thead><tr><th>패치</th><th>무엇이 바뀌었나</th><th>구역</th><th>상태</th></tr></thead><tbody id="t-dev"></tbody></table>
+ <h3>알림톡 흐름 (11/30 확정)</h3>
+ <table class="stack"><thead><tr><th>상황</th><th>템플릿</th><th>방식</th></tr></thead><tbody id="t-talk"></tbody></table>
+</div></section>
+
+<section class="band" id="ads"><div class="wrap">
+ <div class="sec-h"><h2>광고·랜딩 세션 (문서 123)</h2><p>메타 방향 전환 · 랜딩 lp7–lp10 · 리드보드 am20</p></div>
+ <table class="stack"><thead><tr><th>패치</th><th>무엇이 바뀌었나</th><th>구역</th><th>상태</th></tr></thead><tbody id="t-ads"></tbody></table>
+ <div class="note">메타: 대입지도(환산) 미끼 → 「입시를 아는 곳 + 1:1 무료수업 1회」로 전환(11/27 회의). 세트 <code>쌤이다_무료수업_v6</code> 하나, 소재 7개, 일 예산 50만원. 12/1 0시–15:33 지출 약 25.6만원 · 리드 8건(09번 4 · 08번 3 · 02번 1).</div>
+</div></section>
+
+<section class="band" id="db" style="background:var(--soft)"><div class="wrap">
+ <div class="sec-h"><h2>DB 직접 작업 (12/1)</h2><p>패치가 아니라 서버에서 스크립트로 넣은 것</p></div>
+ <table class="stack"><thead><tr><th>대상</th><th>내용</th><th>근거</th></tr></thead><tbody id="t-db"></tbody></table>
+</div></section>
+
+<section class="band" id="left"><div class="wrap">
+ <div class="sec-h"><h2>남은 일</h2><p>우선순위 순</p></div>
+ <table class="stack"><thead><tr><th>#</th><th>할 일</th><th>누가</th></tr></thead><tbody id="t-left"></tbody></table>
+ <footer><p>작성 2026-12-01 · 기준 staging 깃 기록과 서버 적용 출력. 「화면 확인」 표시가 없는 패치는 코드 검사·jsdom 시험까지만 했고 로그인 화면은 직접 보지 못했습니다.</p></footer>
+</div></section>
+
+<script>{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={ok:['ok','적용'],wait:['wait','확인 대기'],drop:['drop','폐기']};
+const row=r=>`<tr><td class="id"><code>${esc(r[0])}</code></td><td>${esc(r[1])}${r[4]?`<small>${esc(r[4])}</small>`:''}</td><td>${esc(r[2])}</td><td><span class="st ${S[r[3]][0]}">${S[r[3]][1]}</span></td></tr>`;
+const today=[
+['fr4','온보딩 저장 확인창·저장 후 안내 문구 — 시간만 바꾸면 18번 일정 변경, 쌤 변경은 46번','온보딩 등록','ok'],
+['bz1','알림톡 결과 조회 복구 — ref 없는 결과는 기록만 남기고 묶음 확인. 접수 직전(SENDING) 건만 다음 회차에 다시','워커(비즈고)','ok','206번 DELIVERED 확인 · 44·47 실제 도착 확인'],
+['fr5','정규 확정 — 상담 확정 때 저장한 수강권이 학년 기준 과정 밖이면 숨겨져 빈칸·확정 불가 → 늘 표시','정규 확정','ok'],
+['ld12','리드 보드 개편 — 상태 하나·상태+메모·상태별 탭·20개 쪽·칸 보이기·번호 여러 개·고정 사유·메모 제한 해제·바로 추가 같은 번호 판정에서 지운 리드 제외','리드 보드','wait','저장 3곳(상태·번호·바로 추가)은 첫 사용 때 확인'],
+['fr6','첫 수업일 고르기 — 고른 날 이후 첫 수업 요일부터. 정규 확정 때 그 날짜 사용(상담 확정 다시 안 해도 됨)','정규 확정','ok','처리 코드 위치 오류로 fr8에서 실제 동작'],
+['p30','30분 수업 — 초등 기본 주2회 30분(1회 0.5) 결제·배정·정산 허용, 수업 길이 30·60·90분(40분 코드 제거)','결제·정규 확정·정산','ok'],
+['fr7','결제 끝난 집은 상담 확정을 다시 해도 결제 안내(26번) 자동 발송 안 함 · 첫 수업일 타이핑 반영 · 날짜 칸 모양','정규 확정','ok'],
+['pw1','일반 과외 주1회 60분(기본·공통·선택) 결제·배정 허용 · 관리자 전용 상품은 학부모 직접 결제 목록에서 숨김','결제·정규 확정','ok'],
+['pw2','수강권 이름표 — 일반 주1회가 「수행평가」로 붙던 것','정규 확정·온보딩','ok'],
+['fr8','첫 수업일 고르기가 반응 없던 것 — 처리 코드가 화면 코드 밖에 붙어 있었음','정규 확정','ok','화면 확인 — 12/10 선택 시 「2026-12-10 (목) 첫 수업」'],
+];
+const dev=[
+['am11','챗봇·간편지도 — 대학 나열 대신 판단 규칙 기반 목표 사다리(거의 닿음/가능/빠듯/불가)','대입지도','ok'],
+['am12','33개 주요 학과 티어(dept_tier.json)','대입지도','ok'],
+['am13','정밀지도 담기 id에 전형 구분, 학과 검색은 대학명·모집단위만','대입지도','ok'],
+['am14','약학·의예·의학 정밀 매칭(KW_STRICT)','대입지도','ok'],
+['am15','간편지도 — 대학만 넣어도 지원 라인 4칸 반영, 「지거국」 칩','대입지도','ok'],
+['am16–19','간편지도·리드 이름 그 자리 고치기, 메모 수정·삭제(확인 창 하나)','대입지도·리드','ok'],
+['am21','고입 학교 검색(자사고 10·영재학교 8) · 「기본과정 초4~중2」→「초등~중2」','대입지도','ok','외고·국제고·일반 과학고 자료 없음'],
+['bj1–5','쌤로그 — 자사고 면접 새 글, 로고 복구, 상단 메뉴를 합격 스토리·FAQ와 같은 구조로, 상세 하단 폼(자녀 이름·학년·연락처)','쌤로그','ok'],
+['bj6','쌤로그 목록 메뉴 줄 높이','쌤로그','wait'],
+['fr1–2','온보딩 저장 오류 — 화면에서 없앤 시작 예정일을 서버가 요구하던 것, 무료 수업 다음 날로 자동','온보딩 등록','ok'],
+['fr3','온보딩 저장 시 24번 자동 발송','온보딩 등록','drop','tk1에서 되돌림 → 46번 자동으로 대체'],
+['tk1c','부재 알림톡 이중 확인 제거 · 44번 부재 버튼 · 무료 수업 확정 시 46번 자동 · 학생 카드 500(pf11 주석) 수정','알림톡','ok'],
+['ld6','상태 칸에 부재 · 통화 상대 체크 · 메모 저장 버튼·적다 만 메모 보존 · 최근 기록 · 지난 다음 연락 자동 정리','리드 보드','ok','ld12에서 상태 체계 교체'],
+['sp1','알림톡 보내기 전 미리보기(값 채운 글·이름 고쳐 재확인) · 진행 칸 통일','리드 보드','ok','진행 칸은 ld12에서 상태로 합침'],
+['ld7–8','오늘 할 일에 최근 기록 · 왼쪽 딱지 폭','리드 보드','ok'],
+['ld9–10','학부모·학생 구분 딱지(체크된 값만)','리드 보드','ok','ld12에서 번호별 통화상대로'],
+['ld11','중·고 리드는 전부 「빠른 지도」 버튼','리드 보드','ok'],
+['tf1–3','강사 목록 — 과목·학년·요일(여러 개)·시각으로 실제 비는 쌤 찾기(10분표 − 7일 수업 − 앞뒤 30분)','강사 목록','ok'],
+['tk2','학생 카드에 확정 안내(46)·입장 안내(47) 버튼, 배정 보드 시간 변경이 입장 안내를 내보내던 것 제거','알림톡','ok'],
+['tk3–4','워커 — 마지막 표시와만 비교(되돌리기 누락 방지), 시간만 바뀌면 18번·쌤 바뀌면 46번','워커','ok'],
+];
+const talk=[['리드 유입','22 (대입지도 B흐름이면 30)','워커 자동'],['리드 부재','44','옆 창 버튼 → 미리보기 → 발송'],['무료 수업 처음 확정·쌤 변경','46','워커 자동 1~2분'],['무료 수업 시간만 변경','18','워커 자동'],['쌤 준비 완료','47','워커 자동'],['결제 안내','26','상담 확정 저장 시 자동 — 결제 끝난 집은 안 보냄(fr7)']];
+const ads=[
+['lp7','랜딩 전면 개편 — 매칭/전담·시스템 캐러셀·런칭 특별가 삭제, utm별 히어로 제거','랜딩','ok'],
+['lp8','패치 기준(base)에 lp7 추가 — 「예상한 상태 아님」 중단 해결','랜딩','ok'],
+['lp9','리포트 속도·타이핑, PC 우측 고정폼이 가리던 것','랜딩','ok'],
+['lp10','순서 정리 · 04 「우리 아이 길」 신규 · offer 삭제 · 무료 약속 문구(30분·100명·진로 컨설팅) 제거','랜딩','ok'],
+['am20','리드보드 대입지도 판정에서 세트·소재 칸 제외 — 무료수업 광고 리드에 대입지도 1단계가 뜨던 것','리드 보드','ok','운영 규칙: 세트·소재 이름에 「대입지도」 넣지 않기'],
+];
+const db=[
+['상품 67 SSAMIDA_PLAN_BASIC_8_30','기본과정 (초등) · 주2회 30분 (월 8회) · 190,000원 · 단위 4 · 30분 · 1회 0.5 · 관리자 전용','기본 주2회 60분(380,000)의 반값'],
+['상품 68 외 2개 SSAMIDA_PLAN_*_W1_4_60','일반 주1회 60분 (월 4회) — 기본 190,000 · 공통 210,000 · 선택 230,000 · 관리자 전용','각 과정 주2회 60분의 반값. 수행평가 주1회와 같은 가격'],
+['결제 39240 (류서현 206)','결제 항목 상품 63(공통 수행평가 주1회) → 68(일반 기본 주1회), 묶인 상담 확정 39196 → 40031. 금액 190,000·tid·상태 그대로','감사 로그 KISPG_FIX / PRODUCT_RELINK에 전후 값'],
+];
+const left=[
+['1','류서현(206) 정규 수업 확정 — 12/10부터 목 19:30 4회, 확정 시 첫 수업 안내 자동','운영'],
+['2','ld12 첫 사용 확인 — 상태 버튼 저장, 번호 ＋/대표 변경, 바로 추가(처음 쓰는 번호)','운영 → 오류 문구 전달'],
+['3','「바로 추가」 작동 안 함 — 화면 시험에서는 정상, 서버 응답 문구 필요','운영 → Claude'],
+['4','리드 352 알림톡 실패(번호 형식 정상) — 전화로 결번·카톡 미사용 확인','운영'],
+['5','46·18 실제 도착 확인 — 11/30 기준선 이후 무료수업 확정 건이 아직 없음','첫 확정 건 발생 시'],
+['6','메타 — 양식에 작성자(학부모/학생) 문항 · 09번 쏠림(지출 58~73%) 예산 판정 · F5 13:45 리드 SSL 재시도','광고'],
+['7','학생 카드 46·47 발송 권한(상담 직원) · alimtalk_send.asp 정리 · 패치노트 이후 변경분','결정 대기'],
+];
+document.getElementById('t-today').innerHTML=today.map(row).join('');
+document.getElementById('t-dev').innerHTML=dev.map(row).join('');
+document.getElementById('t-ads').innerHTML=ads.map(row).join('');
+document.getElementById('t-talk').innerHTML=talk.map(r=>`<tr><td>${esc(r[0])}</td><td class="id"><code>${esc(r[1])}</code></td><td>${esc(r[2])}</td></tr>`).join('');
+document.getElementById('t-db').innerHTML=db.map(r=>`<tr><td class="id">${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+document.getElementById('t-left').innerHTML=left.map(r=>`<tr><td class="id">${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+const bars=[['12/1 저녁 (이 세션)',today.length],['개발 세션 (122)',dev.length],['광고·랜딩 (123)',ads.length],['DB 직접 작업',db.length]];
+const mx=Math.max(...bars.map(b=>b[1]));
+document.getElementById('bars').innerHTML=bars.map(b=>`<div class="bar"><span>${esc(b[0])}</span><i style="width:${Math.round(b[1]/mx*100)}%"></i><b>${b[1]}</b></div>`).join('')+'<div class="bar"><span></span><small style="color:#9AA290;font-size:12px">줄 수 = 표의 항목 수(묶음 패치는 한 줄)</small><b></b></div>';
+}</script>
+</body>
+</html>

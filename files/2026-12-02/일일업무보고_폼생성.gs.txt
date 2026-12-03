@@ -1,0 +1,204 @@
+/**
+ * 통합 마케팅 조직 · 일일업무보고 — 구글폼 + 시트 자동 생성
+ *
+ * 폼 칸: 이름 / 오늘 한 일 / 내일 할 일 / 진행 상황 / 앞으로의 미션 / 산출물 링크 (+ 산출물 파일은 폼 편집기에서 직접 추가)
+ * 제출되면 시트 「정리」 탭에 쌓이고, 「제출현황」에 오늘 누가 냈는지 보인다.
+ *
+ * ★ 이미 setup을 돌린 경우(구버전 폼): 코드 전체를 이걸로 바꾸고 convertToFields 를 한 번 실행
+ *
+ * 설치 (한 번만)
+ *  script.google.com → 새 프로젝트 → 이 코드 붙여넣기 → 저장 → 함수 setup 실행 → 권한 허용
+ *  실행 로그에 폼 링크(단톡방용)와 시트 링크(취합용)가 찍힘
+ *
+ * 사람 추가: MEMBERS에 한 줄 넣고 updateMembers 실행
+ */
+
+const MEMBERS = [
+  // [이름, 직책, 소속]
+  ['신상준', 'CMO', '전담조직'],
+  ['김상현', '이사 · 브랜드/디자인', '전담조직'],
+  ['신우성', '주임 · 강사 관리', '전담조직'],
+  ['김현식', 'PM', '실행위원'],
+  ['김인태', 'PM', '실행위원'],
+  // 나중에 추가할 사람은 아래 줄 맨 앞 // 를 지우고 updateMembers 실행
+  // ['김사라', '차장 · 행정/어드민', '전담조직'],
+  // ['윤현찬', '영상 PD', '전담조직'],
+  // ['안준섭', 'PM', '실행위원'],
+  // ['주영현', 'PM', '실행위원'],
+  // ['서경윤', 'PM', '실행위원'],
+  // ['오현정', 'PM', '실행위원'],
+  // ['박은영', 'PM', '실행위원'],
+];
+
+const SECTIONS = ['오늘 한 일', '내일 할 일', '진행 상황', '앞으로의 미션'];
+const HELP = {
+  '오늘 한 일': '한 줄에 한 건. 앞에 [쌤이다] [아라온] [영상] 같은 영역을 붙이면 좋습니다.\n예) [쌤이다] 강사 소개 쇼츠 2편 편집 완료',
+  '내일 할 일': '중요한 것부터 한 줄에 한 건.',
+  '진행 상황': '맡고 있는 업무별로 한 줄씩: 업무명 — 지금 단계(진행률) · 다음 단계 · 막힌 점\n예) 우새미 쌤 소개 영상 — 1차 편집 60% · 내일 자막 · 로고 파일 필요',
+  '앞으로의 미션': '이번 주~이번 달 목표. 기한·숫자 목표가 있으면 같이.\n예) 12월 중 쌤이다 쇼츠 10편 업로드'
+};
+const REQUIRED = { '오늘 한 일': true, '내일 할 일': true, '진행 상황': false, '앞으로의 미션': false };
+const LINK_TITLE = '산출물 링크';
+const FILE_TITLE = '산출물 파일';   // 폼 편집기에서 「파일 업로드」 질문을 이 제목으로 추가하면 시트에 같이 들어감
+const TITLE = '통합 마케팅 · 일일업무보고';
+const PROP = PropertiesService.getScriptProperties();
+
+const DESC_FULL =
+  '매일 퇴근 전에 작성해 주세요.\n' +
+  '· 칸마다 한 줄에 한 건씩 씁니다.\n' +
+  '· 줄 앞에 [쌤이다] [아라온] [영상] [영업]처럼 영역을 붙여 주세요.\n' +
+  '· 숫자(건수·금액·날짜·진행률)는 구체적으로 씁니다.\n' +
+  '· 해당 내용이 없는 칸은 비워 두세요.';
+
+function setup() {
+  if (PROP.getProperty('FORM_ID')) throw new Error('이미 만들어져 있습니다. showLinks 를 실행해 링크를 확인하세요.');
+
+  const form = FormApp.create(TITLE);
+  form.setDescription(DESC_FULL);
+  form.setProgressBar(false).setShowLinkToRespondAgain(false)
+      .setConfirmationMessage('제출됐습니다. 수고하셨습니다!');
+
+  form.addListItem().setTitle('이름').setRequired(true)
+      .setChoiceValues(MEMBERS.map(m => m[0]));
+
+  addSectionItems_(form);
+
+  form.addParagraphTextItem().setTitle('산출물 링크').setRequired(false)
+      .setHelpText('드라이브·유튜브·노션 등 링크. 한 줄에 하나 (없으면 비워 두세요)');
+
+  const ss = SpreadsheetApp.create(TITLE + ' (취합)');
+  form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
+  SpreadsheetApp.flush();
+  Utilities.sleep(2000);
+
+  const resp = ss.getSheets().find(s => s.getFormUrl());
+  if (resp) resp.setName('응답');
+  const blank = ss.getSheetByName('시트1') || ss.getSheetByName('Sheet1');
+  if (blank && ss.getSheets().length > 1) ss.deleteSheet(blank);
+
+  buildMembersSheet_(ss);
+  buildDigestSheet_(ss);
+  buildStatusSheet_(ss);
+
+  ScriptApp.newTrigger('onSubmit').forSpreadsheet(ss).onFormSubmit().create();
+
+  PROP.setProperty('FORM_ID', form.getId());
+  PROP.setProperty('SHEET_ID', ss.getId());
+  showLinks();
+}
+
+function addSectionItems_(form) {
+  SECTIONS.forEach(t => form.addParagraphTextItem().setTitle(t).setHelpText(HELP[t]).setRequired(REQUIRED[t]));
+}
+
+/** 구버전(붙여넣기 한 칸) 폼을 칸별 폼으로 바꾼다 — 한 번만 실행 */
+function convertToFields() {
+  const form = FormApp.openById(PROP.getProperty('FORM_ID'));
+  form.getItems().forEach(it => { if (it.getTitle().indexOf('보고 내용') === 0) form.deleteItem(it); });
+  const have = form.getItems().map(it => it.getTitle());
+  SECTIONS.forEach(t => {
+    if (have.indexOf(t) < 0) form.addParagraphTextItem().setTitle(t).setHelpText(HELP[t]).setRequired(REQUIRED[t]);
+  });
+  // 순서: 이름 → 4칸 → 링크
+  SECTIONS.forEach((t, i) => {
+    const it = form.getItems().find(x => x.getTitle() === t);
+    form.moveItem(it, i + 1);
+  });
+  const link = form.getItems().find(x => x.getTitle() === LINK_TITLE);
+  if (link) form.moveItem(link, form.getItems().length - 1);
+  form.setDescription(DESC_FULL);
+
+  // 응답 시트에 남은 빈 「보고 내용」 열 정리 (응답이 없을 때만)
+  const ss = SpreadsheetApp.openById(PROP.getProperty('SHEET_ID'));
+  const sh = ss.getSheetByName('응답');
+  const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  const col = head.findIndex(h => String(h).indexOf('보고 내용') === 0);
+  if (col >= 0 && sh.getLastRow() <= 1) sh.deleteColumn(col + 1);
+
+  buildDigestSheet_(ss);
+  buildStatusSheet_(ss);
+  showLinks();
+}
+
+/** 제출될 때마다: 「정리」 탭에 한 줄 추가 (질문 제목으로 찾으므로 순서가 바뀌어도 됨) */
+function onSubmit(e) {
+  const nv = e.namedValues || {};
+  const get = t => (nv[t] || []).join('\n').trim();
+  const name = get('이름');
+  const member = MEMBERS.find(m => m[0] === name) || [name, '', ''];
+  const links = [get(LINK_TITLE), get(FILE_TITLE)].filter(Boolean).join('\n');
+  const ts = (nv['타임스탬프'] || nv['Timestamp'] || [new Date()])[0];
+  const ss = SpreadsheetApp.openById(PROP.getProperty('SHEET_ID'));
+  ss.getSheetByName('정리').appendRow([ts, name, member[2]].concat(SECTIONS.map(get)).concat([links]));
+}
+
+/** 지난 응답 전체로 「정리」 탭 다시 만들기 */
+function rebuildDigest() {
+  const ss = SpreadsheetApp.openById(PROP.getProperty('SHEET_ID'));
+  buildDigestSheet_(ss);
+  const data = ss.getSheetByName('응답').getDataRange().getValues();
+  const head = data.shift();
+  data.forEach(r => {
+    const nv = {}; head.forEach((h, i) => nv[h] = [r[i] instanceof Date ? r[i] : String(r[i])]);
+    nv['타임스탬프'] = [r[0]];
+    onSubmit({ namedValues: nv });
+  });
+}
+
+function updateMembers() {
+  const form = FormApp.openById(PROP.getProperty('FORM_ID'));
+  form.getItems(FormApp.ItemType.LIST)[0].asListItem().setChoiceValues(MEMBERS.map(m => m[0]));
+  const ss = SpreadsheetApp.openById(PROP.getProperty('SHEET_ID'));
+  buildMembersSheet_(ss);
+  buildStatusSheet_(ss);
+}
+
+function showLinks() {
+  const form = FormApp.openById(PROP.getProperty('FORM_ID'));
+  const ss = SpreadsheetApp.openById(PROP.getProperty('SHEET_ID'));
+  Logger.log('▶ 사람들에게 보낼 폼 링크: ' + form.getPublishedUrl());
+  Logger.log('▶ 취합 시트: ' + ss.getUrl());
+}
+
+function buildMembersSheet_(ss) {
+  const sh = ss.getSheetByName('명단') || ss.insertSheet('명단');
+  sh.clear();
+  sh.getRange(1, 1, 1, 3).setValues([['이름', '직책', '소속']]).setFontWeight('bold');
+  sh.getRange(2, 1, MEMBERS.length, 3).setValues(MEMBERS);
+  sh.setFrozenRows(1);
+}
+
+function buildDigestSheet_(ss) {
+  const sh = ss.getSheetByName('정리') || ss.insertSheet('정리', 0);
+  sh.clear();
+  const head = ['제출 시각', '이름', '소속'].concat(SECTIONS).concat(['산출물']);
+  sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold').setBackground('#EEF3EF');
+  sh.setFrozenRows(1);
+  sh.setColumnWidth(1, 140); sh.setColumnWidths(4, 4, 320); sh.setColumnWidth(8, 240);
+  sh.getRange('A:A').setNumberFormat('yyyy-mm-dd hh:mm');
+  sh.getRange('D:H').setWrap(true).setVerticalAlignment('top');
+}
+
+/** 제출현황: B1 날짜만 바꾸면 그날 누가 냈는지 보임 (기본: 06시 전이면 어제, 이후면 오늘) */
+function buildStatusSheet_(ss) {
+  const sh = ss.getSheetByName('제출현황') || ss.insertSheet('제출현황', 0);
+  sh.clear();
+  sh.getRange('A1').setValue('보고일').setFontWeight('bold');
+  // 오전 6시 이전 제출은 전날 보고로 친다 (새벽 제출 대비)
+  sh.getRange('B1').setFormula('=IF(HOUR(NOW())<6,TODAY()-1,TODAY())').setNumberFormat('yyyy-mm-dd (ddd)');
+  sh.getRange('C1').setValue('※ 다음 날 06:00 전 제출까지 포함').setFontColor('#888888');
+  sh.getRange('D1').setFormula('="제출 "&COUNTIF(D3:D,"✅")&" / "&COUNTA(A3:A)&"명"').setFontWeight('bold');
+  sh.getRange('A2:E2').setValues([['이름', '직책', '소속', '제출', '제출 시각']])
+    .setFontWeight('bold').setBackground('#EEF3EF');
+  const n = MEMBERS.length;
+  sh.getRange(3, 1, n, 3).setFormula('=명단!A2');
+  sh.getRange(3, 4, n, 1).setFormula(
+    '=IF(COUNTIFS(응답!$B:$B,$A3,응답!$A:$A,">="&($B$1+0.25),응답!$A:$A,"<"&($B$1+1.25))>0,"✅","—")');
+  sh.getRange(3, 5, n, 1).setFormula(
+    '=IF($D3="✅",TEXT(MAXIFS(응답!$A:$A,응답!$B:$B,$A3,응답!$A:$A,">="&($B$1+0.25),응답!$A:$A,"<"&($B$1+1.25)),"m/d hh:mm"),"")');
+  sh.setFrozenRows(2);
+  sh.setColumnWidths(1, 5, 120);
+  sh.setConditionalFormatRules([SpreadsheetApp.newConditionalFormatRule()
+    .whenTextEqualTo('—').setBackground('#FFEDE3').setFontColor('#B84E18')
+    .setRanges([sh.getRange(3, 4, n, 1)]).build()]);
+}
