@@ -1,0 +1,71 @@
+# -*- coding: utf-8 -*-
+"""
+맘카페 이름 → 네이버 카페 주소 찾기 (NAVER API HUB: 카페글 검색)
+
+준비:
+ 1) 네이버 클라우드 플랫폼(ncloud.com) 콘솔 → NAVER API HUB 에서 검색 API 이용 신청
+ 2) 발급된 Client ID / Client Secret 을 아래 두 줄에 붙여넣기
+ 3) 터미널에서 실행:  python find_cafe_urls.py
+ 4) 같은 폴더에 생긴 cafe_urls.csv 를 Claude에게 올리기
+"""
+import csv, json, re, time, urllib.parse, urllib.request
+from collections import Counter
+
+CLIENT_ID = "여기에_Client_ID"
+CLIENT_SECRET = "여기에_Client_Secret"
+
+CAFES = [[64,"송파강남서초맘"],[65,"분당판교위례맘카페"],[72,"마포맹모"],[73,"목사사 (목동을 사랑하는 사람들)"],[75,"송파맘들 오세요"],[76,"강동맘"],[77,"헬리오시티 맘&대디"],[79,"강서&양천맘들의 행복놀이터"],[80,"강서 양천맘 모여라"],[82,"강북노원도봉맘 모여라"],[83,"노도강"],[84,"송강맘"],[87,"판교맘"],[92,"안군의"],[93,"안양군포의왕과천맘"],[115,"아이원맘"],[116,"미스맘 다이어리"],[117,"키즈맘"],[118,"해피맘카페"],[119,"플로렌스맘"],[120,"우파맘 (우리가 만난 파랑새)"],[121,"서울맘카페"],[122,"수다쟁이 동서울맘스"],[123,"세클맘"],[125,"노원구 월계맘 모여라"],[126,"관악금천동작맘블리"],[127,"관악동작영등포맘"],[128,"구로금천광명맘 모여라"],[129,"은평맘 톡톡"],[130,"DMC상암맘 카페"],[131,"용산맘을 부탁해"],[132,"은뉴스토리"],[134,"동대문구맘이야기"],[135,"은일파"],[136,"은일맘"],[137,"성광중"],[138,"영맘 (영종국제도시)"],[140,"검암애맘"],[141,"인천 서구맘놀이터"],[143,"부평계양서구맘"],[147,"부양강"],[152,"갈매맘"],[153,"한아름 김포맘"],[154,"김여사 (김포 여인들의 사랑방)"],[155,"우.아.세 in 김포"],[156,"맘스비"],[157,"평사모&청사모"],[159,"안평맘"],[160,"평안맘"],[161,"안성 공도맘 카페"],[163,"의정부 이야기"],[164,"동두천알뜰맘카페"],[166,"미사하남 아이품애"],[168,"광주꽃맘"],[169,"이천맘 스토리"],[170,"헬로 여주맘"],[172,"향남 맘스홀릭"],[173,"배라맘"],[174,"시흥 은계맘 모여라"],[175,"목감 맘스맘"],[176,"안시맘 (안산시흥맘스톡)"],[177,"안산시흥광명맘"],[178,"수다떠는 장안맘"],[179,"수원 망포맘"],[181,"용인맘"],[183,"동백엄마들의 사랑방"],[184,"행복한 동백맘"],[185,"옥토피아 (양주옥정)"],[186,"오산맘들의 스토리"],[188,"속초맘스홀릭"],[192,"불당맘모여라"],[193,"배방 mom&mom"],[194,"차암동 미소맘"],[195,"청주맘블리"],[197,"충북혁신맘 모여라"],[198,"충북혁신도시 맘스홀릭"],[199,"진천맘 모여라"],[202,"관저맘의 힐링그루터"],[203,"세세이 (세종맘들의세상사는이야기)"],[204,"공주맘들의 수다방"],[205,"홍성맘들모여요"],[206,"서산맘 스토리"],[209,"대구맘 대표카페"],[212,"구미맘맘맘"],[213,"수다쟁이 김천맘"],[214,"김천마녀_클린맘카페"],[216,"경북도청신도시 마미톡톡"],[217,"영주맘"],[218,"포항맘 수다방"],[220,"울산 맘 & 파파 보물섬"],[221,"부산 경남 맘스홀릭"],[223,"부사맘 (부산사하맘스가든)"],[224,"부산 북구 맘들의 모임"],[226,"김해장유율하 소녀감성아줌마"],[227,"김해 진영슈퍼맘스클럽"],[228,"김해맘 순수카페"],[231,"함께하는 진해댁 함진댁"],[232,"양산이야기"],[233,"위더스거제맘"],[234,"밀양맘의 밀아클"],[235,"창녕맘 모여라"],[237,"나주맘스팡"],[240,"전주 전북 반디맘"],[241,"제주맘"]]
+
+
+def norm(s):
+    s = re.sub(r"\(.*?\)", "", s or "")
+    s = re.sub(r"<.*?>", "", s)
+    return re.sub(r"[^0-9a-zA-Z가-힣]", "", s).lower()
+
+
+def search(query):
+    url = "https://naverapihub.apigw.ntruss.com/search/v1/cafearticle?display=100&format=json&query=" + urllib.parse.quote(query)
+    req = urllib.request.Request(url, headers={"X-NCP-APIGW-API-KEY-ID": CLIENT_ID, "X-NCP-APIGW-API-KEY": CLIENT_SECRET})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        return json.loads(r.read().decode("utf-8")).get("items", [])
+
+
+def cafe_id(cafeurl):
+    m = re.search(r"cafe\.naver\.com/([A-Za-z0-9_]+)", cafeurl or "")
+    return m.group(1) if m else ""
+
+
+rows = []
+for row, name in CAFES:
+    key = norm(name)
+    try:
+        items = search(name)
+    except Exception as e:
+        rows.append([row, name, "", "", "", f"오류: {e}"])
+        continue
+    cands = Counter()
+    titles = {}
+    for it in items:
+        cid = cafe_id(it.get("cafeurl"))
+        if not cid:
+            continue
+        cands[cid] += 1
+        titles[cid] = re.sub(r"<.*?>", "", it.get("cafename", ""))
+    best, status = "", "못 찾음"
+    for cid, _ in cands.most_common():
+        t = norm(titles[cid])
+        if key and (key in t or t in key):
+            best, status = cid, "이름 일치"
+            break
+    if not best and cands:
+        best = cands.most_common(1)[0][0]
+        status = "확인 필요 (이름 다름)"
+    rows.append([row, name, best, titles.get(best, ""), f"https://cafe.naver.com/{best}" if best else "", status])
+    print(row, name, "→", best or "-", f"({status})")
+    time.sleep(0.15)
+
+with open("cafe_urls.csv", "w", newline="", encoding="utf-8-sig") as f:
+    w = csv.writer(f)
+    w.writerow(["행", "시트 카페명", "카페ID", "검색된 카페명", "URL", "판정"])
+    w.writerows(rows)
+print("\n완료: cafe_urls.csv")
