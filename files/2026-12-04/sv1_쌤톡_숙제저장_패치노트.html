@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sv1 패치 — 쌤톡·숙제 첨부 저장 전수</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Pretendard,-apple-system,sans-serif;color:#1E2220;background:#F5F5F0;line-height:1.65;font-size:15px;word-break:keep-all}
+.wrap{max-width:960px;margin:0 auto;padding:44px 22px 80px}
+h1{font-size:28px;font-weight:800;margin:0 0 6px;letter-spacing:-.02em}
+.meta{color:#7A807C;font-size:13px;margin-bottom:28px}
+section{background:#fff;border-radius:16px;padding:26px 28px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+h2{font-size:19px;font-weight:800;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+h2 .n{background:#244536;color:#fff;border-radius:8px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+p{margin:0 0 10px} ul,ol{margin:0 0 10px;padding-left:22px} li{margin-bottom:5px}
+.note{background:#EEF3EE;border-left:4px solid #7FA286;padding:11px 15px;border-radius:8px;margin:10px 0;font-size:14px}
+.warn{background:#FFF4EE;border-left:4px solid #F47735;padding:11px 15px;border-radius:8px;margin:10px 0;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #ECECE6;vertical-align:top}
+th{background:#F2F3EF;font-weight:700;white-space:nowrap}
+.tw{overflow-x:auto}
+.pill{display:inline-block;border-radius:20px;padding:1px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
+code{background:#F2F3EF;border-radius:5px;padding:1px 6px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.grid img{width:100%;border-radius:10px;border:1px solid #E5E5DF}
+.cap{font-size:12px;color:#6E746F;margin-top:4px}
+.num{text-align:right;white-space:nowrap}
+</style><!--ssr-mobile--><meta name="robots" content="noindex,nofollow,noarchive"><style>@media(max-width:900px){html{-webkit-text-size-adjust:100%}
+img,video,svg{max-width:100%;height:auto}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+pre,code{white-space:pre-wrap;word-break:break-all}}</style></head><body><div class="wrap"><h1>sv1 패치 — 쌤톡·숙제 첨부 저장 전수점검</h1><div class="meta">2026-12-04 · 웹서버 적용 13:40 · 변경 15파일 서버=깃 해시 일치 · 로컬 커밋 badf600</div><section><h2><span class="n">1</span>계기</h2><ul><li>학생 숙제: 사진 첨부 후 저장 안 됨</li><li>학생 쌤톡: 쌤 방을 열면 「응답을 읽지 못했어요 (500)」 — 쌤 메시지를 읽을 수 없음</li><li>요청: 제보 2건만이 아니라 저장 관련 오류 조건 전수점검</li></ul></section><section><h2><span class="n">2</span>원인과 수정</h2><div class="tw"><table><tr><th>항목</th><th>원인</th><th>수정</th></tr><tr><td><b>쌤톡 학생·학부모 방 500</b></td><td>학생·학부모가 방을 열 때 쓰는 줄에서 서버 JScript가 지원하지 않는 배열 함수 사용 → 방을 열 때마다 오류(쌤톡 1차부터). 쌤·운영은 이 줄을 안 거쳐 정상</td><td>지원되는 반복문으로 교체</td></tr><tr><td><b>저장 토큰 틀어짐</b></td><td>로그인 유지(11/27)가 요청마다 토큰 쿠키를 지금 세션 번호로 덮어씀 → 세션 복원 후 열어 둔 화면의 저장 403(숙제 첨부·제출, 질문, 결제 등 토큰 비교 파일 253개)</td><td>쿠키 토큰을 고정(있으면 그대로, 없을 때만 생성) · 학생·쌤·운영 공통</td></tr><tr><td><b>쌤톡만 로그인 복원 없음</b></td><td>세션 끝나면 쌤톡만 「로그인이 필요해요」</td><td>다른 화면처럼 로그인 유지로 자동 복원</td></tr><tr><td><b>올리던 중 끊김</b></td><td>숙제·질문·쌤톡 파일을 조각으로 올리는 중 상태를 세션에 저장 → 세션이 바뀌면 409</td><td>상태를 서버 파일로 이동</td></tr><tr><td><b>긴 파일 이름 500</b></td><td>쌤톡 파일 미리보기 글자 수가 DB 칸(120자) 초과</td><td>미리보기 110자로 자름</td></tr><tr><td><b>휴대폰 사진 누락</b></td><td>확장자 없는 갤러리 파일·HEIC·10MB 초과 사진이 화면에서 조용히 빠짐 → 제출 시 「사진을 올려 주세요」</td><td>화면에서 2400px JPEG로 변환 후 업로드 · 못 여는 형식은 안내</td></tr><tr><td><b>옛 JS 캐시</b></td><td>운영 질문 화면이 11/6 버전 질문 스크립트를 불러옴</td><td>전 페이지 버전 갱신</td></tr></table></div></section><section><h2><span class="n">3</span>확인 순서</h2><ol><li>학생 계정으로 쌤톡 방 열기 → 쌤 메시지 보이는지</li><li>휴대폰 갤러리 사진으로 숙제 첨부 → 제출</li><li>웹서버 오류 리포트(최근 1일)에서 쌤톡 오류가 적용 시각 이전에만 찍혔는지 확인</li><li>GitHub push</li></ol><div class="note">되돌리기: 서버 백업 backup_20261204_134048 · rollback.ps1</div></section></div></body></html>
