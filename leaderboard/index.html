@@ -68,10 +68,12 @@ section{display:flex;flex-direction:column;gap:14px}
 <!-- ② 일정 -->
 <style>#sched td:first-child{font-weight:700;white-space:nowrap}#sched tr.today td{background:#FFFBEF}</style>
 <section>
-<div class="sec"><h2>일정</h2><span class="note">아라 방문(노션) · 쌤이다 방문·시강(어드민) · 강사·회사·촬영·외부를 시간순 한 표로 — 오른쪽 구분 버튼으로 골라 보기 · 상담부 = 그 리드를 잡은 사람 · 사업부 = 방문 간 사람(원장 종결 후에만) · 시강은 수업하는 쌤 · 강사·회사·촬영·외부는 진행·담당자</span></div>
+<div class="sec"><h2>일정</h2><span class="note">방문·시강·그 외를 표 셋으로 나눠 표시 · 상담부 = 그 리드를 잡은 사람 · 사업부 = 방문 간 사람(원장 종결 후에만) · 그 외 = 강사·회사·촬영·외부</span></div>
 <div class="card" style="border:2px solid var(--blue)">
 <div class="hd"><div class="seg" id="range"><button data-r="today" class="on">오늘</button><button data-r="week">이번 주</button><button data-r="all">전체</button></div><div style="display:flex;gap:5px;flex-wrap:wrap" id="kinds"></div></div>
-<div class="scroll"><table id="sched"><thead><tr><th>시간</th><th>구분</th><th>학생 · 내용</th><th>학년 · 과목</th><th>유입(코호트)</th><th>상담부</th><th>사업부 / 시강 쌤</th><th>상태</th><th>확정 안내</th></tr></thead><tbody></tbody></table></div>
+<h3 class="sh">방문 <small id="schv"></small></h3><div class="scroll"><table id="sched" class="sch"><thead><tr><th>시간</th><th>브랜드</th><th>학생</th><th>학년</th><th>유입(코호트)</th><th>상담부</th><th>사업부</th><th>상태</th></tr></thead><tbody></tbody></table></div>
+<h3 class="sh">시강 <small id="schc"></small></h3><div class="scroll"><table id="schedc" class="sch"><thead><tr><th>시간</th><th>학생</th><th>학년 · 과목</th><th>상담부</th><th>시강 쌤</th><th>상태</th></tr></thead><tbody></tbody></table></div>
+<h3 class="sh">그 외 <small id="scho"></small></h3><div class="scroll"><table id="schedo" class="sch"><thead><tr><th>시간</th><th>구분</th><th>내용</th><th>담당</th></tr></thead><tbody></tbody></table></div>
 <div class="note" id="schedfoot"></div>
 </div>
 </section>
@@ -154,6 +156,7 @@ section{display:flex;flex-direction:column;gap:14px}
 <style id="lb-mobile">
 /* ── 모바일·폴드 대응 (기존 dashboard 규칙 이식) ── */
 .secnav{display:none}.mob{display:none}
+.sch td:first-child{font-weight:700;white-space:nowrap;width:64px}.sch tr.today td{background:#FFFBEF}.sh{margin-top:6px;display:flex;align-items:baseline;gap:8px}.sh:first-of-type{margin-top:0}
 /* PC: 헤더 안쪽을 본문(최대 1480px)과 같은 선에 맞춤 */
 header{padding-left:max(36px,calc((100% - 1480px)/2 + 36px));padding-right:max(36px,calc((100% - 1480px)/2 + 36px))}#status{max-width:520px;text-align:right;line-height:1.4}
 main>section{min-width:0}
@@ -198,8 +201,7 @@ main>section{min-width:0}
   .mob .l1 em{font-style:normal;font-weight:900;color:#5B2BB5;white-space:nowrap}.mob .l1 i{font-style:normal;color:#2F5BEA;font-weight:900;margin-right:5px}
   .mob .l2{font-size:11px;color:var(--sub);margin-top:3px;line-height:1.5;word-break:keep-all}.mob .l2 b{color:var(--ink)}
   #camp td.mob .l1 span{word-break:keep-all;overflow-wrap:anywhere;line-height:1.25}
-  #sched td:nth-child(5),#sched th:nth-child(5),#sched td:nth-child(9),#sched th:nth-child(9){display:none}.scroll #sched{min-width:0}
-  #sched td{font-size:12px;padding:7px 4px}#sched td.x9{display:none}
+  .scroll .sch{min-width:0}.sch td{font-size:12px;padding:7px 4px;white-space:normal}#sched td:nth-child(5),#sched th:nth-child(5){display:none}
   main>section div[style*="repeat(4,"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}main>section div[style*="repeat(5,"]{grid-template-columns:repeat(3,minmax(0,1fr))!important}
   main>section div[style*="minmax(170px"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
 }
@@ -334,14 +336,22 @@ const SCHED_URL='/ssamida-report/schedule.json',KMAP={'강사':'tch','회사':'c
 async function loadReportSched(){try{const r=await fetch(SCHED_URL+'?_cb='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);D.rsched=await r.json();}catch(e){D.rsched=null;ERR.push('일일보고 일정 ('+(e.message||e)+')');}}
 const manualEv=()=>((D.rsched&&D.rsched.events)||[]).map(e=>({d:e.date,t:e.time||'',kind:KMAP[e.kind]||'co',name:e.title,grade:e.note||'',coh:'',sang:'',saup:'',st:'',plain:1,who:e.who||'',role:e.role||(e.kind==='강사'?'진행':'담당')}));
 function sched(){const all=araVisits().concat(ssEvents(),manualEv()).filter(e=>e.d>=TODAY).sort((a,b)=>(a.d+(a.t||'99')).localeCompare(b.d+(b.t||'99')));
- const rows=all.filter(e=>!hide[e.kind]&&(range==='all'||(range==='today'?e.d===TODAY:e.d<=SUN)));let last='',h='';
- rows.forEach(e=>{if(range!=='today'&&e.d!==last){h+='<tr class="grp"><td colspan="9">'+dlab(e.d)+(e.d===TODAY?' · 오늘':'')+' · '+rows.filter(x=>x.d===e.d).length+'건</td></tr>';last=e.d;}
-  const k=KIND[e.kind],go=e.plain?'':e.kind==='ssc'?'<span class="note">시강</span> '+(e.saup?esc(e.saup):'<span class="note">쌤 미정</span>'):'<span class="note">사업부 · 종결 후</span>';   // 누가 갔는지는 원장 F열(사업부)에 종결값이 들어와야만 앎 — 예정 단계에서 추정하지 않음
-  if(e.plain){h+='<tr'+(e.d===TODAY?' class="today"':'')+'><td>'+esc(e.t||'미정')+'</td><td><span class="bd '+k[1]+'">'+k[0]+'</span></td><td>'+esc(e.name)+'</td><td class="note">'+esc(e.grade)+'</td><td></td><td colspan="2">'+(e.who?'<span class="note">'+esc(e.role)+'</span> '+esc(e.who):'')+'</td><td></td><td class="x9"></td></tr>';return;}
-  h+='<tr'+(e.d===TODAY?' class="today"':'')+'><td>'+esc(e.t||'미정')+'</td><td><span class="bd '+k[1]+'">'+k[0]+'</span></td><td>'+(e.plain?esc(e.name):'<b>'+esc(e.name)+'</b>')+'</td><td class="note">'+esc(e.grade)+'</td><td class="note">'+esc(e.coh)+'</td><td>'+esc(e.sang)+'</td><td>'+go+'</td><td>'+(e.st?'<span class="bd '+(e.st==='예정'?'b-co':/취소|노쇼/.test(e.st)?'b-shoot':'b-ok')+'">'+esc(e.st)+'</span>':'')+'</td><td>'+(e.seen?'<span class="bd b-ara">열람 '+esc(e.seen)+'</span>':'')+'</td></tr>';});
- $('#sched tbody').innerHTML=h||'<tr><td colspan="9" class="note" style="text-align:center;padding:22px">표시할 일정 없음</td></tr>';
- const S=ss();$('#schedfoot').textContent='표시 '+rows.length+'건 / 오늘 이후 전체 '+all.length+'건 · 아라 방문 = 노션 · 쌤이다 = 어드민'+(S&&S.schedAsof?' '+S.schedAsof:'')+' · 강사·회사·촬영·외부 = 일일업무보고 기준'+(D.rsched&&D.rsched.built?' ('+D.rsched.built+' 갱신)':'');
- $('#kinds').innerHTML=Object.keys(KIND).map(k=>'<button class="chip'+(hide[k]?' off':'')+'" data-k="'+k+'">'+KIND[k][0]+' '+all.filter(e=>e.kind===k).length+'</button>').join('');
+ const inR=e=>range==='all'||(range==='today'?e.d===TODAY:e.d<=SUN),rows=all.filter(e=>!hide[e.kind]&&inR(e));
+ const stB=e=>e.st?'<span class="bd '+(e.st==='예정'?'b-co':/취소|노쇼/.test(e.st)?'b-shoot':'b-ok')+'">'+esc(e.st)+'</span>':'',kb=e=>'<span class="bd '+KIND[e.kind][1]+'">'+KIND[e.kind][0]+'</span>',nn=v=>v?esc(v):'<span class="note">—</span>';
+ function tbl(id,list,n,fn,empty){let last='',h='';list.forEach(e=>{if(range!=='today'&&e.d!==last){h+='<tr class="grp"><td colspan="'+n+'">'+dlab(e.d)+(e.d===TODAY?' · 오늘':'')+' · '+list.filter(x=>x.d===e.d).length+'건</td></tr>';last=e.d;}
+   h+='<tr'+(e.d===TODAY?' class="today"':'')+'><td>'+esc(e.t||'미정')+'</td>'+fn(e)+'</tr>';});
+  $(id+' tbody').innerHTML=h||'<tr><td colspan="'+n+'" class="note" style="text-align:center;padding:14px">'+empty+'</td></tr>';}
+ const V=rows.filter(e=>e.kind==='ara'||e.kind==='ssv'),C=rows.filter(e=>e.kind==='ssc'),O=rows.filter(e=>e.plain);
+ // 방문 — 상담부 = 잡은 사람 / 사업부 = 간 사람(원장 종결값이 들어와야만 앎)
+ tbl('#sched',V,8,e=>'<td>'+kb(e)+'</td><td><b>'+esc(e.name)+'</b></td><td class="note">'+esc(e.grade)+'</td><td class="note">'+esc(e.coh)+'</td><td>'+nn(e.sang)+'</td><td><span class="note">종결 후</span></td><td>'+stB(e)+'</td>','방문 일정 없음');
+ // 시강 — 상담부 = 그 리드 담당자 / 시강 쌤 = 수업하는 쌤
+ tbl('#schedc',C,6,e=>'<td><b>'+esc(e.name)+'</b></td><td class="note">'+esc(e.grade)+'</td><td>'+nn(e.sang)+'</td><td>'+nn(e.saup)+'</td><td>'+stB(e)+'</td>','시강 일정 없음');
+ // 그 외 — 강사·회사·촬영·외부
+ tbl('#schedo',O,4,e=>'<td>'+kb(e)+'</td><td>'+esc(e.name)+(e.grade?' <span class="note">'+esc(e.grade)+'</span>':'')+'</td><td>'+(e.who?'<span class="note">'+esc(e.role)+'</span> '+esc(e.who):'')+'</td>','등록된 일정 없음');
+ const cnt=(l,k)=>l.filter(e=>e.kind===k).length;
+ $('#schv').textContent=V.length+'건 · 아라 '+cnt(V,'ara')+' · 쌤이다 '+cnt(V,'ssv');$('#schc').textContent=C.length+'건';$('#scho').textContent=O.length+'건'+(O.length?' · '+['tch','co','shoot','ext'].filter(k=>cnt(O,k)).map(k=>KIND[k][0]+' '+cnt(O,k)).join(' · '):'');
+ const S=ss();$('#schedfoot').textContent='표시 '+rows.length+'건 / 오늘 이후 전체 '+all.length+'건 · 아라 방문 = 노션 · 쌤이다 = 어드민'+(S&&S.schedAsof?' '+S.schedAsof:'')+' · 그 외 = 일일업무보고 기준'+(D.rsched&&D.rsched.built?' ('+D.rsched.built+' 갱신)':'');
+ $('#kinds').innerHTML=Object.keys(KIND).map(k=>'<button class="chip'+(hide[k]?' off':'')+'" data-k="'+k+'">'+KIND[k][0]+' '+all.filter(e=>e.kind===k&&inR(e)).length+'</button>').join('');
  document.querySelectorAll('#kinds .chip').forEach(b=>b.onclick=()=>{hide[b.dataset.k]=!hide[b.dataset.k];sched();});}
 // ── ③ 사람 ──
 const PH=[['오늘 방문장','td'],['이번 주','wk'],['아라 DB','adb'],['쌤이다 DB','sdb'],['방문수','mv'],['시강','tr'],['세팅수','set'],['방취수','cx'],['오더수','ord'],['상담 매출','rev'],['사업 매출','srev'],['방취율','cxr'],['오더율','ordr'],['투입원가','cost'],['개인 ROAS','roas'],['DB당효율','eff']];
