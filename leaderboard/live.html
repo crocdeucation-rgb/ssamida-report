@@ -329,16 +329,17 @@ function unit(){const rows=[];if(unitK==='day'){for(let i=0;i<10;i++){const d=ad
   return '<tr'+(i===0?' style="background:#FFFBEF"':'')+'><td><b>'+x[0]+'</b></td><td class="n b"><b>'+f(r.adb)+'</b></td><td class="n">'+(t?f(null,'확정 전'):f(r.asp,'미확정'))+'</td><td class="n" style="color:#1B6B3A;font-weight:700">'+(t?f(null):f(r.acpl))+'</td><td class="n b"><b>'+f(r.sdb)+'</b></td><td class="n">'+(t?f(null,'내일 반영'):f(r.ssp,'미반영'))+'</td><td class="n" style="color:#1B6B3A;font-weight:700">'+(t?f(null):f(r.scpl))+'</td><td class="n b"><b>'+f(db)+'</b></td><td class="n">'+(t?f(null):f(sp))+'</td><td class="n" style="color:#1B6B3A;font-weight:900">'+f(cpl)+'</td></tr>';}).join('')+'</tbody>';}
 // ── ② 일정 ──
 const KIND={ara:['아라 방문','b-ara'],ssv:['쌤이다 방문','b-ssv'],ssc:['쌤이다 시강','b-ssc'],tch:['강사','b-co'],co:['회사','b-co'],shoot:['촬영','b-shoot'],ext:['외부','b-ext']};
-// 공유 캘린더 연결 전까지 손으로 넣어 둔 일정(12/7 기준 등록분). 캘린더가 붙으면 이 목록은 지움.
-const EV_MANUAL=[['2026-12-07','10:00','co','윤현찬 PD 첫 출근 · 자리 세팅',''],['2026-12-07','17:00','co','브랜드대상 영상 시나리오 전달',''],['2026-12-07','21:00','tch','주예성·왕소희 강사 대면 교육','신우성'],['2026-12-08','15:00','tch','조은경 강사 시연','신우성'],['2026-12-09','12:00','tch','화상 면접','신우성'],['2026-12-10','15:00','tch','이정민 강사 시연','신우성']];
-const manualEv=()=>EV_MANUAL.map(e=>({d:e[0],t:e[1],kind:e[2],name:e[3],grade:'',coh:'',sang:e[4],saup:'',st:'',plain:1}));
+// 강사·회사·촬영·외부 일정 = 일일업무보고에서 뽑은 schedule.json (ssamida-report/build.py가 만듦)
+const SCHED_URL='/ssamida-report/schedule.json',KMAP={'강사':'tch','회사':'co','촬영':'shoot','외부':'ext'};
+async function loadReportSched(){try{const r=await fetch(SCHED_URL+'?_cb='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);D.rsched=await r.json();}catch(e){D.rsched=null;ERR.push('일일보고 일정 ('+(e.message||e)+')');}}
+const manualEv=()=>((D.rsched&&D.rsched.events)||[]).map(e=>({d:e.date,t:e.time||'',kind:KMAP[e.kind]||'co',name:e.title,grade:e.note||'',coh:'',sang:e.who||'',saup:'',st:'',plain:1}));
 function sched(){const all=araVisits().concat(ssEvents(),manualEv()).filter(e=>e.d>=TODAY).sort((a,b)=>(a.d+(a.t||'99')).localeCompare(b.d+(b.t||'99')));
  const rows=all.filter(e=>!hide[e.kind]&&(range==='all'||(range==='today'?e.d===TODAY:e.d<=SUN)));let last='',h='';
  rows.forEach(e=>{if(range!=='today'&&e.d!==last){h+='<tr class="grp"><td colspan="9">'+dlab(e.d)+(e.d===TODAY?' · 오늘':'')+' · '+rows.filter(x=>x.d===e.d).length+'건</td></tr>';last=e.d;}
   const k=KIND[e.kind],go=e.plain?'':e.saup?esc(e.saup):(e.kind!=='ssc'&&DIRECT.includes(e.sang)?'<b>'+esc(e.sang)+'</b> <span class="bd b-ssv">직접</span>':'<span class="note">배분 전</span>');
   h+='<tr'+(e.d===TODAY?' class="today"':'')+'><td>'+esc(e.t||'미정')+'</td><td><span class="bd '+k[1]+'">'+k[0]+'</span></td><td>'+(e.plain?esc(e.name):'<b>'+esc(e.name)+'</b>')+'</td><td class="note">'+esc(e.grade)+'</td><td class="note">'+esc(e.coh)+'</td><td>'+esc(e.sang)+'</td><td>'+go+'</td><td>'+(e.st?'<span class="bd '+(e.st==='예정'?'b-co':/취소|노쇼/.test(e.st)?'b-shoot':'b-ok')+'">'+esc(e.st)+'</span>':'')+'</td><td>'+(e.seen?'<span class="bd b-ara">열람 '+esc(e.seen)+'</span>':'')+'</td></tr>';});
  $('#sched tbody').innerHTML=h||'<tr><td colspan="9" class="note" style="text-align:center;padding:22px">표시할 일정 없음</td></tr>';
- const S=ss();$('#schedfoot').textContent='표시 '+rows.length+'건 / 오늘 이후 전체 '+all.length+'건 · 아라 방문 = 노션 · 쌤이다 = 어드민'+(S&&S.schedAsof?' '+S.schedAsof:'')+' · 강사·회사 일정은 손으로 넣어 둔 등록분(공유 캘린더 연결 후 자동)';
+ const S=ss();$('#schedfoot').textContent='표시 '+rows.length+'건 / 오늘 이후 전체 '+all.length+'건 · 아라 방문 = 노션 · 쌤이다 = 어드민'+(S&&S.schedAsof?' '+S.schedAsof:'')+' · 강사·회사·촬영·외부 = 일일업무보고 기준'+(D.rsched&&D.rsched.built?' ('+D.rsched.built+' 갱신)':'');
  $('#kinds').innerHTML=Object.keys(KIND).map(k=>'<button class="chip'+(hide[k]?' off':'')+'" data-k="'+k+'">'+KIND[k][0]+' '+all.filter(e=>e.kind===k).length+'</button>').join('');
  document.querySelectorAll('#kinds .chip').forEach(b=>b.onclick=()=>{hide[b.dataset.k]=!hide[b.dataset.k];sched();});}
 // ── ③ 사람 ──
@@ -446,7 +447,7 @@ function seg(id,fn){document.querySelectorAll(id+' button').forEach(b=>b.onclick
 function renderAll(){const E=[];[tiles,pm,unit,sched,people,araFunnel,ssFunnel].forEach(f=>{try{f();}catch(e){E.push(f.name+': '+(e.message||e));if(window.console)console.error(f.name,e);}});
  const n=new Date();$('#status').innerHTML=dlab(TODAY)+' '+p2(n.getHours())+':'+p2(n.getMinutes())+' 기준'+(ERR.length||E.length?' · <b style="color:#FFB4A8">불러오지 못한 것: '+esc(ERR.concat(E).join(' / '))+'</b>':'');}
 async function boot(){$('#status').textContent='로그인 확인 중…';await waitAuth();$('#status').textContent='데이터 불러오는 중…';
- await Promise.all([load('sum','execData','dash-summary'),load('sch','execData','dash-schedule'),load('meta','execData','dash-metaspend'),load('rank','execData','dash-rank'),load('camp','execData','dash-campstatus'),load('fit','execData','dash-agefit'),load('ssRaw','execData','dash-ssamida',1),load('led','dashData','ledger-2026'),load('cx','execData','dash-cancel'),loadGrowth(),load('cur','dashData','current')]);
+ await Promise.all([load('sum','execData','dash-summary'),load('sch','execData','dash-schedule'),load('meta','execData','dash-metaspend'),load('rank','execData','dash-rank'),load('camp','execData','dash-campstatus'),load('fit','execData','dash-agefit'),load('ssRaw','execData','dash-ssamida',1),load('led','dashData','ledger-2026'),load('cx','execData','dash-cancel'),loadGrowth(),loadReportSched(),load('cur','dashData','current')]);
  renderAll();
  try{firebase.firestore().collection('execData').doc('dash-ssamida').onSnapshot(doc=>{if(doc.exists){D.ssRaw=doc.data();renderAll();}});}catch(e){}}
 seg('#period',b=>{per=b.dataset.p;renderAll();});seg('#range',b=>{range=b.dataset.r;sched();});seg('#unitseg',b=>{unitK=b.dataset.u;unit();});

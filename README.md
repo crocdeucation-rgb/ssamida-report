@@ -14,3 +14,9 @@
 
 ## 썸네일
 산출물을 넣은 뒤 `python make_thumbs.py` → `python build.py`. html은 첫 화면 캡처, png는 축소본이 thumbs/ 아래 생성되고 보고서에 썸네일로 보임. 항목에 "images": [png 경로들] 을 넣으면 가로 스크롤 이미지 줄로 표시.
+
+## 일정 (통합 리더보드 「일정」 표)
+`python build.py`가 `schedule.json`을 같이 만든다. 리더보드가 이 파일을 읽어 강사·회사·촬영·외부 일정을 보여 준다.
+- 그날 `data/날짜.json`에 `"schedule": [{"date","time","kind","title","who"}]` 를 넣으면 등록 (kind = 강사 / 회사 / 촬영 / 외부)
+- 할 일에 `due`가 있고 본문에 시각(15:00)이 있으면 자동 등록 (방문은 노션 스케줄에서 따로 오므로 제외)
+- 보고 밖에서 생긴 일정·시간 변경은 `schedule/extra.json` — 같은 `id`를 쓰면 자동 등록분을 덮어씀

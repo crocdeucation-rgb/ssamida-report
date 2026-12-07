@@ -226,3 +226,31 @@ for f in glob.glob(os.path.join(ROOT, "files", "*", "*.html")):
     if 'name="robots"' not in t: css = '<meta name="robots" content="noindex,nofollow,noarchive">' + css
     t = t.replace("</head>", MOBILE_TAG + css + "</head>", 1)
     open(f, "w", encoding="utf-8").write(t)
+
+
+# ── 일정 모음(schedule.json) — 통합 리더보드 「일정」 표가 읽음 ──
+#   ① 그날 보고의 "schedule" 목록  ② 마감일(due)이 있고 본문에 시각(HH:MM)이 있는 할 일  ③ schedule/extra.json(보고 밖에서 생긴 일정·시간 변경)
+#   같은 id는 뒤에 온 것이 덮어씀(extra가 가장 나중). kind: 강사 / 회사 / 촬영 / 외부
+import re as _re
+def _kind(text):
+    if _re.search(r"면접|교육|시연|강사", text): return "강사"
+    if "촬영" in text: return "촬영"
+    if _re.search(r"출장|외부|미팅|견적", text): return "외부"
+    return "회사"
+_sched = {}
+def _put(ev, src):
+    ev = dict(ev); ev.setdefault("time", ""); ev.setdefault("who", ""); ev["src"] = src
+    ev.setdefault("kind", _kind(ev.get("title", "")))
+    _sched[ev.get("id") or (ev["date"] + "|" + ev["time"] + "|" + ev["title"])] = ev
+for day in days:
+    for r in day.get("reports", []):
+        for t in r.get("todo", []):
+            m = _re.search(r"(\d{1,2}:\d{2})", t.get("text", ""))
+            if t.get("due") and m and not _re.search(r"방문", t["text"]):   # 방문은 노션 방문 스케줄에서 따로 옴
+                _put({"id": t["id"], "date": t["due"], "time": m.group(1).zfill(5), "title": t["text"], "who": r["name"]}, day["date"])
+    for ev in day.get("schedule", []): _put(ev, day["date"])
+_xp = os.path.join(ROOT, "schedule", "extra.json")
+if os.path.exists(_xp):
+    for ev in json.load(open(_xp, encoding="utf-8")): _put(ev, "extra")
+json.dump({"built": dt.date.today().isoformat(), "events": sorted(_sched.values(), key=lambda x: (x["date"], x["time"] or "99"))},
+          open(os.path.join(ROOT, "schedule.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
