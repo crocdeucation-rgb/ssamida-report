@@ -68,7 +68,7 @@ section{display:flex;flex-direction:column;gap:14px}
 <!-- ② 일정 -->
 <style>#sched td:first-child{font-weight:700;white-space:nowrap}#sched tr.today td{background:#FFFBEF}</style>
 <section>
-<div class="sec"><h2>일정</h2><span class="note">아라 방문(노션) · 쌤이다 방문·시강(어드민) · 강사·회사·촬영·외부를 시간순 한 표로 — 오른쪽 구분 버튼으로 골라 보기 · 사업부 칸은 원장에 종결값이 들어온 뒤에만 채워짐</span></div>
+<div class="sec"><h2>일정</h2><span class="note">아라 방문(노션) · 쌤이다 방문·시강(어드민) · 강사·회사·촬영·외부를 시간순 한 표로 — 오른쪽 구분 버튼으로 골라 보기 · 상담부·사업부 칸은 방문·시강에만 쓰고(사업부는 원장 종결 후), 강사·회사·촬영·외부는 진행·담당자로 표시</span></div>
 <div class="card" style="border:2px solid var(--blue)">
 <div class="hd"><div class="seg" id="range"><button data-r="today" class="on">오늘</button><button data-r="week">이번 주</button><button data-r="all">전체</button></div><div style="display:flex;gap:5px;flex-wrap:wrap" id="kinds"></div></div>
 <div class="scroll"><table id="sched"><thead><tr><th>시간</th><th>구분</th><th>학생 · 내용</th><th>학년 · 과목</th><th>유입(코호트)</th><th>상담부</th><th>사업부</th><th>상태</th><th>확정 안내</th></tr></thead><tbody></tbody></table></div>
@@ -199,7 +199,7 @@ main>section{min-width:0}
   .mob .l2{font-size:11px;color:var(--sub);margin-top:3px;line-height:1.5;word-break:keep-all}.mob .l2 b{color:var(--ink)}
   #camp td.mob .l1 span{word-break:keep-all;overflow-wrap:anywhere;line-height:1.25}
   #sched td:nth-child(5),#sched th:nth-child(5),#sched td:nth-child(9),#sched th:nth-child(9){display:none}.scroll #sched{min-width:0}
-  #sched td{font-size:12px;padding:7px 4px}
+  #sched td{font-size:12px;padding:7px 4px}#sched td.x9{display:none}
   main>section div[style*="repeat(4,"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}main>section div[style*="repeat(5,"]{grid-template-columns:repeat(3,minmax(0,1fr))!important}
   main>section div[style*="minmax(170px"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
 }
@@ -332,11 +332,12 @@ const KIND={ara:['아라 방문','b-ara'],ssv:['쌤이다 방문','b-ssv'],ssc:[
 // 강사·회사·촬영·외부 일정 = 일일업무보고에서 뽑은 schedule.json (ssamida-report/build.py가 만듦)
 const SCHED_URL='/ssamida-report/schedule.json',KMAP={'강사':'tch','회사':'co','촬영':'shoot','외부':'ext'};
 async function loadReportSched(){try{const r=await fetch(SCHED_URL+'?_cb='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);D.rsched=await r.json();}catch(e){D.rsched=null;ERR.push('일일보고 일정 ('+(e.message||e)+')');}}
-const manualEv=()=>((D.rsched&&D.rsched.events)||[]).map(e=>({d:e.date,t:e.time||'',kind:KMAP[e.kind]||'co',name:e.title,grade:e.note||'',coh:'',sang:e.who||'',saup:'',st:'',plain:1}));
+const manualEv=()=>((D.rsched&&D.rsched.events)||[]).map(e=>({d:e.date,t:e.time||'',kind:KMAP[e.kind]||'co',name:e.title,grade:e.note||'',coh:'',sang:'',saup:'',st:'',plain:1,who:e.who||'',role:e.role||(e.kind==='강사'?'진행':'담당')}));
 function sched(){const all=araVisits().concat(ssEvents(),manualEv()).filter(e=>e.d>=TODAY).sort((a,b)=>(a.d+(a.t||'99')).localeCompare(b.d+(b.t||'99')));
  const rows=all.filter(e=>!hide[e.kind]&&(range==='all'||(range==='today'?e.d===TODAY:e.d<=SUN)));let last='',h='';
  rows.forEach(e=>{if(range!=='today'&&e.d!==last){h+='<tr class="grp"><td colspan="9">'+dlab(e.d)+(e.d===TODAY?' · 오늘':'')+' · '+rows.filter(x=>x.d===e.d).length+'건</td></tr>';last=e.d;}
   const k=KIND[e.kind],go=e.plain?'':e.saup?esc(e.saup):'<span class="note">종결 후</span>';   // 누가 갔는지는 원장 F열(사업부)에 종결값이 들어와야만 앎 — 예정 단계에서 추정하지 않음
+  if(e.plain){h+='<tr'+(e.d===TODAY?' class="today"':'')+'><td>'+esc(e.t||'미정')+'</td><td><span class="bd '+k[1]+'">'+k[0]+'</span></td><td>'+esc(e.name)+'</td><td class="note">'+esc(e.grade)+'</td><td></td><td colspan="2">'+(e.who?'<span class="note">'+esc(e.role)+'</span> '+esc(e.who):'')+'</td><td></td><td class="x9"></td></tr>';return;}
   h+='<tr'+(e.d===TODAY?' class="today"':'')+'><td>'+esc(e.t||'미정')+'</td><td><span class="bd '+k[1]+'">'+k[0]+'</span></td><td>'+(e.plain?esc(e.name):'<b>'+esc(e.name)+'</b>')+'</td><td class="note">'+esc(e.grade)+'</td><td class="note">'+esc(e.coh)+'</td><td>'+esc(e.sang)+'</td><td>'+go+'</td><td>'+(e.st?'<span class="bd '+(e.st==='예정'?'b-co':/취소|노쇼/.test(e.st)?'b-shoot':'b-ok')+'">'+esc(e.st)+'</span>':'')+'</td><td>'+(e.seen?'<span class="bd b-ara">열람 '+esc(e.seen)+'</span>':'')+'</td></tr>';});
  $('#sched tbody').innerHTML=h||'<tr><td colspan="9" class="note" style="text-align:center;padding:22px">표시할 일정 없음</td></tr>';
  const S=ss();$('#schedfoot').textContent='표시 '+rows.length+'건 / 오늘 이후 전체 '+all.length+'건 · 아라 방문 = 노션 · 쌤이다 = 어드민'+(S&&S.schedAsof?' '+S.schedAsof:'')+' · 강사·회사·촬영·외부 = 일일업무보고 기준'+(D.rsched&&D.rsched.built?' ('+D.rsched.built+' 갱신)':'');
