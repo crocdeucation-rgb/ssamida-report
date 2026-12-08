@@ -254,36 +254,28 @@ main>section{min-width:0}
 .tile:nth-child(2):before{background:#6D3BEA}.tile:nth-child(3):before{background:#0E9C8A}.tile:nth-child(4):before{background:#1B9E5A}.tile:nth-child(5):before{background:#5B2BB5}.tile:nth-child(6):before{background:#C2410C}.tile:nth-child(7):before{background:#E0A100}
 .pace{font-size:11px;margin-top:5px;color:var(--sub)}.pace .up{color:#1B6B3A;font-weight:800}.pace .dn{color:#C2410C;font-weight:800}
 .spark{display:block;margin-top:6px;width:100%;height:28px}
-/* 시상대 + 순위 막대 */
+/* 지금 순위 — 상위 3명 카드(차분하게: 흰 카드 + 번호 + 막대) + 나머지 막대 */
 #podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.pd{border-radius:14px;padding:14px 16px;color:#fff;position:relative;overflow:hidden;animation:fxRise .6s cubic-bezier(.2,.8,.2,1) both}
-.pd:nth-child(2){animation-delay:.08s}.pd:nth-child(3){animation-delay:.16s}
-@keyframes fxRise{from{opacity:0;transform:translateY(16px)}}
-.pd.g1{background:linear-gradient(135deg,#E0A100,#F5C84B)}.pd.g2{background:linear-gradient(135deg,#6B7689,#A7B0C0)}.pd.g3{background:linear-gradient(135deg,#9A5B2B,#D39A62)}
-.pd .rk{font-size:44px;font-weight:900;opacity:.28;position:absolute;right:12px;top:-4px;line-height:1}
-.pd .nm{font-size:17px;font-weight:900}.pd .vv{font-size:24px;font-weight:900;margin-top:2px;font-variant-numeric:tabular-nums}.pd .mm{font-size:11.5px;opacity:.92;margin-top:2px;min-height:15px}
-/* 1위 강조 */
-#podium{align-items:end}
-.pd.g1{padding:22px 18px 18px;background:linear-gradient(135deg,#B77900 0%,#F2B90F 38%,#FFE58A 55%,#E0A100 100%);box-shadow:0 10px 30px rgba(224,161,0,.45),0 0 0 2px rgba(255,229,138,.7) inset;color:#3A2600}
-.pd.g1 .nm{font-size:22px}.pd.g1 .nm small{font-size:12px;font-weight:800;background:#3A2600;color:#FFE58A;border-radius:20px;padding:1px 9px;margin-left:4px;vertical-align:middle}
-.pd.g1 .vv{font-size:34px}.pd.g1 .rk{opacity:.22;font-size:70px;color:#3A2600}
-.crown{font-size:30px;line-height:1;margin-bottom:2px;display:inline-block;animation:fxCrown 2.2s ease-in-out infinite;transform-origin:50% 90%}
-@keyframes fxCrown{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(7deg) translateY(-3px)}}
-.shine{position:absolute;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-18deg);animation:fxShine 3.2s ease-in-out infinite;pointer-events:none}
-@keyframes fxShine{0%,55%{left:-60%}100%{left:130%}}
-.spk{position:absolute;width:7px;height:7px;background:#fff;border-radius:50%;box-shadow:0 0 10px 3px rgba(255,255,255,.9);opacity:0;animation:fxSpk 2.4s ease-in-out infinite;pointer-events:none}
-.spk.s1{right:24%;top:22%}.spk.s2{right:9%;top:58%;animation-delay:.8s}.spk.s3{right:42%;top:70%;animation-delay:1.6s}
-@keyframes fxSpk{0%,100%{opacity:0;transform:scale(.3)}45%{opacity:1;transform:scale(1.15)}}
-.mvb{display:inline-block;font-size:11px;font-weight:800;border-radius:20px;padding:1px 8px;background:rgba(255,255,255,.28);color:inherit}
-.pd.g1 .mvb{background:rgba(58,38,0,.16)}
+.pd{border:1px solid var(--line,#E6E9EF);border-radius:12px;padding:14px 16px;background:#fff;min-width:0}
+.pd.first{border-color:#14181F;box-shadow:inset 3px 0 0 #2F5BEA}
+.pd .ph{display:flex;align-items:center;gap:8px;min-width:0}
+.pd .rk{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;border:1px solid #C9CFDA;color:#5B6472;font-variant-numeric:tabular-nums}
+.pd.first .rk{background:#14181F;border-color:#14181F;color:#fff}
+.pd .nm{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pd .vv{font-size:24px;font-weight:800;margin-top:8px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.pd .pbar{margin-top:10px}.pd .bw{display:block;height:6px;background:var(--soft,#EEF1F5);border-radius:3px;overflow:hidden}
+.pd .bw i{display:block;height:100%;width:0;border-radius:3px;background:#9AA7BD;transition:width .7s cubic-bezier(.2,.8,.2,1)}.pd.first .bw i{background:#2F5BEA}
+.mvb{display:inline-block;flex:none;font-size:11px;font-weight:700;border-radius:20px;padding:1px 8px;background:var(--soft,#EEF1F5);color:var(--sub,#5B6472);white-space:nowrap}
+.mvb.up{background:#FFE9E0;color:#C2410C}.mvb.dn,.mvb.nw{background:#E6ECFF;color:#2F5BEA}
+.pd .mvb{margin-left:auto}
 .rc .mvb{font-size:10px;padding:0 6px;background:var(--soft);color:var(--sub);vertical-align:middle}.rc .mvb.up{background:#FFE9E0;color:#C2410C}.rc .mvb.dn{background:#E6ECFF;color:#2F5BEA}.rc .mvb.nw{background:#E6ECFF;color:#2F5BEA}
 .rc{grid-template-columns:22px 128px 1fr auto!important}
-#race{display:grid;gap:6px;margin-top:4px}
+#race{display:grid;gap:8px;margin-top:12px}
 .rc{display:grid;grid-template-columns:22px 74px 1fr auto;gap:8px;align-items:center;font-size:12.5px}
-.rc .n{font-weight:900;color:var(--mute);text-align:right}.rc.top .n{color:var(--blue)}
-.rc .bw{height:18px;background:var(--soft);border-radius:9px;overflow:hidden}
-.rc .bw i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#2F5BEA,#6D8BFF);transition:width .9s cubic-bezier(.2,.8,.2,1)}
-.rc.top .bw i{background:linear-gradient(90deg,#5B2BB5,#2F5BEA)}
+.rc .n{font-weight:900;color:var(--mute);text-align:right}
+.rc .bw{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}
+.rc .bw i{display:block;height:100%;width:0;border-radius:4px;background:#9AA7BD;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+
 .rc .val{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* 등장 */
 .fxin{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}.fxin.on{opacity:1;transform:none}
@@ -293,7 +285,7 @@ tr.today td{animation:fxGlow 2.4s ease-in-out 1}
 @keyframes fxGlow{0%{background:#FFE9A8}100%{background:#FFFBEF}}
 @media (max-width:1100px){.hx{grid-template-columns:repeat(4,minmax(0,1fr))}.hx .next{grid-column:1/-1}}
 @media (max-width:700px){#hero{padding:12px 8px 14px}.hx{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.hx>div{padding:10px 11px;border-radius:11px}.hx .v{font-size:22px}.hx .next .v{font-size:17px}
-  #podium{gap:6px}.pd{padding:10px 10px}.pd .nm{font-size:13.5px}.pd .vv{font-size:15px}.pd .rk{font-size:30px}.pd .mm{font-size:10px}.rc{grid-template-columns:18px 92px 1fr auto!important;font-size:11.5px}.pd.g1{padding:14px 10px 12px}.pd.g1 .nm{font-size:15px}.pd.g1 .vv{font-size:18px}.pd.g1 .rk{font-size:42px}.crown{font-size:20px}.mvb{font-size:9.5px;padding:0 5px}}
+  #podium{grid-template-columns:1fr;gap:6px}.pd{padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px}.pd .vv{font-size:17px;margin-top:0}.pd .pbar{grid-column:1/-1;margin-top:8px}.pd .nm{font-size:14px}.rc{grid-template-columns:18px 92px 1fr auto!important;font-size:11.5px}.mvb{font-size:10px;padding:0 6px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.fxin{opacity:1;transform:none}}
 </style>
 
@@ -371,7 +363,7 @@ function ssAgg(S,from,to){let ld=0,ldc=0,sp=0,spc=0;S.L.forEach(x=>{if(x.d>=from
 function ssPer(S,p){const L=S.L.filter(x=>inPer(x.d,p)),Sp=S.S.filter(x=>inPer(x.d,p)),sp=Sp.filter(x=>!S.until||x.d<=S.until).reduce((a,x)=>a+(x.sp||0),0),Lc=L.filter(x=>S.until&&x.d<=S.until);
  const pay=S.A?(S.A.payments||[]).filter(x=>inPer(String(x.at||'').slice(0,10),p)):[],rev=pay.reduce((s,x)=>s+payAmt(x),0),revLead=pay.filter(x=>!(x.id==null||x.id===''||x.id==='null')).reduce((s,x)=>s+payAmt(x),0);   // ROAS는 리드에 붙은 매출만(리드 없이 바로 등록은 광고 유입이 아님)
  const sc=S.sched.filter(x=>inPer(String(x.at||'').slice(0,10),p)&&x.result!=='취소');
- return {L,Sp,Lc,sp,cpl:sp&&Lc.length?sp/Lc.length:null,rev,payN:pay.filter(x=>x.kind==='첫결제').length,visit:sc.filter(x=>x.kind!=='시강').length,trial:sc.filter(x=>x.kind==='시강').length,revLead,roas:sp?revLead/sp:null};}
+ return {L,Sp,Lc,sp,cpl:sp&&Lc.length?sp/Lc.length:null,rev,payN:pay.filter(x=>x.kind==='첫결제').length,visit:sc.filter(x=>x.kind!=='시강').length,trial:sc.filter(x=>x.kind==='시강').length,revLead,roas:sp?rev/sp:null};}   // 12/8: 쌤 ROAS = 쌤이다 매출 전체 ÷ 쌤 광고비(통합 ROAS 와 같은 기준). 리드 유입분은 revLead 로 따로 표기
 function ssEvents(){const S=ss();if(!S)return[];return S.sched.map(x=>{const tr=x.kind==='시강';return {d:String(x.at||'').slice(0,10),t:String(x.at||'').slice(11,16),kind:tr?'ssc':'ssv',name:x.name||'',grade:[x.grade,x.subject].filter(Boolean).join(' · '),coh:'쌤이다',sang:tr?(S.own[String(x.id)]||''):(S.own[String(x.id)]||canon(x.who)),saup:tr&&x.who?x.who+' 쌤':'',st:x.result||x.status||'예정',seen:x.seen||''};});}
 // ── 원장(dashData/ledger-2026) : total.html 기준 그대로 ──
 function ledger(){const L=D.led;if(!L||!L.rows)return{rows:[],hasMgr:false};const mi=(L.cols||[]).indexOf('mgr'),y=NOW.getFullYear();
@@ -646,11 +638,11 @@ boot();
   const ft=v=>['rev','srev','cost'].includes(sortK)?man(v)+'원':sortK==='roas'?(v?v.toFixed(2):'-'):sortK==='eff'?(v?v+'만':'-'):W(v),mx=Math.max(1,...rows.map(r=>r.v));
   document.getElementById('podlab').textContent=lab+' · '+PLAB[per];
   const mvB=t=>!t?'':/▲/.test(t)?'<span class="mvb up">'+esc(t)+'</span>':/▼/.test(t)?'<span class="mvb dn">'+esc(t)+'</span>':/NEW/.test(t)?'<span class="mvb nw">NEW</span>':'<span class="mvb">'+esc(t)+'</span>';
-  const top=rows.slice(0,3),ord=top.length===3?[1,0,2]:top.map((_,i)=>i);
-  document.getElementById('podium').innerHTML=ord.map(i=>{const r=top[i];return '<div class="pd g'+(i+1)+'">'+(i===0?'<div class="crown">👑</div><i class="shine"></i><i class="spk s1"></i><i class="spk s2"></i><i class="spk s3"></i>':'')+'<div class="rk">'+(i+1)+'</div><div class="nm">'+esc(r.n)+(i===0?' <small>1위</small>':'')+'</div><div class="vv">'+ft(r.v)+'</div><div class="mm">'+mvB(r.mv)+'</div></div>';}).join('');
+  const top=rows.slice(0,3);
+  document.getElementById('podium').innerHTML=top.map((r,i)=>'<div class="pd'+(i===0?' first':'')+'"><div class="ph"><span class="rk">'+(i+1)+'</span><b class="nm">'+esc(r.n)+'</b>'+mvB(r.mv)+'</div><div class="vv">'+ft(r.v)+'</div><div class="pbar"><span class="bw"><i data-w="'+(r.v>0?(r.v/mx*100).toFixed(1):0)+'"></i></span></div></div>').join('');
   document.getElementById('race').innerHTML=rows.slice(3).map((r,i)=>'<div class="rc'+(i<2?' top':'')+'"><span class="n">'+(i+4)+'</span><b>'+esc(r.n)+' '+mvB(r.mv).replace(/ · 어제 \d+위/,'')+'</b><span class="bw"><i data-w="'+(r.v/mx*100).toFixed(1)+'"></i></span><span class="val">'+ft(r.v)+'</span></div>').join('');
   document.querySelectorAll('#podium .vv').forEach(v=>countUp(v.firstChild));
-  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#race i').forEach(i=>{i.style.width=i.dataset.w+'%';})));}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#podium i[data-w],#race i').forEach(i=>{i.style.width=i.dataset.w+'%';})));}
  // 해피콜 대상 — 쌤이다 오더(첫결제)만. 온라인 결제 + 「바로 등록」 현장 결제. 회원 등록이 돼야 여기에 뜸
  const hc=document.createElement('div');hc.className='card';hc.innerHTML='<div class="hd"><h3>해피콜 대상 <small id="hclab"></small></h3><small>쌤이다 오더(첫결제)만 · 최근 14일 · 회원 등록이 돼야 표시</small></div><div class="scroll"><table id="happy" class="sch"><thead><tr><th>결제일</th><th>회원</th><th>경로</th><th>결제</th><th>담당</th><th class="n">금액</th><th>해피콜</th></tr></thead><tbody></tbody></table></div>';
  const schedCard=document.getElementById('sched').closest('.card');schedCard.parentNode.insertBefore(hc,schedCard.nextSibling);
