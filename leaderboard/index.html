@@ -155,7 +155,7 @@ section{display:flex;flex-direction:column;gap:14px}
 </main>
 <style id="lb-mobile">
 /* ── 모바일·폴드 대응 (기존 dashboard 규칙 이식) ── */
-.secnav{display:none}.mob{display:none}
+.secnav{display:none}.mob{display:none}.mbar{display:none}.ptag{font-weight:800}
 .sch td:first-child{font-weight:700;white-space:nowrap;width:64px}.sch tr.today td{background:#FFFBEF}.sh{margin-top:6px;display:flex;align-items:baseline;gap:8px}.sh:first-of-type{margin-top:0}
 /* PC: 헤더 안쪽을 본문(최대 1480px)과 같은 선에 맞춤 */
 header{padding-left:max(36px,calc((100% - 1480px)/2 + 36px));padding-right:max(36px,calc((100% - 1480px)/2 + 36px))}#status{max-width:520px;text-align:right;line-height:1.4}
@@ -177,11 +177,14 @@ main>section{min-width:0}
   header{padding:12px 12px 10px;gap:8px}#status{text-align:left;max-width:none}header h1{font-size:19px;margin:0}header>div:first-child>div{display:none}
   header .seg button{min-height:32px;padding:5px 14px}#status{font-size:10.5px!important}
   main{padding:0 8px calc(40px + env(safe-area-inset-bottom,0px));gap:0}
-  .secnav{display:flex;gap:0;margin:8px 0 10px;padding:3px;background:#eef1f6;border-radius:10px;position:sticky;top:46px;z-index:50;box-shadow:0 1px 4px rgba(0,0,0,.05);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .mbar{display:block;position:sticky;top:46px;z-index:50;background:var(--bg);padding:8px 0 6px;margin-bottom:6px;box-shadow:0 6px 8px -8px rgba(0,0,0,.18)}
+  .prow{display:flex;align-items:center;gap:8px;margin-top:6px;min-height:30px}.prow .seg{background:#e3e7ee}.prow .seg button{min-height:30px;padding:4px 14px;font-weight:700}.prow .note{font-size:11px}
+  .secnav{display:flex;gap:0;margin:0;padding:3px;background:#eef1f6;border-radius:10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .secnav::-webkit-scrollbar{display:none}
   .secnav button{flex:1 0 auto;padding:8px 10px;font:inherit;font-size:12.5px;font-weight:700;border-radius:8px;border:0;background:transparent;color:#6b7688;cursor:pointer;letter-spacing:-.3px;white-space:nowrap;min-height:34px}
   .secnav button.on{background:#fff;color:#2F5BEA;box-shadow:0 1px 3px rgba(0,0,0,.12)}
   main>section{display:none;gap:8px}main>section.act{display:flex}
+  .sec{flex-wrap:wrap}
   .sec{border-bottom-width:1px;padding-bottom:6px}h2{font-size:16px}h3{font-size:13.5px}
   .card{padding:11px;border-radius:10px;gap:8px}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.tile{padding:10px 11px}.tile .v{font-size:20px}.tile .s{font-size:10.5px}
@@ -455,7 +458,7 @@ function ssFunnel(){const S=ss();if(!S){$('#snote').textContent='쌤이다 데�
  $('#sgradelab').textContent=L.length+'건 · '+PLAB[per];if(L.length){B('#sgrade',Gm,L.length,'#0E9C8A');B('#smedia',Pm,L.length,'#6D3BEA');}else{T('#sgrade',null,[R(['<span class="note">데이터 없음</span>'])]);T('#smedia',null,[R(['<span class="note">데이터 없음</span>'])]);}}
 // ── 공통 ──
 function seg(id,fn){document.querySelectorAll(id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll(id+' button').forEach(x=>x.classList.toggle('on',x===b));fn(b);});}
-function renderAll(){const E=[];[tiles,pm,unit,sched,people,araFunnel,ssFunnel].forEach(f=>{try{f();}catch(e){E.push(f.name+': '+(e.message||e));if(window.console)console.error(f.name,e);}});
+function renderAll(){const E=[];if(window.lbPlab)window.lbPlab();[tiles,pm,unit,sched,people,araFunnel,ssFunnel].forEach(f=>{try{f();}catch(e){E.push(f.name+': '+(e.message||e));if(window.console)console.error(f.name,e);}});
  const n=new Date();$('#status').innerHTML=dlab(TODAY)+' '+p2(n.getHours())+':'+p2(n.getMinutes())+' 기준'+(ERR.length||E.length?' · <b style="color:#FFB4A8">불러오지 못한 것: '+esc(ERR.concat(E).join(' / '))+'</b>':'');}
 async function boot(){$('#status').textContent='로그인 확인 중…';await waitAuth();$('#status').textContent='데이터 불러오는 중…';
  await Promise.all([load('sum','execData','dash-summary'),load('sch','execData','dash-schedule'),load('meta','execData','dash-metaspend'),load('rank','execData','dash-rank'),load('camp','execData','dash-campstatus'),load('fit','execData','dash-agefit'),load('ssRaw','execData','dash-ssamida',1),load('led','dashData','ledger-2026'),load('cx','execData','dash-cancel'),loadGrowth(),loadReportSched(),load('cur','dashData','current')]);
@@ -479,11 +482,28 @@ boot();
  [...document.querySelectorAll('div')].filter(d=>d.children.length===0&&/^(국어|영어|수학|과학|사회) 가능$/.test(d.textContent)).forEach(d=>{const p=d.parentNode;p.style.cursor='pointer';p.title='누르면 이 과목 쌤만 보기';p.onclick=()=>show(d.textContent.slice(0,2));const n=info.filter(k=>k.subs.includes(d.textContent.slice(0,2))).length,v=p.children[1];if(v&&v.firstChild&&v.firstChild.nodeType===3)v.firstChild.textContent=n;});
  show('all');})();
 
-// 모바일 섹션 탭 — 700px 이하에서만 보임(CSS). 한 번에 한 섹션.
-(function(){const secs=[...document.querySelectorAll('main>section')],nav=document.createElement('div');nav.className='secnav';
- const short={'결과':'결과','유입 · 광고비 · 광고비/DB':'유입·광고비','일정':'일정','사람':'사람','아라온스쿨 퍼널':'아라','쌤이다 퍼널':'쌤이다','운영':'강사'};
- secs.forEach((s,i)=>{const h=s.querySelector('h2'),b=document.createElement('button');b.textContent=short[h?h.textContent.trim():'']||(h?h.textContent.trim():'섹션');b.onclick=()=>{secs.forEach((x,j)=>x.classList.toggle('act',j===i));[...nav.children].forEach((x,j)=>x.classList.toggle('on',j===i));window.scrollTo(0,0);};nav.appendChild(b);});
- const m=document.querySelector('main');m.insertBefore(nav,m.firstChild);if(secs[0]){secs[0].classList.add('act');nav.firstChild.classList.add('on');}})();
+// ── 기간 버튼이 어디에 먹는지 표시 + 모바일 섹션 탭 ──
+//   기간(이번달/지난달/전체)을 따르는 섹션: 결과 · 사람 · 아라온스쿨 퍼널 · 쌤이다 퍼널
+//   따르지 않는 섹션: 유입·광고비(표 안에 기간이 다 있음) · 일정(오늘 이후) · 강사
+(function(){const secs=[...document.querySelectorAll('main>section')],nav=document.createElement('div'),bar=document.createElement('div'),prow=document.createElement('div'),pnote=document.createElement('span');
+ nav.className='secnav';bar.className='mbar';prow.className='prow';pnote.className='note';
+ const short={'결과':'결과','유입 · 광고비 · 광고비/DB':'유입·광고비','일정':'일정','사람':'사람','아라온스쿨 퍼널':'아라','쌤이다 퍼널':'쌤이다','운영':'강사'},PER={'결과':1,'사람':1,'아라온스쿨 퍼널':1,'쌤이다 퍼널':1};
+ const FIXED={arev:'이번 달·주 고정',aday:'최근 7일 고정',ainday:'이번 주 고정',afit:'월간 고정',stoday:'오늘 고정',sper:'기간 고정',cpl:'최근 7일 고정',smon:'월별 전체'};
+ const period=document.getElementById('period'),home=period.parentNode,after=period.nextSibling;let cur=0;
+ secs.forEach((s,i)=>{const h=s.querySelector('h2'),t=h?h.textContent.trim():'';s.dataset.per=PER[t]?'1':'';
+  if(h){const tag=document.createElement('span');tag.className='bd '+(PER[t]?'b-ara ptag':'b-co');if(PER[t])tag.setAttribute('data-plab','');tag.textContent=PER[t]?'':'기간 버튼과 무관';tag.style.marginLeft='2px';h.insertAdjacentElement('afterend',tag);}
+  const b=document.createElement('button');b.textContent=short[t]||t||'섹션';b.onclick=()=>go(i,true);nav.appendChild(b);});
+ Object.keys(FIXED).forEach(id=>{const el=document.getElementById(id),card=el&&el.closest('.card'),h3=card&&card.querySelector('h3');if(h3){const tg=document.createElement('span');tg.className='bd b-co';tg.style.cssText='margin-left:6px;font-weight:700';tg.textContent=FIXED[id];h3.appendChild(tg);}});
+ function go(i,scroll){cur=i;secs.forEach((x,j)=>x.classList.toggle('act',j===i));[...nav.children].forEach((x,j)=>x.classList.toggle('on',j===i));sync();if(scroll)window.scrollTo(0,0);}
+ const mq=window.matchMedia?window.matchMedia('(max-width:700px)'):{matches:false};
+ function sync(){const mob=mq.matches,on=!!(secs[cur]&&secs[cur].dataset.per);
+  if(mob){if(period.parentNode!==prow)prow.insertBefore(period,prow.firstChild);period.style.display=on?'':'none';pnote.textContent=on?'':'이 화면은 기간 버튼과 무관 — 표 안에 기간이 따로 있음';}
+  else{if(period.parentNode!==home)home.insertBefore(period,after);period.style.display='';pnote.textContent='';}}
+ prow.appendChild(pnote);bar.appendChild(nav);bar.appendChild(prow);
+ const m=document.querySelector('main');m.insertBefore(bar,m.firstChild);
+ if(mq.addEventListener)mq.addEventListener('change',sync);else if(mq.addListener)mq.addListener(sync);
+ window.lbPlab=function(){document.querySelectorAll('[data-plab]').forEach(e=>{e.textContent=PLAB[per];});};
+ if(secs[0])go(0,false);window.lbPlab();})();
 
 </script>
 </body></html>
