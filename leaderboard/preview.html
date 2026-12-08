@@ -155,7 +155,9 @@ section{display:flex;flex-direction:column;gap:14px}
 </main>
 <style id="lb-mobile">
 /* ── 모바일·폴드 대응 (기존 dashboard 규칙 이식) ── */
-.secnav{display:none}.mob{display:none}.mbar{display:none}.ptag{font-weight:800}
+.secnav{display:none}.mob{display:none}.mbar{display:none}.pseg{margin-left:auto;flex:0 0 auto}
+/* PC: 섹션 제목줄이 스크롤을 따라 붙고, 거기서 바로 기간을 바꿈(전 섹션 같은 기간으로 같이 바뀜) */
+@media (min-width:701px){.sec{position:sticky;top:46px;z-index:20;background:var(--bg);padding-top:10px;margin-top:-10px}}
 .sch td:first-child{font-weight:700;white-space:nowrap;width:64px}.sch tr.today td{background:#FFFBEF}.sh{margin-top:6px;display:flex;align-items:baseline;gap:8px}.sh:first-of-type{margin-top:0}
 /* PC: 헤더 안쪽을 본문(최대 1480px)과 같은 선에 맞춤 */
 header{padding-left:max(36px,calc((100% - 1480px)/2 + 36px));padding-right:max(36px,calc((100% - 1480px)/2 + 36px))}#status{max-width:520px;text-align:right;line-height:1.4}
@@ -184,7 +186,7 @@ main>section{min-width:0}
   .secnav button{flex:1 0 auto;padding:8px 10px;font:inherit;font-size:12.5px;font-weight:700;border-radius:8px;border:0;background:transparent;color:#6b7688;cursor:pointer;letter-spacing:-.3px;white-space:nowrap;min-height:34px}
   .secnav button.on{background:#fff;color:#2F5BEA;box-shadow:0 1px 3px rgba(0,0,0,.12)}
   main>section{display:none;gap:8px}main>section.act{display:flex}
-  .sec{flex-wrap:wrap}
+  .sec{flex-wrap:wrap}.pseg{display:none}
   .sec{border-bottom-width:1px;padding-bottom:6px}h2{font-size:16px}h3{font-size:13.5px}
   .card{padding:11px;border-radius:10px;gap:8px}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.tile{padding:10px 11px}.tile .v{font-size:20px}.tile .s{font-size:10.5px}
@@ -555,7 +557,8 @@ boot();
  const FIXED={};
  const period=document.getElementById('period'),home=period.parentNode,after=period.nextSibling;let cur=0;
  secs.forEach((s,i)=>{const h=s.querySelector('h2'),t=h?h.textContent.trim():'';s.dataset.per=PER[t]?'1':'';
-  if(h){const tag=document.createElement('span');tag.className='bd '+(PER[t]?'b-ara ptag':'b-co');if(PER[t])tag.setAttribute('data-plab','');tag.textContent=PER[t]?'':'기간 버튼과 무관';tag.style.marginLeft='2px';h.insertAdjacentElement('afterend',tag);}
+  if(h&&!PER[t]){const tag=document.createElement('span');tag.className='bd b-co';tag.textContent='기간 버튼과 무관';tag.style.marginLeft='2px';h.insertAdjacentElement('afterend',tag);}
+  if(h&&PER[t]){const sg=document.createElement('div');sg.className='seg pseg';sg.innerHTML='<button data-p="month">이번달</button><button data-p="last">지난달</button><button data-p="all">전체</button>';sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{const y0=s.getBoundingClientRect().top;period.querySelector('button[data-p="'+b.dataset.p+'"]').click();const y1=s.getBoundingClientRect().top;if(y1!==y0)window.scrollBy(0,y1-y0);});h.parentNode.appendChild(sg);}
   const b=document.createElement('button');b.textContent=short[t]||t||'섹션';b.onclick=()=>go(i,true);nav.appendChild(b);});
  Object.keys(FIXED).forEach(id=>{const el=document.getElementById(id),card=el&&el.closest('.card'),h3=card&&card.querySelector('h3');if(h3){const tg=document.createElement('span');tg.className='bd b-co';tg.style.cssText='margin-left:6px;font-weight:700';tg.textContent=FIXED[id];h3.appendChild(tg);}});
  function go(i,scroll){cur=i;secs.forEach((x,j)=>x.classList.toggle('act',j===i));[...nav.children].forEach((x,j)=>x.classList.toggle('on',j===i));sync();if(scroll)window.scrollTo(0,0);}
@@ -566,7 +569,7 @@ boot();
  prow.appendChild(pnote);bar.appendChild(nav);bar.appendChild(prow);
  const m=document.querySelector('main');m.insertBefore(bar,m.firstChild);
  if(mq.addEventListener)mq.addEventListener('change',sync);else if(mq.addListener)mq.addListener(sync);
- window.lbPlab=function(){document.querySelectorAll('[data-plab]').forEach(e=>{e.textContent=PLAB[per];});};
+ window.lbPlab=function(){document.querySelectorAll('[data-plab]').forEach(e=>{e.textContent=PLAB[per];});document.querySelectorAll('.pseg button').forEach(b=>b.classList.toggle('on',b.dataset.p===per));};
  if(secs[0])go(0,false);window.lbPlab();})();
 
 // ══ 다이나믹 레이어 (프리뷰) — 숫자·집계는 위 함수 그대로, 보여주는 방식만 추가 ══
