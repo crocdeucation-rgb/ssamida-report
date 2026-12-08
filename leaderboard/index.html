@@ -61,8 +61,8 @@ section{display:flex;flex-direction:column;gap:14px}
 <style>#pm td.n b{font-weight:900}#pm tr.c td{color:#1B6B3A;font-weight:700}#unit td.n{min-width:74px}#unit th.b,#unit td.b{border-left:2px solid var(--line)}</style>
 <section>
 <div class="sec"><h2>유입 · 광고비 · 광고비/DB</h2><span class="note" id="unote"></span></div>
-<div class="card"><div class="hd"><h3>기간별 한눈에</h3><small>오늘은 DB만 — 광고비 · 광고비/DB · ROAS는 전날분이 매일 19:30에 확정된 뒤에만 표시</small></div><div class="scroll"><table id="pm"></table></div></div>
-<div class="card"><div class="hd"><h3>날짜별 상세</h3><div class="seg" id="unitseg"><button data-u="day" class="on">일별</button><button data-u="week">주별</button><button data-u="month">월별</button></div></div><div class="scroll"><table id="unit"></table></div></div>
+<div class="card"><div class="hd"><h3>기간별 한눈에 <small id="pmlab"></small></h3><small>오늘은 DB만 — 광고비 · 광고비/DB · ROAS는 전날분이 매일 19:30에 확정된 뒤에만 표시</small></div><div class="scroll"><table id="pm"></table></div></div>
+<div class="card"><div class="hd"><h3>날짜별 상세 <small id="unitlab"></small></h3><div class="seg" id="unitseg"><button data-u="day" class="on">일별</button><button data-u="week">주별</button><button data-u="month">월별</button></div></div><div class="scroll"><table id="unit"></table></div></div>
 </section>
 
 <!-- ② 일정 -->
@@ -103,9 +103,9 @@ section{display:flex;flex-direction:column;gap:14px}
 </div>
 <div class="card"><div class="hd"><h3>캠페인 성과 <small id="camplab"></small></h3><small>괄호 = 앞 단계 대비 전환율 · 켜진 캠페인만</small></div><div class="scroll"><table id="camp"></table></div></div>
 <div class="g3">
-<div class="card"><h3>일별 광고비 <small>본사 메타 · 확정분 · 최근 7일</small></h3><table id="aday"></table></div>
-<div class="card"><h3>날짜별 유입 <small>이번 주</small></h3><table id="ainday"></table></div>
-<div class="card"><h3>학년별 <small id="agradelab"></small></h3><table id="agrade"></table><h3 style="margin-top:6px">타겟 적합도 <small>On-Target % · 학부모 연령 · 월간</small></h3><table id="afit"></table></div>
+<div class="card"><h3>일별 광고비 <small id="adaylab"></small></h3><div style="max-height:330px;overflow-y:auto"><table id="aday"></table></div></div>
+<div class="card"><h3>날짜별 유입 <small id="aindaylab"></small></h3><table id="ainday"></table></div>
+<div class="card"><h3>학년별 <small id="agradelab"></small></h3><table id="agrade"></table><h3 style="margin-top:6px">타겟 적합도 <small id="afitlab"></small></h3><table id="afit"></table></div>
 </div>
 </section>
 
@@ -132,7 +132,7 @@ section{display:flex;flex-direction:column;gap:14px}
 </div>
 <div class="card"><div class="hd"><h3>소재별 CPL 추이 <small id="cpllab"></small></h3><small id="cplnote"></small></div><div class="scroll"><table id="cpl"></table></div></div>
 <div class="g3">
-<div class="card"><h3>월별 <small>리드 = 접수월 · 매출 = 결제월</small></h3><table id="smon"></table></div>
+<div class="card"><h3>월별 <small>전 기간 · 리드 = 접수월 · 매출 = 결제월</small></h3><table id="smon"></table></div>
 <div class="card"><h3>학년 <small id="sgradelab"></small></h3><table id="sgrade"></table></div>
 <div class="card"><h3>매체</h3><table id="smedia"></table></div>
 </div>
@@ -317,21 +317,28 @@ function rng(from,to){ // {adb,asp,acpl,sdb,ssp,scpl} — 광고비·CPL은 확�
  const dm=daily(),M=meta(),S=ss(),ks=Object.keys(dm).filter(d=>d>=from&&d<=to),has=Object.keys(dm).length>0;
  const adb=has?ks.reduce((s,d)=>s+dm[d],0):null,sk=Object.keys(M.day).filter(d=>d>=from&&d<=to&&d<=M.until),asp=sk.length?sk.reduce((s,d)=>s+M.day[d],0):null,adbc=sk.reduce((s,d)=>s+(dm[d]||0),0);
  const g=S?ssAgg(S,from,to):null;return {adb,asp,acpl:asp&&adbc?asp/adbc:null,sdb:g?g.ld:null,ssp:g&&g.spc?g.spc:null,scpl:g?g.cpl:null,adbc,sldc:g?g.ldc:0};}
-function pm(){const a0=ara('month'),a1=ara('last'),S=ss(),s0=S?ssPer(S,'month'):null,s1=S?ssPer(S,'last'):null;
- const C=[['오늘 '+md(TODAY),rng(TODAY,TODAY),1],['어제 '+md(YDAY),rng(YDAY,YDAY)],['이번 주 '+md(MON)+'~',rng(MON,TODAY)],['지난 주 '+md(LMON)+'~'+md(LSUN),rng(LMON,LSUN)],['이번 달',{adb:a0.db,asp:a0.sp,acpl:a0.cpl,sdb:s0?s0.L.length:null,ssp:s0?s0.sp:null,scpl:s0?s0.cpl:null}],['지난 달',{adb:a1.db,asp:a1.sp,acpl:a1.cpl,sdb:s1?s1.L.length:null,ssp:s1?s1.sp:null,scpl:s1?s1.cpl:null}]];
- const f=(v,t)=>v==null?'<span class="note">'+(t||'—')+'</span>':'<b>'+v+'</b>',g=(t,c)=>'<tr class="grp"><td colspan="7"><span class="bd '+c+'">'+t+'</span></td></tr>',r=(k,fn,cls)=>'<tr'+(cls?' class="'+cls+'"':'')+'><td>'+k+'</td>'+C.map(c=>'<td class="n">'+fn(c[1],c[2])+'</td>').join('')+'</tr>';
+// 기간 도우미 — 월의 주(월~일, 그 달 안으로 자름) / 월 합계
+function weeksOf(ym,upto){const first=ym+'-01',y=+ym.slice(0,4),m=+ym.slice(5,7),lastD=ymd(new Date(y,m,0)),end=upto&&upto<lastD?upto:lastD,out=[];let f=first;while(f<=end){const wd=(new Date(f+'T00:00:00').getDay()+6)%7;let t=addD(f,6-wd);if(t>end)t=end;out.push([f,t]);f=addD(t,1);}return out;}
+function totObj(p){const a=ara(p),S=ss(),x=S?ssPer(S,p):null;return {adb:a.db,asp:a.sp,acpl:a.cpl,sdb:x?x.L.length:null,ssp:x?x.sp:null,scpl:x?x.cpl:null,tot:1};}
+function pm(){const a0=ara('month'),S=ss();let C;
+ if(per==='month')C=[['오늘 '+md(TODAY),rng(TODAY,TODAY),1],['어제 '+md(YDAY),rng(YDAY,YDAY)],['이번 주 '+md(MON)+'~',rng(MON,TODAY)],['지난 주 '+md(LMON)+'~'+md(LSUN),rng(LMON,LSUN)],['이번 달',totObj('month')],['지난 달',totObj('last')]];
+ else if(per==='last')C=weeksOf(LYM).map((w,i)=>[(i+1)+'주 '+md(w[0])+'~'+md(w[1]),rng(w[0],w[1])]).concat([['지난 달 합계',totObj('last')]]);
+ else C=[['지난 달',totObj('last')],['이번 달',totObj('month')],['전체 누적',totObj('all')]];
+ const f=(v,t)=>v==null?'<span class="note">'+(t||'—')+'</span>':'<b>'+v+'</b>',g=(t,c)=>'<tr class="grp"><td colspan="'+(C.length+1)+'"><span class="bd '+c+'">'+t+'</span></td></tr>',r=(k,fn,cls)=>'<tr'+(cls?' class="'+cls+'"':'')+'><td>'+k+'</td>'+C.map(c=>'<td class="n">'+fn(c[1],c[2])+'</td>').join('')+'</tr>';
  const add=(x,y)=>x==null||y==null?null:x+y;
+ $('#pmlab').textContent=PLAB[per];
  $('#pm').innerHTML='<thead><tr><th></th>'+C.map(c=>'<th class="n">'+c[0]+'</th>').join('')+'</tr></thead><tbody>'+
- g('통합','b-co')+r('DB',x=>f(add(x.adb,x.sdb)==null?null:W(add(x.adb,x.sdb))))+r('광고비',(x,t)=>t?f(null,'확정 전'):f(add(x.asp,x.ssp)==null?null:man(add(x.asp,x.ssp)),'미확정'))+
- g('아라온','b-ara')+r('DB',x=>f(x.adb==null?null:W(x.adb)))+r('광고비',(x,t)=>t?f(null,'확정 전'):f(x.asp==null?null:man(x.asp),'미확정'))+r('광고비/DB',(x,t)=>t?f(null,'측정 안 함'):f(x.acpl==null?null:W(x.acpl)),'c')+
- g('쌤이다','b-ssv')+r('DB',x=>f(x.sdb==null?null:W(x.sdb)))+r('광고비',(x,t)=>t?f(null,'내일 반영'):f(x.ssp==null?null:man(x.ssp),'미반영'))+r('광고비/DB',(x,t)=>t?f(null,'측정 안 함'):f(x.scpl==null?null:W(x.scpl)),'c')+'</tbody>';
- $('#unote').textContent='DB는 실시간 · 광고비는 확정분(아라 '+(a0.until?md(a0.until):'—')+', 쌤이다 '+(S&&S.until?md(S.until):'—')+'까지) · 광고비/DB는 광고비가 확정된 날짜의 DB로만 계산 · 아라 오늘~주 단위 광고비 = 본사 메타 일별, 월 단위 = 전 채널 합계';}
-function unit(){const rows=[];if(unitK==='day'){for(let i=0;i<10;i++){const d=addD(TODAY,-i);rows.push([dlab(d)+(i===0?' · 오늘':''),rng(d,d),i===0]);}}
- else if(unitK==='week'){for(let i=0;i<5;i++){const f=addD(MON,-7*i),t=i===0?TODAY:addD(f,6);rows.push([(i===0?'이번 주 ':'')+md(f)+'~'+md(addD(f,6)),rng(f,t),false]);}}
- else{const a0=ara('month'),a1=ara('last'),S=ss(),m=p=>{const a=p==='month'?a0:a1,s=S?ssPer(S,p):null;return {adb:a.db,asp:a.sp,acpl:a.cpl,sdb:s?s.L.length:null,ssp:s?s.sp:null,scpl:s?s.cpl:null,tot:1};};rows.push([YM.replace('-','.')+' · '+(+TODAY.slice(8))+'일차',m('month'),false],[LYM.replace('-','.'),m('last'),false]);}
- const f=(v,t)=>v==null?'<span class="note">'+(t||'—')+'</span>':W(v);
+ g('통합','b-co')+r('DB',x=>f(add(x.adb,x.sdb)==null?null:W(add(x.adb,x.sdb))))+r('광고비',(x,t)=>t?f(null,'확정 전'):f(add(x.asp,x.ssp)==null?null:man(add(x.asp,x.ssp)),(per==='last'?'값 없음':'미확정')))+
+ g('아라온','b-ara')+r('DB',x=>f(x.adb==null?null:W(x.adb)))+r('광고비',(x,t)=>t?f(null,'확정 전'):f(x.asp==null?null:man(x.asp),(per==='last'?'값 없음':'미확정')))+r('광고비/DB',(x,t)=>t?f(null,'측정 안 함'):f(x.acpl==null?null:W(x.acpl)),'c')+
+ g('쌤이다','b-ssv')+r('DB',x=>f(x.sdb==null?null:W(x.sdb)))+r('광고비',(x,t)=>t?f(null,'내일 반영'):f(x.ssp==null?null:man(x.ssp),(per==='last'?'값 없음':'미반영')))+r('광고비/DB',(x,t)=>t?f(null,'측정 안 함'):f(x.scpl==null?null:W(x.scpl)),'c')+'</tbody>';
+ $('#unote').textContent=PLAB[per]+' · DB는 실시간 · 광고비는 확정분(아라 '+(a0.until?md(a0.until):'—')+', 쌤이다 '+(S&&S.until?md(S.until):'—')+'까지) · 광고비/DB는 광고비가 확정된 날짜의 DB로만 계산 · 아라 일·주 단위 광고비 = 본사 메타 일별, 월 단위 = 전 채널 합계';}
+function unit(){const rows=[],ym=per==='last'?LYM:YM,end=per==='last'?LMEND:TODAY;
+ if(unitK==='day'){if(per==='all'){for(let i=0;i<14;i++){const d=addD(TODAY,-i);rows.push([dlab(d)+(i===0?' · 오늘':''),rng(d,d),i===0]);}}else{for(let d=end;d>=ym+'-01';d=addD(d,-1))rows.push([dlab(d)+(d===TODAY?' · 오늘':''),rng(d,d),d===TODAY]);}}
+ else if(unitK==='week'){if(per==='all'){for(let i=0;i<8;i++){const f=addD(MON,-7*i),t=i===0?TODAY:addD(f,6);rows.push([(i===0?'이번 주 ':'')+md(f)+'~'+md(addD(f,6)),rng(f,t),false]);}}else weeksOf(ym,end).reverse().forEach(w=>rows.push([md(w[0])+'~'+md(w[1])+(w[0]<=TODAY&&TODAY<=w[1]?' · 이번 주':''),rng(w[0],w[1]),false]));}
+ else{if(per!=='last')rows.push([YM.replace('-','.')+' · '+(+TODAY.slice(8))+'일차',totObj('month'),false]);if(per!=='month')rows.push([LYM.replace('-','.'),totObj('last'),false]);if(per==='all')rows.push(['전체 누적',totObj('all'),false]);}
+ const f=(v,t)=>v==null?'<span class="note">'+(t||'—')+'</span>':W(v);$('#unitlab').textContent=PLAB[per]+(per==='all'&&unitK!=='month'?' — 일·주는 최근 구간':'');
  $('#unit').innerHTML='<thead><tr><th rowspan="2">'+({day:'날짜',week:'주',month:'월'})[unitK]+'</th><th colspan="3" class="b" style="text-align:center"><span class="bd b-ara">아라온</span></th><th colspan="3" class="b" style="text-align:center"><span class="bd b-ssv">쌤이다</span></th><th colspan="3" class="b" style="text-align:center">통합</th></tr><tr>'+'<th class="n b">DB</th><th class="n">광고비</th><th class="n">광고비/DB</th>'.repeat(3)+'</tr></thead><tbody>'+rows.map((x,i)=>{const r=x[1],t=x[2],db=r.adb==null||r.sdb==null?null:r.adb+r.sdb,sp=r.asp==null||r.ssp==null?null:r.asp+r.ssp,dbc=r.tot?null:(r.adbc||0)+(r.sldc||0),cpl=!r.tot&&sp&&dbc?sp/dbc:null;
-  return '<tr'+(i===0?' style="background:#FFFBEF"':'')+'><td><b>'+x[0]+'</b></td><td class="n b"><b>'+f(r.adb)+'</b></td><td class="n">'+(t?f(null,'확정 전'):f(r.asp,'미확정'))+'</td><td class="n" style="color:#1B6B3A;font-weight:700">'+(t?f(null):f(r.acpl))+'</td><td class="n b"><b>'+f(r.sdb)+'</b></td><td class="n">'+(t?f(null,'내일 반영'):f(r.ssp,'미반영'))+'</td><td class="n" style="color:#1B6B3A;font-weight:700">'+(t?f(null):f(r.scpl))+'</td><td class="n b"><b>'+f(db)+'</b></td><td class="n">'+(t?f(null):f(sp))+'</td><td class="n" style="color:#1B6B3A;font-weight:900">'+f(cpl)+'</td></tr>';}).join('')+'</tbody>';}
+  return '<tr'+(t?' style="background:#FFFBEF"':'')+'><td><b>'+x[0]+'</b></td><td class="n b"><b>'+f(r.adb)+'</b></td><td class="n">'+(t?f(null,'확정 전'):f(r.asp,(per==='last'?'값 없음':'미확정')))+'</td><td class="n" style="color:#1B6B3A;font-weight:700">'+(t?f(null):f(r.acpl))+'</td><td class="n b"><b>'+f(r.sdb)+'</b></td><td class="n">'+(t?f(null,'내일 반영'):f(r.ssp,(per==='last'?'값 없음':'미반영')))+'</td><td class="n" style="color:#1B6B3A;font-weight:700">'+(t?f(null):f(r.scpl))+'</td><td class="n b"><b>'+f(db)+'</b></td><td class="n">'+(t?f(null):f(sp))+'</td><td class="n" style="color:#1B6B3A;font-weight:900">'+f(cpl)+'</td></tr>';}).join('')+'</tbody>';}
 // ── ② 일정 ──
 const KIND={ara:['아라 방문','b-ara'],ssv:['쌤이다 방문','b-ssv'],ssc:['쌤이다 시강','b-ssc'],tch:['강사','b-co'],co:['회사','b-co'],shoot:['촬영','b-shoot'],ext:['외부','b-ext']};
 // 강사·회사·촬영·외부 일정 = 일일업무보고에서 뽑은 schedule.json (ssamida-report/build.py가 만듦)
@@ -390,22 +397,24 @@ function people(){const k=PI[per],a=ara(per),hn=a.hn,S=ss(),ev=araVisits().conca
 // ── ④ 아라온스쿨 퍼널 ──
 function araFunnel(){const k=PI[per],a=ara(per),isM=per==='month',cx=cancelAmt(per),dm=daily(),M=meta();
  $('#anote').textContent='매출 = 결제일 기준(원장 반영분) · 유입 실시간 · 광고비 '+(a.until?md(a.until):'—')+'까지 · '+PLAB[per];
- KV('#arev',[['이번 달 · '+(+TODAY.slice(8))+'일차',esc(cell(11,1)||'—'),'','#5B2BB5'],['이번 주',esc(cell(11,3)||'—')],['지난 주',esc(cell(12,3)||'—')],['지난 달',esc(cell(12,1)||'—')],[PLAB[per]+' 취소',cx==null?'—':(cx?man(cx):'0')+'<small>원</small>','','#C2410C']]);
- KV('#ainf',[['총 유입 · '+PLAB[per],W(a.db),'','#2F5BEA'],['오늘 유입',W(pi(cell(1,1))),'','#C2710C'],['어제 유입',W(pi(cell(2,1)))],['광고비'+(isM&&a.until?' · '+md(a.until)+'까지':''),a.sp==null?'—':man(a.sp)],['통합 CPL'+(isM&&a.until?' · '+md(a.until)+'까지':''),a.cpl==null?'—':man(a.cpl)],['통합 ROAS',a.roas==null?'—':a.roas.toFixed(2),'','#1B6B3A']]);
+ const cxT=[PLAB[per]+' 취소',cx==null?'—':(cx?man(cx):'0')+'<small>원</small>','','#C2410C'];
+ KV('#arev',per==='month'?[['이번 달 · '+(+TODAY.slice(8))+'일차',esc(cell(11,1)||'—'),'','#5B2BB5'],['이번 주',esc(cell(11,3)||'—')],['지난 주',esc(cell(12,3)||'—')],cxT]:per==='last'?[['지난 달 '+LYM.replace('-','.'),esc(cell(12,1)||'—'),'','#5B2BB5'],cxT,['참고 · 이번 달',esc(cell(11,1)||'—')]]:[['전체 누적 <small>담당자 합</small>',man(a.sales)+'<small>원</small>','','#5B2BB5'],cxT,['이번 달',esc(cell(11,1)||'—')],['지난 달',esc(cell(12,1)||'—')]]);
+ KV('#ainf',[['총 유입 · '+PLAB[per],W(a.db),'','#2F5BEA']].concat(isM?[['오늘 유입',W(pi(cell(1,1))),'','#C2710C'],['어제 유입',W(pi(cell(2,1)))]]:[]).concat([['광고비'+(isM&&a.until?' · '+md(a.until)+'까지':''),a.sp==null?'—':man(a.sp)],['통합 CPL'+(isM&&a.until?' · '+md(a.until)+'까지':''),a.cpl==null?'—':man(a.cpl)],['통합 ROAS',a.roas==null?'—':a.roas.toFixed(2),'','#1B6B3A']]));
  // 캠페인 성과 (ON + 기간 성과 있는 것만 — 대시보드 표시 조건 그대로)
  const R_=SR();let cs=-1;for(let i=0;i<R_.length;i++)if(R_[i]&&R_[i][0]==='캠페인')cs=i;const live=D.camp&&D.camp.status&&typeof D.camp.status==='object'?D.camp.status:null,lv=n=>live&&Object.prototype.hasOwnProperty.call(live,n)?live[n]:null,isOff=n=>{const s=lv(n);return s!=null?s==='OFF':OFF_CAMPAIGNS.includes(n);},keep=n=>{const s=lv(n);return s!=null?s==='ON':ON_CAMPAIGNS.includes(n);};
  const C=[];if(cs>=0)for(let i=cs+1;i<R_.length;i++){const r=R_[i];if(!r||!r[0]||r[0]==='텐핑코호트')break;const e=k===0?[17,18,19]:k===1?[14,15,16]:null;C.push({name:String(r[0]).trim(),ch:r[1]||'',db:pi(r[2+k]),visit:pi(r[5+k]),set:pi(r[8+k]),ord:pi(r[11+k]),sp:e?pi(r[e[0]]):0,sales:e?pi(r[e[1]]):0,roas:e?(r[e[2]]||''):''});}
  const show=C.filter(c=>c.name.indexOf('미표기')<0&&(c.ch!=='메타'?(c.db>0||c.ord>0||c.sales>0):(keep(c.name)||c.ord>0||c.sales>0))&&!isOff(c.name)).sort((x,y)=>y.ord-x.ord||y.db-x.db||y.sp-x.sp),pc=(x,y)=>' <small>('+(y?Math.round(x/y*100):0)+'%)</small>';
  $('#camplab').textContent='본사-전체 채널 · 오더순 · '+PLAB[per]+(k===2?' (전체 탭은 광고비·매출 열 없음)':'');
  T('#camp',['채널','캠페인명','#DB','#방문','#세팅','#오더','#광고비','#CPL','#매출','#ROAS'],show.length?show.map(c=>R(['<span class="bd '+(c.ch==='메타'?'b-ara':c.ch==='네이버'||c.ch==='네이버브랜드'?'b-ok':'b-co')+'">'+esc(c.ch==='Organic'?'무료유입':c.ch)+'</span>'+(c.ch==='메타'?' <span class="bd b-on">ON</span>':''),esc(c.name),'#'+c.db,'#'+c.visit+pc(c.visit,c.db),'#'+c.set+pc(c.set,c.visit),'#'+c.ord+pc(c.ord,c.set),'#'+(c.sp?'₩'+W(c.sp):'-'),'#'+(c.sp&&c.db?'₩'+W(c.sp/c.db):'-'),'#<span class="note">'+(c.sales?man(c.sales):'-')+'</span>','#<b style="color:'+(parseFloat(c.roas)>=1?'#1B6B3A':'#C2410C')+'">'+esc(c.roas||'—')+'</b>']).replace('</tr>','<td class="mob"><div class="l1"><span>'+esc(c.name).replace(/_/g,'_<wbr>')+(c.ch==='메타'?' <span class="bd b-on">ON</span>':'')+'</span><em>'+(c.sales?man(c.sales):'-')+'</em></div><div class="l2">DB <b>'+c.db+'</b> · 오더 <b>'+c.ord+'</b> · ROAS <b>'+esc(c.roas||'-')+'</b> · CPL '+(c.sp&&c.db?'₩'+W(c.sp/c.db):'-')+' · 광고비 '+(c.sp?'₩'+W(c.sp):'-')+'</div></td></tr>')).concat([R(['총합계'+(a.G.length?' <small>분리퍼널 포함</small>':''),'','#'+W(a.db),'#'+a.visit,'#'+a.setting,'#'+a.order,'#'+(a.sp==null?'—':man(a.sp)),'#'+(a.cpl==null?'—':man(a.cpl)),'#'+man(a.sales),'#<b>'+(a.roas==null?'—':a.roas.toFixed(2))+'</b>'],'sum').replace('</tr>','<td class="mob"><div class="l1"><span>총합계</span><em>'+man(a.sales)+'</em></div><div class="l2">DB <b>'+W(a.db)+'</b> · 오더 <b>'+a.order+'</b> · ROAS <b>'+(a.roas==null?'—':a.roas.toFixed(2))+'</b> · 광고비 '+(a.sp==null?'—':man(a.sp))+'</div></td></tr>')]):[R(['<span class="note">캠페인 데이터 없음</span>','','','','','','','','',''])]);
- const days=[];for(let i=0;i<7;i++)days.push(addD(TODAY,-i));let tsp=0;
- T('#aday',['날짜','#광고비','#유입','#CPL'],days.map(d=>{const ok=d<=M.until&&M.day[d]!=null,v=M.day[d]||0,db=dm[d];if(ok)tsp+=v;return R([dlab(d)+(d===TODAY?' · 오늘':''),'#'+(ok?'<b style="color:#C2410C">'+man(v)+'</b>':'<span class="note">'+(d===TODAY?'집계 전':'미확정')+'</span>'),'#'+(db==null?'—':db),'#'+(ok&&db?W(v/db):'—')]);}).concat([R(['합계 <small>확정분</small>','#'+man(tsp),'',''],'sum')]));
- const wk=[];for(let i=0;i<7;i++)wk.push(addD(MON,i));const wm=Math.max(1,...wk.map(d=>dm[d]||0));
- T('#ainday',null,wk.map(d=>R([dlab(d)+(d===TODAY?' · 오늘':''),'<div class="bar"><i style="width:'+((dm[d]||0)/wm*100)+'%"></i></div>','#<b style="color:#1B6B3A">'+(d>TODAY?'':(dm[d]||0))+'</b>'])));
+ const days=[];if(per==='last'){for(let d=LMEND;d>=LYM+'-01';d=addD(d,-1))if(M.day[d]!=null||dm[d]!=null)days.push(d);}else for(let i=0;i<7;i++)days.push(addD(TODAY,-i));let tsp=0;$('#adaylab').textContent='본사 메타 · 확정분 · '+(per==='last'?'지난달 전체':'최근 7일');
+ T('#aday',['날짜','#광고비','#유입','#CPL'],days.map(d=>{const ok=d<=M.until&&M.day[d]!=null,v=M.day[d]||0,db=dm[d];if(ok)tsp+=v;return R([dlab(d)+(d===TODAY?' · 오늘':''),'#'+(ok?'<b style="color:#C2410C">'+man(v)+'</b>':'<span class="note">'+(d===TODAY?'집계 전':(per==='last'?'값 없음':'미확정'))+'</span>'),'#'+(db==null?'—':db),'#'+(ok&&db?W(v/db):'—')]);}).concat([R(['합계 <small>확정분</small>','#'+man(tsp),'',''],'sum')]));
+ const bars=per==='month'?(()=>{const o=[];for(let i=0;i<7;i++){const d=addD(MON,i);o.push([dlab(d)+(d===TODAY?' · 오늘':''),d>TODAY?null:(dm[d]||0)]);}return o;})():per==='last'?weeksOf(LYM).map((w,i)=>[(i+1)+'주 '+md(w[0])+'~'+md(w[1]),Object.keys(dm).filter(d=>d>=w[0]&&d<=w[1]).reduce((x,d)=>x+dm[d],0)]):(()=>{const o=[];for(let i=7;i>=0;i--){const f=addD(MON,-7*i),t=addD(f,6);o.push([md(f)+'~'+md(t)+(i===0?' · 이번 주':''),Object.keys(dm).filter(d=>d>=f&&d<=t).reduce((x,d)=>x+dm[d],0)]);}return o;})(),wm=Math.max(1,...bars.map(x=>x[1]||0));
+ $('#aindaylab').textContent=per==='month'?'이번 주 · 일별':per==='last'?'지난달 · 주별':'최근 8주 · 주별';
+ T('#ainday',null,bars.map(x=>R([x[0],'<div class="bar"><i style="width:'+((x[1]||0)/wm*100)+'%"></i></div>','#<b style="color:#1B6B3A">'+(x[1]==null?'':x[1])+'</b>'])));
  $('#agradelab').textContent=PLAB[per];
  T('#agrade',['학년','#DB','#방문','#세팅','#오더'],[['초등',28],['중등',29],['고등',30]].map(g=>{const r=R_[g[1]]||[],c=k+1,db=pi(r[c]),v=pi(r[c+3]),o=pi(r[c+6]),s=o+pi(r[c+9]),q=(x,y)=>' <small>('+(y?Math.round(x/y*100):0)+'%)</small>';return R([g[0],'#'+db,'#'+v+q(v,db),'#'+s+q(s,v),'#'+o+q(o,s)]);}));
- const af=D.fit?((D.fit.periods&&D.fit.periods.m)||D.fit.rows||[]):[],hq=af.slice(1).filter(r=>r&&String(r[0]).trim()==='본사');
- T('#afit',null,hq.length?hq.map(r=>pi(r[7])?R(['본사','<div class="bar"><i style="width:'+pi(r[1])+'%"></i></div>','#온타겟 <b>'+pi(r[1])+'%</b> · 아웃 '+pi(r[5])+'%']):R(['본사','<span class="note">집계 전</span>',''])):[R(['<span class="note">데이터 없음</span>'])]);}
+ const fp=D.fit&&D.fit.periods,af=!D.fit?[]:per==='last'?[]:per==='all'?((fp&&fp.a)||[]):((fp&&fp.m)||D.fit.rows||[]),hq=af.slice(1).filter(r=>r&&String(r[0]).trim()==='본사');$('#afitlab').textContent='On-Target % · 학부모 연령 · '+(per==='all'?'전체':per==='last'?'지난달 집계 없음':'이번 달');
+ T('#afit',null,hq.length?hq.map(r=>pi(r[7])?R(['본사','<div class="bar"><i style="width:'+pi(r[1])+'%"></i></div>','#온타겟 <b>'+pi(r[1])+'%</b> · 아웃 '+pi(r[5])+'%']):R(['본사','<span class="note">집계 전</span>',''])):[R(['<span class="note">'+(per==='last'?'지난달 값은 따로 저장돼 있지 않음':'데이터 없음')+'</span>'])]);}
 // ── ⑤ 쌤이다 퍼널 ──
 function ssFunnel(){const S=ss();if(!S){$('#snote').textContent='쌤이다 데이터 없음 — 데일리 실적 GAS ssamidaPush 확인 필요';return;}
  const P=ssPer(S,per),L=P.L,Sp=P.Sp,A=S.A,day=t=>String(t||'').slice(0,10),first=S.S.concat(S.L).reduce((m,x)=>!m||x.d<m?x.d:m,''),la=S.leadsAsof||S.asof||'',Lg=ledger();
@@ -416,10 +425,13 @@ function ssFunnel(){const S=ss();if(!S){$('#snote').textContent='쌤이다 데�
  const onC=(S.camps||[]).filter(c=>c.st==='ACTIVE');
  $('#sconff').innerHTML=PLAB[per]+' 누적 리드 <b>'+L.length+'건</b>'+(A?' · 매출(결제일) <b>'+W(P.rev)+'원</b> · ROAS <b>'+(P.roas==null?'—':P.roas.toFixed(2))+'</b>':'')+' · 켜진 캠페인 <b>'+onC.length+'개</b>';
  const tL=S.L.filter(x=>x.d===TODAY).length,tS=S.S.filter(x=>x.d===TODAY).reduce((s,x)=>s+(x.sp||0),0),yL=S.L.filter(x=>x.d===YDAY).length,yS=S.S.filter(x=>x.d===YDAY).reduce((s,x)=>s+(x.sp||0),0);
- $('#stodayd').textContent=md(TODAY);KV('#stoday',[['리드',tL+'<small>건</small>','','#C2710C'],['광고비',tS?W(tS)+'<small>원</small>':'내일 반영',tS?'진행 중 수치':'반영되면 확정 구간으로 넘어감']]);
- $('#stodayf').innerHTML='어제('+md(YDAY)+') 리드 <b>'+yL+'건</b> · 광고비 <b>'+(yS?W(yS)+'원':'미반영')+'</b>';
+ {const c=$('#stoday').closest('.card');if(c)c.style.display=per==='last'?'none':'';}$('#stodayd').textContent=md(TODAY);KV('#stoday',[['리드',tL+'<small>건</small>','','#C2710C'],['광고비',tS?W(tS)+'<small>원</small>':'내일 반영',tS?'진행 중 수치':'반영되면 확정 구간으로 넘어감']]);
+ $('#stodayf').innerHTML='어제('+md(YDAY)+') 리드 <b>'+yL+'건</b> · 광고비 <b>'+(yS?W(yS)+'원':(per==='last'?'값 없음':'미반영'))+'</b>';
  const m1=YM+'-01',pm1=LYM+'-01',tl=(lbl,g,now)=>[lbl,g.ld+'<small>건</small>',now?(g.sp?'광고비 '+W(g.sp)+'원 · 진행 중':'광고비 반영 전'):'CPL '+(g.cpl==null?'—':W(g.cpl)+'원')+' · 광고비 '+man(g.sp),now?'#C2710C':''];
- KV('#sper',[tl('오늘 리드',ssAgg(S,TODAY,TODAY),1),tl('어제 리드',ssAgg(S,YDAY,YDAY)),tl('이번 주 ('+md(MON)+'~)',ssAgg(S,MON,TODAY)),tl('지난 주 ('+md(LMON)+'~'+md(LSUN)+')',ssAgg(S,LMON,LSUN)),tl((+YM.slice(5))+'월 리드',ssAgg(S,m1,TODAY)),tl((+LYM.slice(5))+'월 리드',ssAgg(S,pm1,LMEND))]);
+ const months=[...new Set(S.L.concat(S.S).map(x=>String(x.d).slice(0,7)))].filter(q=>/^\d{4}-\d{2}$/.test(q)).sort(),mEnd=q=>{const y=+q.slice(0,4),m=+q.slice(5,7),e=ymd(new Date(y,m,0));return e>TODAY?TODAY:e;};
+ KV('#sper',per==='month'?[tl('오늘 리드',ssAgg(S,TODAY,TODAY),1),tl('어제 리드',ssAgg(S,YDAY,YDAY)),tl('이번 주 ('+md(MON)+'~)',ssAgg(S,MON,TODAY)),tl('지난 주 ('+md(LMON)+'~'+md(LSUN)+')',ssAgg(S,LMON,LSUN)),tl((+YM.slice(5))+'월 리드',ssAgg(S,m1,TODAY)),tl((+LYM.slice(5))+'월 리드',ssAgg(S,pm1,LMEND))]
+  :per==='last'?weeksOf(LYM).map((w,i)=>tl((i+1)+'주 ('+md(w[0])+'~'+md(w[1])+')',ssAgg(S,w[0],w[1]))).concat([tl((+LYM.slice(5))+'월 합계',ssAgg(S,pm1,LMEND))])
+  :months.slice(-5).map(q=>tl(q.replace('-','.')+' 리드',ssAgg(S,q+'-01',mEnd(q)))).concat([tl('전체 누적',ssAgg(S,'0000-00-00',TODAY))]));
  // 어드민: 전환 흐름 · 경로별
  const ssLedRows=Lg.rows.filter(r=>r.ss&&r.isOrd&&inPer(r.d,per)),ssLed=ssLedRows.reduce((s,r)=>s+r.sales,0);
  if(A){const LA=(A.leads||[]).filter(x=>inPer(day(x.at),per)),ev={},pay={};(A.events||[]).forEach(e=>(ev[e.id]||(ev[e.id]=[])).push(e));(A.payments||[]).forEach(p=>(pay[p.id]||(pay[p.id]=[])).push(p));
@@ -446,9 +458,9 @@ function ssFunnel(){const S=ss();if(!S){$('#snote').textContent='쌤이다 데�
  const zt=zero.reduce((s,a)=>s+a.sp,0),zm=zero.length?zero[0].sp:1;$('#szerolab').textContent=zero.length+'개';$('#szerotot').innerHTML=W(zt)+'<small> 원</small>';
  T('#szero',null,zero.length?zero.map(z=>R([esc(z.ad)+off(z.ad),'#'+W(z.sp),'<div class="bar"><i style="background:#9AA1AD;width:'+(z.sp/zm*100)+'%"></i></div>'])):[R(['<span class="note">없음</span>'])]);
  // 소재별 CPL 추이 (광고비 확정일 기준 최근 7일)
- if(S.until){const cols=[];for(let i=6;i>=0;i--)cols.push(addD(S.until,-i));const from=cols[0],ads={};S.S.forEach(x=>{if(x.d<from||x.d>S.until)return;const a=ads[x.ad]||(ads[x.ad]={ad:x.ad,set:x.adset,sp:0});a.sp+=x.sp||0;});
-  const list=Object.keys(ads).map(q=>ads[q]).filter(a=>a.sp>=5000).sort((a,b)=>b.sp-a.sp).slice(0,10),tot=ssAgg(S,from,S.until).cpl||0,col=v=>!tot?'':v<=tot?'g':v<=tot*1.5?'y':'r',BG={g:'#E8F3EC',y:'#FFF7DB',r:'#FDECEC','':'transparent'},FG={g:'#1B6B3A',y:'#8A6100',r:'#B42318','':'inherit'};
-  $('#cpllab').textContent='칸 = CPL · 아래 작은 숫자 = 리드 · '+md(from)+'~'+md(S.until)+' (오늘 제외)';$('#cplnote').textContent='같은 기간 전체 CPL '+(tot?W(tot)+'원':'—')+' · 초록 이하 · 노랑 1.5배 이내 · 빨강 1.5배 초과 또는 0건';
+ if(S.until){const cEnd=per==='last'&&LMEND<S.until?LMEND:S.until,cols=[];for(let i=6;i>=0;i--)cols.push(addD(cEnd,-i));const from=cols[0],ads={};S.S.forEach(x=>{if(x.d<from||x.d>cEnd)return;const a=ads[x.ad]||(ads[x.ad]={ad:x.ad,set:x.adset,sp:0});a.sp+=x.sp||0;});
+  const list=Object.keys(ads).map(q=>ads[q]).filter(a=>a.sp>=5000).sort((a,b)=>b.sp-a.sp).slice(0,10),tot=ssAgg(S,from,cEnd).cpl||0,col=v=>!tot?'':v<=tot?'g':v<=tot*1.5?'y':'r',BG={g:'#E8F3EC',y:'#FFF7DB',r:'#FDECEC','':'transparent'},FG={g:'#1B6B3A',y:'#8A6100',r:'#B42318','':'inherit'};
+  $('#cpllab').textContent='칸 = CPL · 아래 작은 숫자 = 리드 · '+md(from)+'~'+md(cEnd)+(per==='last'?' (지난달 마지막 7일)':' (오늘 제외)');$('#cplnote').textContent='같은 기간 전체 CPL '+(tot?W(tot)+'원':'—')+' · 초록 이하 · 노랑 1.5배 이내 · 빨강 1.5배 초과 또는 0건';
   $('#cpl').innerHTML=list.length?'<thead><tr><th>소재</th>'+cols.map(d=>'<th class="n">'+md(d)+'</th>').join('')+'<th class="n">합계 CPL</th></tr></thead><tbody>'+list.map(a=>{let tl_=0,ts=0;return '<tr><td>'+esc(a.ad)+'<span>'+esc(a.set||'')+'</span></td>'+cols.map(d=>{const ld=S.L.filter(x=>x.ad===a.ad&&x.d===d).length,sp=S.S.filter(x=>x.ad===a.ad&&x.d===d).reduce((s,x)=>s+(x.sp||0),0);tl_+=ld;ts+=sp;if(!sp&&!ld)return '<td class="note">·</td>';if(!ld)return '<td style="background:#FDECEC"><b style="color:#B42318">0건</b><span>'+W(sp)+'</span></td>';const c=col(sp/ld);return '<td style="background:'+BG[c]+'"><b style="color:'+FG[c]+'">'+(sp?W(sp/ld):'—')+'</b><span>'+ld+'건</span></td>';}).join('')+'<td><b>'+(tl_&&ts?W(ts/tl_):'—')+'</b><span>'+tl_+'건</span></td></tr>';}).join('')+'</tbody>':'<tbody><tr><td class="note">이 기간 광고비 나간 소재 없음</td></tr></tbody>';}
  // 월별 · 학년 · 매체
  const MM={},mg=q=>MM[q]||(MM[q]={ld:0,ldc:0,sp:0,spc:0,pay:0,rev:0});S.L.forEach(x=>{const o=mg(x.d.slice(0,7));o.ld++;if(cut(x))o.ldc++;});S.S.forEach(x=>{const o=mg(x.d.slice(0,7));o.sp+=x.sp||0;if(cut(x))o.spc+=x.sp||0;});if(A)(A.payments||[]).forEach(p=>{const o=mg(day(p.at).slice(0,7));if(p.kind==='환불')o.rev-=Math.abs(+p.amount||0);else{o.rev+=+p.amount||0;if(p.kind==='첫결제')o.pay++;}});
@@ -483,12 +495,12 @@ boot();
  show('all');})();
 
 // ── 기간 버튼이 어디에 먹는지 표시 + 모바일 섹션 탭 ──
-//   기간(이번달/지난달/전체)을 따르는 섹션: 결과 · 사람 · 아라온스쿨 퍼널 · 쌤이다 퍼널
-//   따르지 않는 섹션: 유입·광고비(표 안에 기간이 다 있음) · 일정(오늘 이후) · 강사
+//   기간(이번달/지난달/전체)을 따르는 섹션: 결과 · 유입·광고비 · 사람 · 아라온스쿨 퍼널 · 쌤이다 퍼널
+//   따르지 않는 섹션: 일정(오늘 이후) · 강사
 (function(){const secs=[...document.querySelectorAll('main>section')],nav=document.createElement('div'),bar=document.createElement('div'),prow=document.createElement('div'),pnote=document.createElement('span');
  nav.className='secnav';bar.className='mbar';prow.className='prow';pnote.className='note';
- const short={'결과':'결과','유입 · 광고비 · 광고비/DB':'유입·광고비','일정':'일정','사람':'사람','아라온스쿨 퍼널':'아라','쌤이다 퍼널':'쌤이다','운영':'강사'},PER={'결과':1,'사람':1,'아라온스쿨 퍼널':1,'쌤이다 퍼널':1};
- const FIXED={arev:'이번 달·주 고정',aday:'최근 7일 고정',ainday:'이번 주 고정',afit:'월간 고정',stoday:'오늘 고정',sper:'기간 고정',cpl:'최근 7일 고정',smon:'월별 전체'};
+ const short={'결과':'결과','유입 · 광고비 · 광고비/DB':'유입·광고비','일정':'일정','사람':'사람','아라온스쿨 퍼널':'아라','쌤이다 퍼널':'쌤이다','운영':'강사'},PER={'결과':1,'유입 · 광고비 · 광고비/DB':1,'사람':1,'아라온스쿨 퍼널':1,'쌤이다 퍼널':1};
+ const FIXED={};
  const period=document.getElementById('period'),home=period.parentNode,after=period.nextSibling;let cur=0;
  secs.forEach((s,i)=>{const h=s.querySelector('h2'),t=h?h.textContent.trim():'';s.dataset.per=PER[t]?'1':'';
   if(h){const tag=document.createElement('span');tag.className='bd '+(PER[t]?'b-ara ptag':'b-co');if(PER[t])tag.setAttribute('data-plab','');tag.textContent=PER[t]?'':'기간 버튼과 무관';tag.style.marginLeft='2px';h.insertAdjacentElement('afterend',tag);}
@@ -497,7 +509,7 @@ boot();
  function go(i,scroll){cur=i;secs.forEach((x,j)=>x.classList.toggle('act',j===i));[...nav.children].forEach((x,j)=>x.classList.toggle('on',j===i));sync();if(scroll)window.scrollTo(0,0);}
  const mq=window.matchMedia?window.matchMedia('(max-width:700px)'):{matches:false};
  function sync(){const mob=mq.matches,on=!!(secs[cur]&&secs[cur].dataset.per);
-  if(mob){if(period.parentNode!==prow)prow.insertBefore(period,prow.firstChild);period.style.display=on?'':'none';pnote.textContent=on?'':'이 화면은 기간 버튼과 무관 — 표 안에 기간이 따로 있음';}
+  if(mob){if(period.parentNode!==prow)prow.insertBefore(period,prow.firstChild);period.style.display=on?'':'none';pnote.textContent=on?'':'이 화면은 기간 버튼과 무관';}
   else{if(period.parentNode!==home)home.insertBefore(period,after);period.style.display='';pnote.textContent='';}}
  prow.appendChild(pnote);bar.appendChild(nav);bar.appendChild(prow);
  const m=document.querySelector('main');m.insertBefore(bar,m.firstChild);
