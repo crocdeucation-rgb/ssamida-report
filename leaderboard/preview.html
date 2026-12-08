@@ -157,7 +157,7 @@ section{display:flex;flex-direction:column;gap:14px}
 /* ── 모바일·폴드 대응 (기존 dashboard 규칙 이식) ── */
 .secnav{display:none}.mob{display:none}.mbar{display:none}.pseg{margin-left:auto;flex:0 0 auto}
 /* PC: 섹션 제목줄이 스크롤을 따라 붙고, 거기서 바로 기간을 바꿈(전 섹션 같은 기간으로 같이 바뀜) */
-@media (min-width:701px){.sec{position:sticky;top:46px;z-index:20;background:var(--bg);padding-top:10px;margin-top:-10px}}
+@media (min-width:701px){.pv .sec{position:sticky;top:46px;z-index:20;background:var(--bg);padding-top:10px;margin-top:-10px}}
 .sch td:first-child{font-weight:700;white-space:nowrap;width:64px}.sch tr.today td{background:#FFFBEF}.sh{margin-top:6px;display:flex;align-items:baseline;gap:8px}.sh:first-of-type{margin-top:0}
 /* PC: 헤더 안쪽을 본문(최대 1480px)과 같은 선에 맞춤 */
 header{padding-left:max(36px,calc((100% - 1480px)/2 + 36px));padding-right:max(36px,calc((100% - 1480px)/2 + 36px))}#status{max-width:520px;text-align:right;line-height:1.4}
@@ -264,6 +264,7 @@ tr.today td{animation:fxGlow 2.4s ease-in-out 1}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.fxin{opacity:1;transform:none}}
 </style>
 
+<script>window.LB_PREVIEW=1;</script>
 <script>
 const $=s=>document.querySelector(s),W=n=>n==null||n===''?'—':Math.round(n).toLocaleString('ko-KR'),man=n=>n==null?'—':(n/1e4).toLocaleString('ko-KR',{maximumFractionDigits:1})+'만';
 const T=(id,head,rows)=>{$(id).innerHTML=(head?'<thead><tr>'+head.map(h=>'<th'+(h[0]==='#'?' class="n"':'')+'>'+h.replace(/^#/,'')+'</th>').join('')+'</tr></thead>':'')+'<tbody>'+rows.join('')+'</tbody>';};
@@ -344,7 +345,7 @@ function ssEvents(){const S=ss();if(!S)return[];return S.sched.map(x=>{const tr=
 function ledger(){const L=D.led;if(!L||!L.rows)return{rows:[],hasMgr:false};const mi=(L.cols||[]).indexOf('mgr'),y=NOW.getFullYear();
  const rows=L.rows.map(r=>{const ds=String(r[0]||'');let m=ds.match(/(\d{4})-(\d{1,2})-(\d{1,2})/),d='';if(m)d=m[1]+'-'+p2(m[2])+'-'+p2(m[3]);else{m=ds.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/);if(m)d=y+'-'+p2(m[1])+'-'+p2(m[2]);}
   const sv=parseFloat(String(r[3]||'').replace(/[^0-9.\-]/g,'')),sales=isNaN(sv)?0:sv*1000,state=String(r[9]||'').trim(),gubun=String(r[5]||'').trim(),nopo=String(r[10]||'').trim();
-  return {d,sang:String(r[1]||'').trim(),student:String(r[2]||'').trim(),sales,saup:canon(r[4]),isOrd:state==='order'&&sales>0,isSet:(state==='order'||state==='hold')&&gubun!=='기타'&&nopo!=='제외',mgr:mi>=0?canon(r[mi]):'',ss:false};}).filter(r=>r.d&&WEB_SANG.includes(r.sang));
+  return {d,sang:String(r[1]||'').trim(),student:String(r[2]||'').trim(),grade:String(r[7]||'').trim(),sales,saup:canon(r[4]),isOrd:state==='order'&&sales>0,isSet:(state==='order'||state==='hold')&&gubun!=='기타'&&nopo!=='제외',mgr:mi>=0?canon(r[mi]):'',ss:false};}).filter(r=>r.d&&WEB_SANG.includes(r.sang));
  // 쌤이다 방문 → 원장 줄 연결: 학생 이름(가림 처리 포함) + 사업부 = 방문 담당 + 원장 날짜 ≥ 방문일. 정확히 1줄일 때만.
  const S=ss();if(S)S.sched.filter(x=>x.kind!=='시강'&&x.name).forEach(x=>{const re=new RegExp('^'+String(x.name).replace(/[.+?^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.')+'$'),vd=String(x.at||'').slice(0,10),who=canon(x.who);
   const own=S.own[String(x.id)]||'',hit=rows.filter(r=>re.test(r.student)&&r.d>=vd&&(!(who||own)||r.saup===who||r.mgr===who||r.mgr===own||r.saup===own));if(hit.length===1)hit[0].ss=true;});
@@ -540,7 +541,7 @@ boot();
  if(!cards.length)return;const grid=cards[0].parentNode;
  const info=cards.map((c,i)=>{const t=c.querySelector('div[style*="color:#14181F"]').textContent;const subs=SUBJ.filter(x=>t.includes(x));const first=subs.slice().sort((a,b)=>t.indexOf(a)-t.indexOf(b))[0];return {c,i,subs,o:first?SUBJ.indexOf(first):9};});
  const bar=document.createElement('div');bar.className='seg';bar.style.cssText='flex-wrap:wrap;align-self:flex-start';
- const opts=[['all','전체',cards.length]].concat(SUBJ.map(x=>[x,x,info.filter(k=>k.subs.includes(x)).length]),[['none','과목 미확인',info.filter(k=>!k.subs.length).length]]);
+ const opts=[['all','전체',cards.length]].concat(SUBJ.map(x=>[x,x,info.filter(k=>k.subs.includes(x)).length]),[['none','과목 미확인',info.filter(k=>!k.subs.length).length]]).filter(o=>o[0]!=='none'||o[2]>0);   // 과목 미확인은 실제로 있을 때만 버튼 표시
  bar.innerHTML=opts.map((o,i)=>'<button data-f="'+o[0]+'"'+(i?'':' class="on"')+'>'+o[1]+' '+o[2]+'</button>').join('');grid.parentNode.insertBefore(bar,grid);
  function show(f){info.slice().sort((a,b)=>f==='all'?(a.o-b.o||a.i-b.i):a.i-b.i).forEach(k=>{grid.appendChild(k.c);k.c.style.display=(f==='all'||(f==='none'?!k.subs.length:k.subs.includes(f)))?'flex':'none';});
   bar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));}
@@ -551,14 +552,15 @@ boot();
 // ── 기간 버튼이 어디에 먹는지 표시 + 모바일 섹션 탭 ──
 //   기간(이번달/지난달/전체)을 따르는 섹션: 결과 · 유입·광고비 · 사람 · 아라온스쿨 퍼널 · 쌤이다 퍼널
 //   따르지 않는 섹션: 일정(오늘 이후) · 강사
-(function(){const secs=[...document.querySelectorAll('main>section')],nav=document.createElement('div'),bar=document.createElement('div'),prow=document.createElement('div'),pnote=document.createElement('span');
+(function(){if(window.LB_PREVIEW)document.documentElement.classList.add('pv');const secs=[...document.querySelectorAll('main>section')],nav=document.createElement('div'),bar=document.createElement('div'),prow=document.createElement('div'),pnote=document.createElement('span');
  nav.className='secnav';bar.className='mbar';prow.className='prow';pnote.className='note';
  const short={'결과':'결과','유입 · 광고비 · 광고비/DB':'유입·광고비','일정':'일정','사람':'사람','아라온스쿨 퍼널':'아라','쌤이다 퍼널':'쌤이다','운영':'강사'},PER={'결과':1,'유입 · 광고비 · 광고비/DB':1,'사람':1,'아라온스쿨 퍼널':1,'쌤이다 퍼널':1};
  const FIXED={};
  const period=document.getElementById('period'),home=period.parentNode,after=period.nextSibling;let cur=0;
  secs.forEach((s,i)=>{const h=s.querySelector('h2'),t=h?h.textContent.trim():'';s.dataset.per=PER[t]?'1':'';
   if(h&&!PER[t]){const tag=document.createElement('span');tag.className='bd b-co';tag.textContent='기간 버튼과 무관';tag.style.marginLeft='2px';h.insertAdjacentElement('afterend',tag);}
-  if(h&&PER[t]){const sg=document.createElement('div');sg.className='seg pseg';sg.innerHTML='<button data-p="month">이번달</button><button data-p="last">지난달</button><button data-p="all">전체</button>';sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{const y0=s.getBoundingClientRect().top;period.querySelector('button[data-p="'+b.dataset.p+'"]').click();const y1=s.getBoundingClientRect().top;if(y1!==y0)window.scrollBy(0,y1-y0);});h.parentNode.appendChild(sg);}
+  if(h&&PER[t]&&!window.LB_PREVIEW){const tag=document.createElement('span');tag.className='bd b-ara';tag.setAttribute('data-plab','');tag.style.cssText='margin-left:2px;font-weight:800';h.insertAdjacentElement('afterend',tag);}
+  if(h&&PER[t]&&window.LB_PREVIEW){const sg=document.createElement('div');sg.className='seg pseg';sg.innerHTML='<button data-p="month">이번달</button><button data-p="last">지난달</button><button data-p="all">전체</button>';sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{const y0=s.getBoundingClientRect().top;period.querySelector('button[data-p="'+b.dataset.p+'"]').click();const y1=s.getBoundingClientRect().top;if(y1!==y0)window.scrollBy(0,y1-y0);});h.parentNode.appendChild(sg);}
   const b=document.createElement('button');b.textContent=short[t]||t||'섹션';b.onclick=()=>go(i,true);nav.appendChild(b);});
  Object.keys(FIXED).forEach(id=>{const el=document.getElementById(id),card=el&&el.closest('.card'),h3=card&&card.querySelector('h3');if(h3){const tg=document.createElement('span');tg.className='bd b-co';tg.style.cssText='margin-left:6px;font-weight:700';tg.textContent=FIXED[id];h3.appendChild(tg);}});
  function go(i,scroll){cur=i;secs.forEach((x,j)=>x.classList.toggle('act',j===i));[...nav.children].forEach((x,j)=>x.classList.toggle('on',j===i));sync();if(scroll)window.scrollTo(0,0);}
@@ -611,10 +613,16 @@ boot();
   document.getElementById('race').innerHTML=rows.slice(3).map((r,i)=>'<div class="rc'+(i<2?' top':'')+'"><span class="n">'+(i+4)+'</span><b>'+esc(r.n)+'</b><span class="bw"><i data-w="'+(r.v/mx*100).toFixed(1)+'"></i></span><span class="val">'+ft(r.v)+'</span></div>').join('');
   document.querySelectorAll('#podium .vv').forEach(v=>countUp(v.firstChild));
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#race i').forEach(i=>{i.style.width=i.dataset.w+'%';})));}
+ // 해피콜 대상 — 원장에 오더로 올라온 최근 7일 등록 건(상담 = 웹마케팅팀). 일정 칸은 기록할 곳이 정해지면 채움
+ const hc=document.createElement('div');hc.className='card';hc.innerHTML='<div class="hd"><h3>해피콜 대상 <small id="hclab"></small></h3><small>원장에 오더로 올라온 최근 7일 등록 건 · 상담 = 웹마케팅팀</small></div><div class="scroll"><table id="happy" class="sch"><thead><tr><th>등록일</th><th>학생</th><th>학년</th><th>상담부</th><th>사업부</th><th class="n">매출</th><th>해피콜</th></tr></thead><tbody></tbody></table></div>';
+ const schedCard=document.getElementById('sched').closest('.card');schedCard.parentNode.insertBefore(hc,schedCard.nextSibling);
+ function happy(){const from=addD(TODAY,-7),L=ledger(),rows=L.rows.filter(r=>r.isOrd&&r.d>=from).sort((a,b)=>b.d.localeCompare(a.d));
+  document.getElementById('hclab').textContent=rows.length+'건 · '+md(from)+'~';
+  document.querySelector('#happy tbody').innerHTML=rows.length?rows.map(r=>'<tr'+(r.d===YDAY?' class="today"':'')+'><td>'+dlab(r.d)+(r.d===YDAY?' · 어제':'')+'</td><td><b>'+esc(r.student)+'</b>'+(r.ss?' <span class="bd b-ssc">쌤이다 방문</span>':'')+'</td><td class="note">'+esc(r.grade)+'</td><td>'+(r.mgr?esc(r.mgr):'<span class="note">—</span>')+'</td><td>'+esc(r.saup)+'</td><td class="n">'+man(r.sales)+'</td><td><span class="bd b-ext">일정 미정</span></td></tr>').join(''):'<tr><td colspan="7" class="note" style="text-align:center;padding:14px">최근 7일 등록 건 없음</td></tr>';}
  // 기존 그리기 뒤에 덧붙임
  const baseAll=renderAll,basePeople=people;
  people=function(){basePeople();try{podium();}catch(e){console.error('podium',e);}};
- renderAll=function(){baseAll();try{heroRender();tilesFx();}catch(e){console.error('fx',e);}};
+ renderAll=function(){baseAll();try{heroRender();tilesFx();happy();}catch(e){console.error('fx',e);}};
  // 등장 효과
  if(!RM&&window.IntersectionObserver){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target);}}),{threshold:.06});document.querySelectorAll('main .card').forEach(c=>{c.classList.add('fxin');io.observe(c);});}
  setInterval(tick,30000);
