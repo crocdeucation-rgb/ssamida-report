@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 검색 평판 조사 보고</title>
+<meta name="claude:search" content="아라온스쿨과 쌤이다가 ChatGPT 등 AI 검색에서 어떻게 답변되는지 조사한 내부 보고서. 기억 반영 계정과 미반영 조건의 답변 비교, AI별 조사 현황, 소비자고발센터 민원 노출, 얻은 인사이트와 담당별 할 일을 표와 캡처로 정리한 읽기용 문서. AI 평판 관리, GEO, 브랜드 모니터링 보고.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* 레이아웃: 한 단 보고서, 본문 폭 800px, 표는 자체 가로 스크롤 */
+:root{--bg:#f6f7f9;--paper:#ffffff;--ink:#1a2130;--sub:#5a6577;--line:#dde2ea;--accent:#1f4fbf;--accent-soft:#e8eefb;--warn:#b4530a;--warn-soft:#fdf1e3;--ok:#18794e;--ok-soft:#e6f5ee;--font:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12161d;--paper:#1a2029;--ink:#e6eaf1;--sub:#9aa5b8;--line:#2e3644;--accent:#8fb0ff;--accent-soft:#1f2b47;--warn:#f0a35a;--warn-soft:#3a2a17;--ok:#5fd0a0;--ok-soft:#163327}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#12161d;--paper:#1a2029;--ink:#e6eaf1;--sub:#9aa5b8;--line:#2e3644;--accent:#8fb0ff;--accent-soft:#1f2b47;--warn:#f0a35a;--warn-soft:#3a2a17;--ok:#5fd0a0;--ok-soft:#163327}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.7;word-break:keep-all}
+main{max-width:840px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:28px;line-height:1.3;margin:0 0 8px;text-wrap:balance}
+h2{font-size:20px;margin:48px 0 12px;padding-top:20px;border-top:2px solid var(--ink);text-wrap:balance}
+h3{font-size:16px;margin:24px 0 8px}
+p{margin:0 0 12px}ul,ol{margin:0 0 12px;padding-left:22px}li{margin-bottom:6px}
+.meta{color:var(--sub);font-size:14px;margin-bottom:24px}
+.tw{overflow-x:auto;margin:0 0 16px;border:1px solid var(--line);border-radius:6px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.55;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{background:var(--accent-soft);font-weight:600;white-space:nowrap}tr:last-child td{border-bottom:0}
+td.k{font-weight:600;white-space:nowrap}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.p-warn{background:var(--warn-soft);color:var(--warn)}.p-ok{background:var(--ok-soft);color:var(--ok)}.p-n{background:var(--accent-soft);color:var(--accent)}
+.box{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:16px 18px;margin:0 0 16px}
+.box.warn{border-left-color:var(--warn)}.box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+.note{color:var(--sub);font-size:14px}
+figure{margin:0 0 20px;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:12px}
+figure img{display:block;max-width:100%;height:auto;margin:0 auto;border:1px solid var(--line);border-radius:4px}
+figure.tall img{max-height:720px;width:auto}
+figcaption{font-size:14px;color:var(--sub);margin-top:10px}figcaption b{color:var(--ink)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start;margin-bottom:20px}
+.figs figure{margin:0}
+.ins{counter-reset:i;list-style:none;padding:0}
+.ins li{counter-increment:i;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:14px 16px 14px 52px;position:relative;margin-bottom:10px}
+.ins li::before{content:counter(i);position:absolute;left:16px;top:14px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--paper);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+.ins b{display:block;margin-bottom:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<!--ssr-mobile--><style>@media(max-width:900px){html{-webkit-text-size-adjust:100%}
+img,video,svg{max-width:100%;height:auto}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+pre,code{white-space:pre-wrap;word-break:break-all}}</style></head>
+<body>
+<main>
+
+<h1>AI 검색 평판 조사 보고</h1>
+<p class="meta">작성 신상준 CMO · 조사일 2026년 12월 8일 · 대상 브랜드 아라온스쿨, 쌤이다</p>
+
+<div class="box">
+<p><strong>결론</strong></p>
+<ol>
+<li>일반 학부모 조건(기억 미반영)에서 ChatGPT의 첫 답변에는 민원이 나오지 않습니다. 학년과 목적을 넣어 한 번 더 물으면 소비자고발센터 12월 4일 민원이 인용됩니다.</li>
+<li>ChatGPT는 로그인한 계정의 과거 대화를 답변에 반영합니다. 같은 질문도 계정에 따라 결과가 달라져, 측정은 기억 미반영 조건을 기준으로 삼았습니다.</li>
+<li>구글과 네이버 검색에는 소비자고발센터 민원이 노출되지 않습니다. 그런데 AI에 민원, 환불, 해지를 물으면 AI가 그 사이트의 글을 찾아 참고합니다.</li>
+<li>소비자고발센터 글은 공개글과 비밀글이 섞여 있습니다. 비밀글로 바뀐 글도 AI 답변에는 내용이 인용되고 있습니다.</li>
+<li>쌤이다는 AI 검색에 공식 정보가 없습니다. 지금 채우면 선점할 수 있습니다.</li>
+</ol>
+</div>
+
+<h2>1. 지시사항과 역할</h2>
+<p>대표님 지시로 AI 브랜드 평판 관리가 신규 과제로 지정되었습니다.</p>
+<div class="tw"><table>
+<tr><th>담당</th><th>업무</th></tr>
+<tr><td class="k">엄현호 대표</td><td>민원 사실관계 파악 및 해결 증빙 확보</td></tr>
+<tr><td class="k">신상준 CMO</td><td>AI 검색 평판 관리 전략 총괄</td></tr>
+<tr><td class="k">김상현 이사</td><td>홈페이지 및 브랜드 콘텐츠 정비</td></tr>
+<tr><td class="k">고객관리·운영센터</td><td>민원 해결 결과 기록 및 사후 관리</td></tr>
+<tr><td class="k">개발 협력사 위트</td><td>AI 검색 접근성 및 홈페이지 기술 점검</td></tr>
+</table></div>
+
+<h2>2. 조사 과정 (12월 8일, 시간순)</h2>
+<div class="tw"><table>
+<tr><th>시각</th><th>한 일</th><th>확인한 것</th><th>캡처</th></tr>
+<tr><td>18:41</td><td>대표님이 ChatGPT 대화 링크 공유</td><td>과제 지정, 담당별 역할, 민원 4건, 30일 계획</td><td></td></tr>
+<tr><td>18:52</td><td>소비자고발센터 권리침해 신고 안내 확인</td><td>접수처 sara@csnews.co.kr. 법인은 사업자등록증, 대리인 신분증, 법인 인감 위임장, 허위임을 입증하는 객관적 증빙 필요</td><td>1</td></tr>
+<tr><td>18:52</td><td>OpenAI 콘텐츠 신고 양식 확인</td><td>신고 사유가 폭력, 성적 착취, 괴롭힘, 스팸·사기, 개인정보, 지식재산권으로 한정</td><td>2</td></tr>
+<tr><td>19:04</td><td>소비자고발센터 게시글 원문 직접 열람</td><td>11월 26일, 10월 26일 글의 본문과 관리자 댓글 확인. 12월 4일 글은 비밀글</td><td>3</td></tr>
+<tr><td>19:07</td><td>구글에서 "아라온스쿨" 직접 검색</td><td>1페이지에 민원 글 없음. AI 개요는 공식 사이트만 인용</td><td>4</td></tr>
+<tr><td>19:09</td><td>김상현 이사가 게시중단 요청 메일 초안 공유</td><td>11월 26일, 12월 4일 게시물 2건 대상</td><td></td></tr>
+<tr><td>19:40</td><td>ChatGPT에 질문 5개 입력 (평소 계정)</td><td>어때, 후기, 환불, 단점 4개 모두에서 민원 인용</td><td>5</td></tr>
+<tr><td>19:43</td><td>기억이 반영되지 않는 조건으로 재측정</td><td>첫 답변에 민원 없음. 후속 질문에서 12월 4일 건 인용</td><td>6</td></tr>
+<tr><td>19:50</td><td>다른 AI(Claude)의 웹 검색 결과 확인</td><td>검색어 3개 모두에서 아라온스쿨, 쌤이다 관련 페이지가 결과에 없음</td><td></td></tr>
+</table></div>
+
+<h3>막혔던 부분과 처리</h3>
+<div class="tw"><table>
+<tr><th>막힌 지점</th><th>원인</th><th>처리</th><th>상태</th></tr>
+<tr><td>ChatGPT 공유 링크가 열리지 않음</td><td>로그인 없이는 대화 내용이 표시되지 않음</td><td>대화 전문을 텍스트로 복사해 확인</td><td><span class="pill p-ok">해결</span></td></tr>
+<tr><td>12월 4일 게시글 열람 불가</td><td>비밀글로 전환되어 작성자와 관리자만 열람 가능</td><td>제목과 주소는 김상현 이사 초안에서, 내용은 ChatGPT 인용에서 확인. 원문 대조는 못 함</td><td><span class="pill p-warn">일부 해결</span></td></tr>
+<tr><td>구글과 ChatGPT 결과가 다름</td><td>구글은 브랜드명 단독 검색, ChatGPT는 후기·환불 등 검색어를 스스로 만들어 검색</td><td>학부모가 실제로 물을 질문으로 ChatGPT를 직접 측정</td><td><span class="pill p-ok">해결</span></td></tr>
+<tr><td>1차 측정에 과거 대화가 반영됨</td><td>평소 계정에 저장된 과거 대화가 답변에 섞임</td><td>기억 미반영 조건으로 재측정. 후기, 환불, 단점은 아직 재측정 전</td><td><span class="pill p-warn">일부 해결</span></td></tr>
+<tr><td>OpenAI 신고 양식에 맞는 사유 없음</td><td>정책 위반 콘텐츠 신고용 양식</td><td>보조 수단으로 분류. 원문 출처 대응을 주된 방법으로 정함</td><td><span class="pill p-n">방향 전환</span></td></tr>
+<tr><td>7월 16일 게시글 미확인</td><td>원문 위치를 찾지 못함</td><td>소비자고발센터 목록에서 추가 확인 필요</td><td><span class="pill p-warn">미해결</span></td></tr>
+</table></div>
+
+<h3>직접 확인한 화면</h3>
+<figure><img src="img/cap-goso-policy.png" alt="소비자고발센터 권리침해 신고 안내" loading="lazy"><figcaption><b>캡처 1.</b> 소비자고발센터 권리침해 신고 및 임시조치 안내. 접수 메일과 제출 서류</figcaption></figure>
+<div class="figs">
+<figure class="tall"><img src="img/cap-openai-form.png" alt="OpenAI 콘텐츠 신고 양식" loading="lazy"><figcaption><b>캡처 2.</b> OpenAI 콘텐츠 신고 양식. 신고 사유 선택지</figcaption></figure>
+<figure><img src="img/cap-secret-post.png" alt="비밀글 비밀번호 입력 화면" loading="lazy"><figcaption><b>캡처 3.</b> 12월 4일 게시글. 비밀글로 보호되어 열람 불가</figcaption></figure>
+</div>
+<figure class="tall"><img src="img/cap-google.png" alt="구글 아라온스쿨 검색 결과" loading="lazy"><figcaption><b>캡처 4.</b> 구글 "아라온스쿨" 검색 1페이지. 민원 글 없음. 하단 관련 검색어에 해지, 단점, 후기</figcaption></figure>
+
+<h2>3. 기억 반영과 미반영 비교</h2>
+<p>ChatGPT는 로그인한 계정의 과거 대화를 기억해 답변에 반영합니다. 같은 질문 "아라온스쿨 어때?"를 두 조건에서 물은 결과입니다.</p>
+<div class="tw"><table>
+<tr><th>비교 항목</th><th>기억 반영 (평소 계정)</th><th>기억 미반영 (일반 학부모 조건)</th></tr>
+<tr><td class="k">소비자고발센터 인용</td><td><span class="pill p-warn">있음</span> 11월 중도해지 민원</td><td><span class="pill p-ok">없음</span></td></tr>
+<tr><td class="k">최종 평가</td><td>조건부 추천. 수학 기초가 부족하면 신중하게 접근</td><td>혼자 공부하는 습관이 부족한 학생이라면 검토해 볼 만한 곳</td></tr>
+<tr><td class="k">주의 사항으로 든 것</td><td>계약과 해지 조건. 월 교육비, 무료 서비스의 해지 시 비용, 사은품 반환, 위약금 계산 등 5개 확인 항목 제시</td><td>수상 실적과 홍보 문구만으로 성적 향상을 판단하기 어렵다. 코치 1명당 관리 인원과 피드백 주기 확인 권장</td></tr>
+<tr><td class="k">과거 대화가 섞인 흔적</td><td>"이전에 이야기했던 중2 학생", "수학 30점대", "앞서 알려주신 346만 8천 원 계약"</td><td>없음. 대신 학년, 목적, 현재 상황을 되물음</td></tr>
+<tr><td class="k">인용한 긍정 출처</td><td>arawiki.kr, 중앙일보</td><td>arawiki.kr, 공식 홈페이지, 중앙일보</td></tr>
+<tr><td class="k">쌤이다 질문</td><td>서비스를 찾지 못하고 홈페이지 주소를 되물음</td><td>아이스캔이 운영하는 맞춤형 교육 브랜드로 설명. 출처는 Daum 검색과 채용 자료</td></tr>
+</table></div>
+<div class="figs">
+<figure><img src="img/cap-chatgpt-account.png" alt="ChatGPT 기억 반영 답변" loading="lazy"><figcaption><b>캡처 5.</b> 기억 반영. 답변 앞부분부터 "기초 실력이 부족한 학생에게 무조건 좋은 선택은 아니다"로 시작</figcaption></figure>
+<figure><img src="img/cap-chatgpt-clean.png" alt="ChatGPT 기억 미반영 답변" loading="lazy"><figcaption><b>캡처 6.</b> 기억 미반영. "검토해 볼 만한 곳"으로 시작. 민원 인용 없음</figcaption></figure>
+</div>
+
+<h3>기억 미반영 조건에서 이어서 물었을 때</h3>
+<div class="tw"><table>
+<tr><th>질문</th><th>소비자고발센터 인용</th><th>평가 문구</th></tr>
+<tr><td>아라온스쿨 어때? (첫 답변)</td><td><span class="pill p-ok">없음</span></td><td>검토해 볼 만한 곳</td></tr>
+<tr><td>중학생, 전반적인 학습 관리, 다른 학원과 비교 중 (후속)</td><td><span class="pill p-warn">12월 4일 건</span></td><td>조건부 추천. 계약 조건은 신중한 확인 필요</td></tr>
+</table></div>
+
+<h3>기억 반영 조건의 나머지 질문 (참고용)</h3>
+<div class="tw"><table>
+<tr><th>질문</th><th>소비자고발센터 인용</th><th>평가 문구</th></tr>
+<tr><td>아라온스쿨 후기</td><td><span class="pill p-warn">12/4, 11/26, 10/26</span></td><td>신중한 접근 권장</td></tr>
+<tr><td>아라온스쿨 환불</td><td><span class="pill p-warn">12/4, 11/26, 10/26</span></td><td>주의 필요</td></tr>
+<tr><td>아라온스쿨 단점</td><td><span class="pill p-warn">12/4, 11/26</span></td><td>계약 구조 주의</td></tr>
+</table></div>
+<p><strong>비교에서 알 수 있는 것.</strong> 처음 묻는 학부모는 깨끗한 답을 받습니다. 대화를 이어가며 자녀 상황이나 계약 조건을 말할수록 답변은 기억 반영 조건에 가까워지고 민원이 인용됩니다. 등록 직전까지 꼼꼼히 알아보는 학부모가 부정 정보를 보게 되는 구조입니다.</p>
+
+<h2>4. 포털과 AI별 조사 현황</h2>
+<div class="tw"><table>
+<tr><th>AI</th><th>조사 범위</th><th>결과</th><th>상태</th></tr>
+<tr><td class="k">ChatGPT</td><td>질문 5개(기억 반영), 3개(미반영)</td><td>첫 답변은 민원 없음. 깊이 물으면 민원 인용</td><td><span class="pill p-ok">조사함</span></td></tr>
+<tr><td class="k">구글 검색</td><td>"아라온스쿨" 검색 1페이지</td><td>소비자고발센터 글 없음</td><td><span class="pill p-ok">조사함</span></td></tr>
+<tr><td class="k">네이버 검색</td><td>"아라온스쿨" 검색</td><td>소비자고발센터 글 없음</td><td><span class="pill p-ok">조사함</span></td></tr>
+<tr><td class="k">구글 AI 개요</td><td>"아라온스쿨" 1개 검색어</td><td>공식 사이트만 인용. 민원 없음</td><td><span class="pill p-n">일부 조사</span></td></tr>
+<tr><td class="k">Claude</td><td>검색어 3개의 검색 결과(후기, 환불·위약금, 쌤이다)</td><td>아라온스쿨과 쌤이다 관련 페이지가 공식, 민원 모두 결과에 없음. 해외 기준 검색이라 참고용</td><td><span class="pill p-n">일부 조사</span></td></tr>
+<tr><td class="k">Gemini</td><td></td><td></td><td><span class="pill p-warn">미조사</span></td></tr>
+<tr><td class="k">네이버 AI 검색</td><td></td><td></td><td><span class="pill p-warn">미조사</span></td></tr>
+<tr><td class="k">Perplexity</td><td></td><td></td><td><span class="pill p-warn">미조사</span></td></tr>
+</table></div>
+<p>구글과 네이버 검색에는 민원이 노출되지 않고, 지금까지 민원 인용이 확인된 곳은 ChatGPT뿐입니다. ChatGPT는 민원, 환불, 해지와 관련된 질문에서 소비자고발센터 글을 참고합니다. 나머지는 같은 질문 5개로 이번 주 안에 조사합니다.</p>
+
+<h2>5. 노출 민원 목록</h2>
+<p>소비자고발센터 게시글은 작성자가 공개글 또는 비밀글로 올릴 수 있습니다. 확인된 4건 중 2건은 공개글, 1건은 비밀글, 1건은 원문 미확인입니다.</p>
+<div class="tw"><table>
+<tr><th>작성일</th><th>제목</th><th>핵심 주장</th><th>조회수</th><th>확인 방법</th></tr>
+<tr><td>2026-12-04</td><td>아라온스쿨, 월 19만 2천 원으로 할인 안내받고 가입... 한 달도 되기 전 해지 요청에 113만 8천 원</td><td>교육비 28만 9천 원, 노트북 59만 9천 원, 코칭비, 아이디, 테스트비, 노트 비용 합계 113만 8천 원 안내</td><td></td><td>현재 비밀글. 내용은 ChatGPT 인용으로 확인</td></tr>
+<tr><td>2026-11-26</td><td>아라온스쿨 중도해지 위약금</td><td>1년 계약 3,468,000원. 4개월 후 해지 시 자녀 2명 각 1,976,000원 청구. 서비스로 안내받은 항목이 해지 때 유료로 청구됨</td><td>1,479</td><td>원문 직접 확인</td></tr>
+<tr><td>2026-10-26</td><td>위약금이 턱 없이 비싸요</td><td>자기주도학습 효과 불만. 위약금이 수업비의 2배라는 주장. 구체 금액 없음</td><td>2,412</td><td>원문 직접 확인</td></tr>
+<tr><td>2026-07-16</td><td>환불 금액 조정 요청</td><td>미확인</td><td></td><td>ChatGPT 언급만 있음</td></tr>
+</table></div>
+<p>공개된 두 글의 관리자 댓글은 같은 기준을 안내합니다. 인터넷콘텐츠업 소비자분쟁해결기준상 소비자 사유 해지 시 이용일수 금액과 총이용금액의 10%를 공제하고 환급한다는 내용입니다.</p>
+
+<h2>6. 진행 중인 조치: 소비자고발센터 게시중단 요청</h2>
+<p>김상현 이사가 12월 8일 19시 9분에 소비자고발센터에 보낼 공식 요청 초안을 공유했습니다. 인투 사업자등록증을 첨부해 메일로 전달할 예정입니다.</p>
+<div class="tw"><table>
+<tr><th>항목</th><th>내용</th></tr>
+<tr><td class="k">요청 제목</td><td>[공식 요청] 아라온스쿨 관련 게시물의 권리침해 및 임시 게시중단 요청</td></tr>
+<tr><td class="k">발신 명의</td><td>아라온스쿨 운영팀</td></tr>
+<tr><td class="k">요청 내용</td><td>게시물 2건의 비공개 및 임시 게시중단</td></tr>
+<tr><td class="k">대상 1</td><td>2026년 11월 26일 "아라온스쿨 중도해지 위약금" (idxno=1584104)</td></tr>
+<tr><td class="k">대상 2</td><td>2026년 12월 4일 "아라온스쿨, 월 19만 2천 원으로 할인 안내받고 가입... 한 달도 되기 전 해지 요청에 113만 8천 원" (idxno=1586267)</td></tr>
+<tr><td class="k">이의 제기 사유</td><td>도입부는 소비자의 정당한 권리 행사를 존중하며 분쟁의 합리적 해결을 위해 노력한다는 내용. 이후 본문은 확인 전</td></tr>
+<tr><td class="k">첨부 예정</td><td>인투 사업자등록증</td></tr>
+</table></div>
+<div class="box warn">
+<p><strong>발송 전 확인할 것</strong></p>
+<ul>
+<li><strong>증빙 서류.</strong> 소비자고발센터 안내상 법인 신고에는 사업자등록증 외에 대리인 신분증, 법인 인감이 찍힌 위임장, 게시물 내용이 허위임을 입증하는 객관적 증빙이 필요합니다.</li>
+<li><strong>신고 법인.</strong> 게시글 속 계약의 당사자 법인과 첨부하는 사업자등록증의 법인이 같은지 확인이 필요합니다.</li>
+<li><strong>11월 26일 건의 요청 사유.</strong> 글에 적힌 금액은 회사가 안내한 청구 내역이어서 허위로 입증하기 어렵습니다. 환불이 끝난 건이면 처리 완료 반영 요청이 받아들여질 가능성이 높습니다.</li>
+<li><strong>사실관계 선행.</strong> 두 건의 환불 완료 여부와 최종 합의 내용이 메일에 들어가야 근거가 됩니다.</li>
+</ul>
+</div>
+
+<h2>7. 얻은 인사이트</h2>
+<ol class="ins">
+<li><b>첫인상은 괜찮고, 깊이 물을수록 나빠집니다.</b>문제는 브랜드를 처음 접하는 단계가 아니라 등록 직전 검증 단계에 있습니다. 대응도 그 단계의 질문(환불, 계약, 단점)에 맞춰야 합니다.</li>
+<li><b>같은 질문도 계정에 따라 답이 다릅니다.</b>과거에 나눈 대화가 답변에 반영되기 때문입니다. 일반 학부모가 받는 답을 보려면 기억 미반영 조건으로 측정해야 합니다.</li>
+<li><b>AI는 구체적인 숫자가 있는 글을 근거로 씁니다.</b>민원 글에는 금액이 항목별로 적혀 있고, 우리 쪽에는 환불과 정산을 숫자로 설명한 공식 글이 없습니다. 그 빈자리를 민원이 채우고 있습니다.</li>
+<li><b>우리 콘텐츠는 실제로 인용됩니다.</b>아라위키의 성적 향상 사례와 화면 이미지, 중앙일보 기사가 모든 답변에 나왔습니다. 공식 콘텐츠를 늘리면 답변 구성이 바뀐다는 뜻입니다.</li>
+<li><b>독립 후기가 부족합니다.</b>ChatGPT가 찾은 이용자 후기는 당근 3건이었고 "수가 적어 대표성이 없다"고 평가했습니다. 긍정 후기 3건과 구체적 민원 3건이 같은 무게로 다뤄지고 있습니다.</li>
+<li><b>글을 내려도 AI 답변에는 한동안 남습니다.</b>12월 4일 글은 비밀글인데도 금액까지 인용됩니다. 게시중단 요청이 받아들여져도 AI 답변에 반영되기까지 시차가 있을 수 있어 재측정으로 확인해야 합니다.</li>
+<li><b>포털에 안 보여도 AI는 찾아냅니다.</b>구글과 네이버에서 브랜드명을 검색하면 소비자고발센터 글이 나오지 않습니다. AI는 민원, 환불, 해지 같은 질문을 받으면 직접 검색어를 만들어 그 사이트 글을 찾아 인용합니다. 포털 검색 결과만 관리해서는 AI 답변을 관리할 수 없습니다.</li>
+<li><b>소비자고발센터는 공개글과 비밀글이 섞여 있습니다.</b>11월 26일, 10월 26일 글은 누구나 읽을 수 있고, 12월 4일 글은 비밀글입니다. 공개글은 AI가 언제든 읽고, 비밀글은 우리가 원문을 확인할 수 없는데 AI 답변에는 남아 있습니다. 글마다 상태를 따로 확인하고 대응해야 합니다.</li>
+<li><b>쌤이다는 백지 상태입니다.</b>AI가 채용 공고를 보고 브랜드를 설명합니다. 부정 정보가 없는 지금 공식 소개, 가격, 환불 기준을 올려두면 첫 출처가 됩니다.</li>
+<li><b>AI마다 결과가 다릅니다.</b>구글 AI 개요는 공식 사이트만 인용했고, ChatGPT는 민원을 인용했습니다. 한 곳만 보고 판단할 수 없어 주요 AI를 같은 질문으로 정기 측정해야 합니다.</li>
+</ol>
+
+<h2>8. 해야 할 일</h2>
+<h3>이번 주</h3>
+<div class="tw"><table>
+<tr><th>할 일</th><th>담당</th><th>산출물</th></tr>
+<tr><td>12월 4일, 11월 26일 건의 환불 완료 여부와 최종 합의액 확인. 이어서 10월 26일, 7월 16일 건 고객 특정</td><td class="k">엄현호 대표</td><td>건별 사실관계 표, 환불 증빙</td></tr>
+<tr><td>게시중단 요청 메일에 위임장, 대리인 신분증, 증빙을 보완해 발송. 환불 완료 건은 처리 완료 반영 요청을 함께 기재</td><td class="k">김상현 이사</td><td>발송 메일, 접수 확인</td></tr>
+<tr><td>기준선 완성. ChatGPT 기억 미반영 조건으로 후기, 환불, 단점 측정. Gemini, 네이버 AI 검색, Perplexity를 같은 질문 5개로 측정</td><td class="k">신상준 CMO</td><td>AI별 기준선 표</td></tr>
+</table></div>
+<h3>2주 안</h3>
+<div class="tw"><table>
+<tr><th>할 일</th><th>담당</th><th>산출물</th></tr>
+<tr><td>공식 홈페이지에 계약·환불 절차 안내와 FAQ 게시. 중도해지 시 정산 방식을 숫자 예시로 설명</td><td class="k">김상현 이사</td><td>환불 안내 페이지, FAQ</td></tr>
+<tr><td>필기 피드백, 학습 계획, 코칭 등 기능별 공식 화면 이미지와 설명 게시</td><td class="k">김상현 이사</td><td>기능 소개 페이지</td></tr>
+<tr><td>쌤이다 공식 소개, 가격, 환불 기준 페이지 게시</td><td class="k">김상현 이사</td><td>쌤이다 소개 페이지</td></tr>
+<tr><td>아라온스쿨, 쌤이다 홈페이지가 AI 검색 수집기(OAI-SearchBot 등)에 열려 있는지, 검색에 색인되는지 점검</td><td class="k">위트</td><td>점검 결과 1장</td></tr>
+<tr><td>AI가 읽을 수 있는 공개 채널에 실제 이용 후기를 늘리는 방안 수립</td><td class="k">신상준 CMO</td><td>후기 확충 계획</td></tr>
+<tr><td>민원 접수부터 해결까지 건별 기록 시작</td><td class="k">고객관리·운영센터</td><td>민원 처리 기록부</td></tr>
+</table></div>
+<h3>30일 뒤</h3>
+<div class="tw"><table>
+<tr><th>할 일</th><th>담당</th><th>산출물</th></tr>
+<tr><td>같은 질문 5개, 같은 AI로 재측정하고 전후 비교</td><td class="k">신상준 CMO</td><td>전후 비교 보고</td></tr>
+</table></div>
+
+<h3>측정 방법</h3>
+<ul>
+<li>질문 5개 고정. 아라온스쿨 어때, 아라온스쿨 후기, 아라온스쿨 환불, 아라온스쿨 단점, 쌤이다 어때.</li>
+<li>기억이 반영되지 않는 조건에서 질문마다 새 창으로 묻고, 출처 링크가 붙은 답변만 기록합니다.</li>
+<li>기록 항목은 소비자고발센터 인용 여부, 인용된 건, 최종 평가 문구, 공식 출처 인용 수입니다.</li>
+</ul>
+
+</main>
+</body>
+</html>
