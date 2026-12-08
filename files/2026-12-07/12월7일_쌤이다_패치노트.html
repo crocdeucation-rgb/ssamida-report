@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>12/7 쌤이다 패치 — 온보딩 통합 · 결제 없이 등록 · 보다 입장</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Pretendard,-apple-system,sans-serif;color:#1E2220;background:#F5F5F0;line-height:1.65;font-size:15px;word-break:keep-all}
+.wrap{max-width:960px;margin:0 auto;padding:44px 22px 80px}
+h1{font-size:28px;font-weight:800;margin:0 0 6px;letter-spacing:-.02em}
+.meta{color:#7A807C;font-size:13px;margin-bottom:28px}
+section{background:#fff;border-radius:16px;padding:26px 28px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+h2{font-size:19px;font-weight:800;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+h2 .n{background:#244536;color:#fff;border-radius:8px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+p{margin:0 0 10px} ul,ol{margin:0 0 10px;padding-left:22px} li{margin-bottom:5px}
+.note{background:#EEF3EE;border-left:4px solid #7FA286;padding:11px 15px;border-radius:8px;margin:10px 0;font-size:14px}
+.warn{background:#FFF4EE;border-left:4px solid #F47735;padding:11px 15px;border-radius:8px;margin:10px 0;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #ECECE6;vertical-align:top}
+th{background:#F2F3EF;font-weight:700;white-space:nowrap}
+.tw{overflow-x:auto}
+.pill{display:inline-block;border-radius:20px;padding:1px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
+code{background:#F2F3EF;border-radius:5px;padding:1px 6px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.grid img{width:100%;border-radius:10px;border:1px solid #E5E5DF}
+.cap{font-size:12px;color:#6E746F;margin-top:4px}
+.num{text-align:right;white-space:nowrap}
+</style><!--ssr-mobile--><meta name="robots" content="noindex,nofollow,noarchive"><style>@media(max-width:900px){html{-webkit-text-size-adjust:100%}
+img,video,svg{max-width:100%;height:auto}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+pre,code{white-space:pre-wrap;word-break:break-all}}</style></head><body><div class="wrap"><h1>12/7 쌤이다 패치 — 온보딩 통합 · 결제 없이 등록 · 보다 입장</h1>
+<div class="meta">2026-12-07 · rs1 · vp1 · cnt1 · am22 · ft1 · bd1 웹서버 적용 · 변경 파일 서버=깃 해시 일치</div>
+<section><h2><span class="n">1</span>오늘 적용한 패치</h2><div class="tw"><table>
+<tr><th>패치</th><th>내용</th><th>커밋</th></tr>
+<tr><td><b>rs1</b></td><td>무료수업 시간 변경을 학생 카드(온보딩·정식 카드 공통)에서 처리 — 저장은 배정 보드와 같은 규칙 하나 · 쌤·학생 일정 겹침, 30분 간격, 쌤 가능 시간·휴무를 서버에서 검사</td><td><code>ee98ae3</code></td></tr>
+<tr><td><b>vp1</b></td><td>결제 없이 등록 — 과목 여러 개(최대 5줄)를 한 번에 등록: 회원 1 · 결제 1 · 과목마다 배정·수강권·일정 · 과목 줄끼리 겹침 검사 · 리드에 적힌 과목 수만큼 줄을 미리 채움</td><td><code>9c5874a</code></td></tr>
+<tr><td><b>cnt1</b></td><td>회차 표시를 「총 N · 잔여 M」으로 통일(수강권 기준) · 수업방을 열지 않고 지나간 수업을 회원 목록·학생 카드에 「⚠ 미처리」로, 출결·보강 확인 화면에 목록으로 표시</td><td><code>a5a4a15</code></td></tr>
+<tr><td><b>am22</b></td><td>어드민 상단 「대입지도」 메뉴 — 성적 없이·예상 성적으로 빠른 지도 · 상세 대입지도 탭 · 성적 입력 전 리드도 예상 성적으로 열람</td><td><code>8dd7a00</code></td></tr>
+<tr><td><b>ft1</b></td><td>무료수업 정보 통합 표시 · 결제 없이 등록 계약서 첨부 · 대시보드 오늘 일정 (아래 2·3)</td><td><code>1452291</code></td></tr>
+<tr><td><b>bd1</b></td><td>보다 입장 실패 판정 기준 변경 · 쌤 화면 실제 입장 표시 · 입장 전 브라우저 권한 요청 (아래 4)</td><td><code>4a453ad</code></td></tr>
+</table></div></section>
+<section><h2><span class="n">2</span>무료수업 정보 — 쌤 화면 · 운영 온보딩 · 학생 카드를 하나로</h2>
+<ul><li><b>문제</b>: 무료수업 등록 때 입력한 사전 정보·정규 수업 희망(수강권·요일·시간·시작일)이 운영 온보딩 화면과 학생 카드에 보이지 않음. 저장은 되고 있었으나 그 화면에 표시하는 코드가 없었음</li>
+<li><b>수정</b>: 무료수업 정보를 그리는 코드를 하나로 만들어 쌤 배정 상세 · 운영 온보딩 · 정식 학생 카드가 함께 사용 — 수업 / 정규 수업 희망 / 사전 정보 / 운영팀 요청 / 교재·준비물</li>
+<li><b>통화 메모(리드 통화 기록)는 운영 화면에만 표시</b> — 쌤 배정 상세·리포트 작성 화면에서 제외</li>
+<li>쌤 화면 글꼴 굵기·크기를 본문 기준으로 정리 · 사전 정보와 교재 칸의 중복 표시 제거</li></ul></section>
+<section><h2><span class="n">3</span>결제 없이 등록 — 계약서 첨부 · 대시보드 오늘 일정</h2>
+<ul><li><b>계약서 첨부</b>: 결제 칸 아래에 계약서 칸 추가(사진·PDF, 여러 장, 한 장 10MB 이하). 사업부 「오늘」의 계약서·전표 사진과 <b>같은 저장소 하나</b>를 사용하고, 등록 저장 시 회원에 연결 → 학생 카드 결제 칸 「계약서」 줄에서 열람</li>
+<li><b>첨부 오류 원인 정리</b>: 아이폰 HEIC·확장자 없는 갤러리 사진이 서버에서 거절되던 것 → 올리기 전에 JPEG로 변환 · 일부 휴대폰 브라우저에서 업로드 시작 전 멈추던 것 수정 · 4MB 넘는 파일을 열 때 오류 수정 · 실패하면 이유와 서버 응답 번호를 표시</li>
+<li><b>대시보드 오늘 일정</b>: 항목 클릭 시 정규 수업 → 학생 카드, 무료수업 → 온보딩, 방문 → 리드 옆 창으로 이동 · 비어 있던 시각 표시 수정</li></ul></section>
+<section><h2><span class="n">4</span>보다 「학생 입장 실패」 — 원인 확인과 기준 변경</h2>
+<p>쌤 화면에 「학생이 입장을 눌렀지만 보다라이브가 열리지 않았어요」가 표시됐으나, 학생은 실제로 수업방에 들어와 있던 사례가 확인됨. 최근 14일 기록 6건을 보다 서버 입장 기록(이벤트 11)과 대조함.</p>
+<div class="tw"><table><tr><th>학생</th><th>오류 시각</th><th>보다 실제 입장</th><th>판단</th></tr>
+<tr><td>학생 A</td><td>12/07 16:07</td><td>16:01 (이미 입장 중)</td><td>수업방 안에서 입장 재클릭</td></tr>
+<tr><td>학생 B (아이폰)</td><td>12/02 18:18</td><td>18:19 (57초 뒤)</td><td>늦게 열림</td></tr>
+<tr><td>학생 C</td><td>11/30 18:31</td><td>18:31 (16초 뒤)</td><td>늦게 열림</td></tr>
+<tr><td>학생 C</td><td>11/26 18:09</td><td>18:09 (24초 뒤)</td><td>늦게 열림</td></tr>
+<tr><td>학생 D (2회)</td><td>12/02 16:02</td><td>없음</td><td>실제 실패 — 쌤이 1분 내 종료</td></tr></table></div>
+<ul><li><b>원인</b>: 오류 코드는 전부 「앱 미설치」 계열 + 네트워크 오류. 최신 크롬·엣지가 웹사이트에서 PC 내부(보다 에이전트)로 보내는 요청을 차단 → 보다가 앱 직접 실행으로 전환하면서 16초~1분 지연. 앱은 실제로 열림</li>
+<li><b>판정 기준 변경</b>: 브라우저 오류값이 아니라 <b>보다 서버의 입장 기록</b>으로 판정 — 이미 입장 중이거나, 오류 뒤 입장했거나, 1분이 지나지 않았으면 실패로 표시하지 않음(쌤 화면·대시보드 목록·24시간 숫자 공통). 적용 시 6건 중 실제 실패 2건만 남음</li>
+<li><b>쌤 화면</b>: 「● 학생이 보다라이브에 들어와 있어요(입장 시각)」 / 「⚠ 1분이 지나도 입장 기록 없음」 / 「입장 누름 · 기다리는 중」으로 구분</li>
+<li><b>학생 화면</b>: 이 오류가 나도 실패로 단정하지 않고 「앱이 열리는 중일 수 있어요」로 안내</li>
+<li><b>보다(새하컴즈) 기술 문의 발송</b>(12/7 22:17) — 오류 코드 의미, 크롬 차단 대응, 지연 없는 실행 방식, 실행 성공 신호 제공 여부</li></ul>
+<div class="note">되돌리기: 각 패치 서버 백업(backup_20261207_*) · rollback.ps1 · 깃 커밋 기준</div></section></div></body></html>
