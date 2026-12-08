@@ -28,7 +28,24 @@ small,.note{font-size:11px;color:var(--sub);font-weight:400}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script><script src="/image/gate.js"></script>
-</head><body>
+<style>#opsnav{position:sticky;top:0;z-index:200;background:#fff;border-bottom:1px solid #E3E8F0;display:flex;align-items:center;gap:14px;padding:9px 16px;flex-wrap:wrap}#opsnav .onav-logo{font-size:14px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}#opsnav .onav-logo b{color:#4C6EF5}#opsnav .onav-tabs{display:flex;gap:5px;overflow-x:auto;-webkit-overflow-scrolling:touch}#opsnav .onav-tabs a{text-decoration:none;background:#EEF1F6;color:#6B7688;font-size:13px;font-weight:700;padding:8px 16px;border-radius:22px;white-space:nowrap}#opsnav .onav-tabs a:hover{color:#1B2436}#opsnav .onav-tabs a.on{background:#4C6EF5;color:#fff}body.gate-hasbar #opsnav{top:34px}@media(max-width:768px){#opsnav{padding:7px 10px;gap:8px}#opsnav .onav-logo{font-size:12.5px}#opsnav .onav-tabs a{padding:7px 13px;font-size:12.5px}}</style></head><body>
+<style id="opsnav-mo">@media(max-width:768px){
+#opsnav{flex-wrap:nowrap;gap:0;padding:0;padding-top:var(--sat,0px)}
+#opsnav .onav-logo{display:none}
+#opsnav .onav-tabs{flex:1;min-width:0;gap:0;padding:0 4px;scrollbar-width:none}
+#opsnav .onav-tabs::-webkit-scrollbar{display:none}
+#opsnav .onav-tabs a{flex:1 1 0;min-width:0;text-align:center;background:none!important;border-radius:0;padding:13px 0 11px;font-size:13px;letter-spacing:-.4px;color:#6B7688;border-bottom:2.5px solid transparent}
+#opsnav .onav-tabs a.on{color:#1B2436!important;border-bottom-color:#4C6EF5}
+}</style><div id="opsnav">
+  <span class="onav-logo">아라온 <b>스태티즈</b></span>
+  <nav class="onav-tabs">
+    <a href="/image/total.html">전체실적</a>
+    <a href="/image/ops_dashboard_firestore.html">운영본부</a>
+    <a href="/image/hire.html">증원현황</a>
+    <a href="/image/hr.html">인사기록</a>
+    <a href="/image/dashboard.html" class="on">웹마케팅</a>
+  </nav>
+</div>
 <style>
 header{background:var(--ink);color:#fff;padding:22px 36px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between}
 header h1{margin:2px 0 0;font-size:28px;font-weight:900}header .seg{background:#262C37}header .seg button{color:#A9B0BC}header .seg button.on{background:#fff;color:var(--ink)}
