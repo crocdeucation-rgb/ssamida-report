@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>통합 리더보드 · 프리뷰</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>통합 리더보드</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <style>
 :root{--ink:#14181F;--sub:#5B6270;--mute:#9AA1AD;--line:#E3E6EB;--soft:#EEF0F3;--bg:#F4F5F7;--blue:#2F5BEA;--teal:#0E9C8A;--red:#C2410C}
@@ -262,6 +262,22 @@ main>section{min-width:0}
 .pd.g1{background:linear-gradient(135deg,#E0A100,#F5C84B)}.pd.g2{background:linear-gradient(135deg,#6B7689,#A7B0C0)}.pd.g3{background:linear-gradient(135deg,#9A5B2B,#D39A62)}
 .pd .rk{font-size:44px;font-weight:900;opacity:.28;position:absolute;right:12px;top:-4px;line-height:1}
 .pd .nm{font-size:17px;font-weight:900}.pd .vv{font-size:24px;font-weight:900;margin-top:2px;font-variant-numeric:tabular-nums}.pd .mm{font-size:11.5px;opacity:.92;margin-top:2px;min-height:15px}
+/* 1위 강조 */
+#podium{align-items:end}
+.pd.g1{padding:22px 18px 18px;background:linear-gradient(135deg,#B77900 0%,#F2B90F 38%,#FFE58A 55%,#E0A100 100%);box-shadow:0 10px 30px rgba(224,161,0,.45),0 0 0 2px rgba(255,229,138,.7) inset;color:#3A2600}
+.pd.g1 .nm{font-size:22px}.pd.g1 .nm small{font-size:12px;font-weight:800;background:#3A2600;color:#FFE58A;border-radius:20px;padding:1px 9px;margin-left:4px;vertical-align:middle}
+.pd.g1 .vv{font-size:34px}.pd.g1 .rk{opacity:.22;font-size:70px;color:#3A2600}
+.crown{font-size:30px;line-height:1;margin-bottom:2px;display:inline-block;animation:fxCrown 2.2s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes fxCrown{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(7deg) translateY(-3px)}}
+.shine{position:absolute;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-18deg);animation:fxShine 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes fxShine{0%,55%{left:-60%}100%{left:130%}}
+.spk{position:absolute;width:7px;height:7px;background:#fff;border-radius:50%;box-shadow:0 0 10px 3px rgba(255,255,255,.9);opacity:0;animation:fxSpk 2.4s ease-in-out infinite;pointer-events:none}
+.spk.s1{right:24%;top:22%}.spk.s2{right:9%;top:58%;animation-delay:.8s}.spk.s3{right:42%;top:70%;animation-delay:1.6s}
+@keyframes fxSpk{0%,100%{opacity:0;transform:scale(.3)}45%{opacity:1;transform:scale(1.15)}}
+.mvb{display:inline-block;font-size:11px;font-weight:800;border-radius:20px;padding:1px 8px;background:rgba(255,255,255,.28);color:inherit}
+.pd.g1 .mvb{background:rgba(58,38,0,.16)}
+.rc .mvb{font-size:10px;padding:0 6px;background:var(--soft);color:var(--sub);vertical-align:middle}.rc .mvb.up{background:#FFE9E0;color:#C2410C}.rc .mvb.dn{background:#E6ECFF;color:#2F5BEA}.rc .mvb.nw{background:#E6ECFF;color:#2F5BEA}
+.rc{grid-template-columns:22px 128px 1fr auto!important}
 #race{display:grid;gap:6px;margin-top:4px}
 .rc{display:grid;grid-template-columns:22px 74px 1fr auto;gap:8px;align-items:center;font-size:12.5px}
 .rc .n{font-weight:900;color:var(--mute);text-align:right}.rc.top .n{color:var(--blue)}
@@ -277,11 +293,10 @@ tr.today td{animation:fxGlow 2.4s ease-in-out 1}
 @keyframes fxGlow{0%{background:#FFE9A8}100%{background:#FFFBEF}}
 @media (max-width:1100px){.hx{grid-template-columns:repeat(4,minmax(0,1fr))}.hx .next{grid-column:1/-1}}
 @media (max-width:700px){#hero{padding:12px 8px 14px}.hx{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.hx>div{padding:10px 11px;border-radius:11px}.hx .v{font-size:22px}.hx .next .v{font-size:17px}
-  #podium{gap:6px}.pd{padding:10px 10px}.pd .nm{font-size:13.5px}.pd .vv{font-size:15px}.pd .rk{font-size:30px}.pd .mm{font-size:10px}.rc{grid-template-columns:18px 58px 1fr auto;font-size:11.5px}}
+  #podium{gap:6px}.pd{padding:10px 10px}.pd .nm{font-size:13.5px}.pd .vv{font-size:15px}.pd .rk{font-size:30px}.pd .mm{font-size:10px}.rc{grid-template-columns:18px 92px 1fr auto!important;font-size:11.5px}.pd.g1{padding:14px 10px 12px}.pd.g1 .nm{font-size:15px}.pd.g1 .vv{font-size:18px}.pd.g1 .rk{font-size:42px}.crown{font-size:20px}.mvb{font-size:9.5px;padding:0 5px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.fxin{opacity:1;transform:none}}
 </style>
 
-<script>window.LB_PREVIEW=1;</script>
 <script>
 const $=s=>document.querySelector(s),W=n=>n==null||n===''?'—':Math.round(n).toLocaleString('ko-KR'),man=n=>n==null?'—':(n/1e4).toLocaleString('ko-KR',{maximumFractionDigits:1})+'만';
 const T=(id,head,rows)=>{$(id).innerHTML=(head?'<thead><tr>'+head.map(h=>'<th'+(h[0]==='#'?' class="n"':'')+'>'+h.replace(/^#/,'')+'</th>').join('')+'</tr></thead>':'')+'<tbody>'+rows.join('')+'</tbody>';};
@@ -602,7 +617,7 @@ boot();
   (function step(t){const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);node.textContent=pre+fmt(from+(to-from)*e)+suf;if(k<1)requestAnimationFrame(step);else node.textContent=pre+fmt(to)+suf;})(t0);}
  const hero=document.createElement('div');hero.id='hero';hero.innerHTML='<div class="hlive"><span class="dot"></span><span id="hlive"></span></div><div class="hx" id="hx"></div>';
  const hd=document.querySelector('header');hd.parentNode.insertBefore(hero,hd.nextSibling);
- const pod=document.createElement('div');pod.className='card';pod.innerHTML='<div class="hd"><h3>지금 순위 <small id="podlab"></small></h3><small>아래 표의 정렬 기준을 그대로 따름</small></div><div id="podium"></div><div id="race"></div>';
+ const pod=document.createElement('div');pod.className='card';pod.innerHTML='<div class="hd"><h3>지금 순위 <small id="podlab"></small></h3><small>아래 표의 정렬 기준을 그대로 따름 · ▲▼ = 어제 순위 대비(상담 매출 · 이번 달, 매일 갱신)</small></div><div id="podium"></div><div id="race"></div>';
  const perfCard=document.getElementById('perf').closest('.card');perfCard.parentNode.insertBefore(pod,perfCard);
  let lastLoad=new Date();
  function fmtLeft(ms){const m=Math.round(ms/6e4);if(m<1)return '곧 시작';if(m<60)return m+'분 뒤';const h=Math.floor(m/60);return h<24?h+'시간 '+(m%60)+'분 뒤':Math.floor(h/24)+'일 뒤';}
@@ -628,8 +643,10 @@ boot();
  function podium(){const rows=[...document.querySelectorAll('#perf tr.pr')].map(t=>({n:t.dataset.n,v:parseFloat(t.dataset.v)||0,mv:t.dataset.mvtxt||'',d:t.dataset.direct})),lab=PH.find(h=>h[1]===sortK)[0];
   const ft=v=>['rev','srev','cost'].includes(sortK)?man(v)+'원':sortK==='roas'?(v?v.toFixed(2):'-'):sortK==='eff'?(v?v+'만':'-'):W(v),mx=Math.max(1,...rows.map(r=>r.v));
   document.getElementById('podlab').textContent=lab+' · '+PLAB[per];
-  document.getElementById('podium').innerHTML=rows.slice(0,3).map((r,i)=>'<div class="pd g'+(i+1)+'"><div class="rk">'+(i+1)+'</div><div class="nm">'+esc(r.n)+'</div><div class="vv">'+ft(r.v)+'</div><div class="mm">'+esc(r.mv)+'</div></div>').join('');
-  document.getElementById('race').innerHTML=rows.slice(3).map((r,i)=>'<div class="rc'+(i<2?' top':'')+'"><span class="n">'+(i+4)+'</span><b>'+esc(r.n)+'</b><span class="bw"><i data-w="'+(r.v/mx*100).toFixed(1)+'"></i></span><span class="val">'+ft(r.v)+'</span></div>').join('');
+  const mvB=t=>!t?'':/▲/.test(t)?'<span class="mvb up">'+esc(t)+'</span>':/▼/.test(t)?'<span class="mvb dn">'+esc(t)+'</span>':/NEW/.test(t)?'<span class="mvb nw">NEW</span>':'<span class="mvb">'+esc(t)+'</span>';
+  const top=rows.slice(0,3),ord=top.length===3?[1,0,2]:top.map((_,i)=>i);
+  document.getElementById('podium').innerHTML=ord.map(i=>{const r=top[i];return '<div class="pd g'+(i+1)+'">'+(i===0?'<div class="crown">👑</div><i class="shine"></i><i class="spk s1"></i><i class="spk s2"></i><i class="spk s3"></i>':'')+'<div class="rk">'+(i+1)+'</div><div class="nm">'+esc(r.n)+(i===0?' <small>1위</small>':'')+'</div><div class="vv">'+ft(r.v)+'</div><div class="mm">'+mvB(r.mv)+'</div></div>';}).join('');
+  document.getElementById('race').innerHTML=rows.slice(3).map((r,i)=>'<div class="rc'+(i<2?' top':'')+'"><span class="n">'+(i+4)+'</span><b>'+esc(r.n)+' '+mvB(r.mv).replace(/ · 어제 \d+위/,'')+'</b><span class="bw"><i data-w="'+(r.v/mx*100).toFixed(1)+'"></i></span><span class="val">'+ft(r.v)+'</span></div>').join('');
   document.querySelectorAll('#podium .vv').forEach(v=>countUp(v.firstChild));
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#race i').forEach(i=>{i.style.width=i.dataset.w+'%';})));}
  // 해피콜 대상 — 원장에 오더로 올라온 최근 7일 등록 건(상담 = 웹마케팅팀). 일정 칸은 기록할 곳이 정해지면 채움
