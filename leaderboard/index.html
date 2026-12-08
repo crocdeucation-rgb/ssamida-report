@@ -369,9 +369,9 @@ function ss(){const d=D.ssRaw;if(!d)return null;let J=null;try{J=d.json?JSON.par
 const payAmt=p=>{const a=Number(p.amount)||0;return p.kind==='환불'?-Math.abs(a):a;};
 function ssAgg(S,from,to){let ld=0,ldc=0,sp=0,spc=0;S.L.forEach(x=>{if(x.d>=from&&x.d<=to){ld++;if(S.until&&x.d<=S.until)ldc++;}});S.S.forEach(x=>{if(x.d>=from&&x.d<=to){sp+=x.sp||0;if(S.until&&x.d<=S.until)spc+=x.sp||0;}});return {ld,sp,spc,ldc,cpl:spc&&ldc?spc/ldc:null};}
 function ssPer(S,p){const L=S.L.filter(x=>inPer(x.d,p)),Sp=S.S.filter(x=>inPer(x.d,p)),sp=Sp.filter(x=>!S.until||x.d<=S.until).reduce((a,x)=>a+(x.sp||0),0),Lc=L.filter(x=>S.until&&x.d<=S.until);
- const pay=S.A?(S.A.payments||[]).filter(x=>inPer(String(x.at||'').slice(0,10),p)):[],rev=pay.reduce((s,x)=>s+payAmt(x),0);
+ const pay=S.A?(S.A.payments||[]).filter(x=>inPer(String(x.at||'').slice(0,10),p)):[],rev=pay.reduce((s,x)=>s+payAmt(x),0),revLead=pay.filter(x=>!(x.id==null||x.id===''||x.id==='null')).reduce((s,x)=>s+payAmt(x),0);   // ROAS는 리드에 붙은 매출만(리드 없이 바로 등록은 광고 유입이 아님)
  const sc=S.sched.filter(x=>inPer(String(x.at||'').slice(0,10),p)&&x.result!=='취소');
- return {L,Sp,Lc,sp,cpl:sp&&Lc.length?sp/Lc.length:null,rev,payN:pay.filter(x=>x.kind==='첫결제').length,visit:sc.filter(x=>x.kind!=='시강').length,trial:sc.filter(x=>x.kind==='시강').length,roas:sp?rev/sp:null};}
+ return {L,Sp,Lc,sp,cpl:sp&&Lc.length?sp/Lc.length:null,rev,payN:pay.filter(x=>x.kind==='첫결제').length,visit:sc.filter(x=>x.kind!=='시강').length,trial:sc.filter(x=>x.kind==='시강').length,revLead,roas:sp?revLead/sp:null};}
 function ssEvents(){const S=ss();if(!S)return[];return S.sched.map(x=>{const tr=x.kind==='시강';return {d:String(x.at||'').slice(0,10),t:String(x.at||'').slice(11,16),kind:tr?'ssc':'ssv',name:x.name||'',grade:[x.grade,x.subject].filter(Boolean).join(' · '),coh:'쌤이다',sang:tr?(S.own[String(x.id)]||''):(S.own[String(x.id)]||canon(x.who)),saup:tr&&x.who?x.who+' 쌤':'',st:x.result||x.status||'예정',seen:x.seen||''};});}
 // ── 원장(dashData/ledger-2026) : total.html 기준 그대로 ──
 function ledger(){const L=D.led;if(!L||!L.rows)return{rows:[],hasMgr:false};const mi=(L.cols||[]).indexOf('mgr'),y=NOW.getFullYear();
@@ -510,7 +510,7 @@ function ssFunnel(){const S=ss();if(!S){$('#snote').textContent='쌤이다 데�
  $('#sconfr').textContent=cFrom?md(cFrom)+' ~ '+md(cTo||cFrom):'해당 기간 없음';
  KV('#sconf',[['광고비',W(P.sp)+'<small>원</small>'],['리드',P.Lc.length+'<small>건</small>','','#0E9C8A'],['리드 1건당 비용',P.cpl==null?'—':W(P.cpl)+'<small>원</small>']]);
  const onC=(S.camps||[]).filter(c=>c.st==='ACTIVE');
- $('#sconff').innerHTML=PLAB[per]+' 누적 리드 <b>'+L.length+'건</b>'+(A?' · 매출(결제일) <b>'+W(P.rev)+'원</b> · ROAS <b>'+(P.roas==null?'—':P.roas.toFixed(2))+'</b>':'')+' · 켜진 캠페인 <b>'+onC.length+'개</b>';
+ $('#sconff').innerHTML=PLAB[per]+' 누적 리드 <b>'+L.length+'건</b>'+(A?' · 매출(결제일) <b>'+W(P.rev)+'원</b>'+(P.rev!==P.revLead?' (리드 유입 '+W(P.revLead)+'원)':'')+' · ROAS <b>'+(P.roas==null?'—':P.roas.toFixed(2))+'</b>':'')+' · 켜진 캠페인 <b>'+onC.length+'개</b>';
  const tL=S.L.filter(x=>x.d===TODAY).length,tS=S.S.filter(x=>x.d===TODAY).reduce((s,x)=>s+(x.sp||0),0),yL=S.L.filter(x=>x.d===YDAY).length,yS=S.S.filter(x=>x.d===YDAY).reduce((s,x)=>s+(x.sp||0),0);
  {const c=$('#stoday').closest('.card');if(c)c.style.display=per==='last'?'none':'';}$('#stodayd').textContent=md(TODAY);KV('#stoday',[['리드',tL+'<small>건</small>','','#C2710C'],['광고비',tS?W(tS)+'<small>원</small>':'내일 반영',tS?'진행 중 수치':'반영되면 확정 구간으로 넘어감']]);
  $('#stodayf').innerHTML='어제('+md(YDAY)+') 리드 <b>'+yL+'건</b> · 광고비 <b>'+(yS?W(yS)+'원':(per==='last'?'값 없음':'미반영'))+'</b>';
@@ -527,8 +527,10 @@ function ssFunnel(){const S=ss();if(!S){$('#snote').textContent='쌤이다 데�
   $('#sflowlab').textContent=PLAB[per]+' 접수 리드 기준 · 어드민 '+(A.asof||'');
   $('#sflow').innerHTML=[['리드',n,''],['연락',LA.filter(reached).length,n],['방문',V.length,n],['시강',LA.filter(x=>has(x,RE.free)).length,n],['결제',LA.filter(isPaid).length,n]].map(f=>'<div><small>'+f[0]+'</small><b>'+f[1]+'</b><em>'+(f[2]===''?'':pct(f[1],f[2]))+'</em></div>').join('');
   const path=(lbl,arr,led)=>{const p=arr.filter(isPaid),d=p.map(x=>{const f=fp(x);return f?(new Date(day(f.at))-new Date(day(x.at)))/864e5:null;}).filter(v=>v!==null);return R([lbl,'#'+arr.length,'#'+p.length,'#'+pct(p.length,arr.length),'#'+(d.length?(d.reduce((a,b)=>a+b,0)/d.length).toFixed(1)+'일':'—'),'#'+W(arr.reduce((s,x)=>s+rev(x),0)),'#'+(led==null?'':led?'<b style="color:#5B2BB5">'+man(led)+'</b>':'0')]);};
-  T('#sroute',['경로','#리드','#결제','#결제율','#결제까지','#결제 매출','#방문 오더(원장)'],[path('방문 경로',V,ssLed),path('시강 경로',F),path('방문·시강 없음',O)]);
-  $('#sroutef').innerHTML='결제 매출 = 쌤이다 어드민 결제 · 방문 오더(원장) = 쌤이다 방문이 원장에 오더로 잡힌 금액'+(ssLedRows.length?' — '+ssLedRows.map(r=>md(r.d)+' '+esc(r.saup)+' '+man(r.sales)).join(', ')+' (아라 웹마케팅 매출에 이미 포함, 따로 더하지 않음)':' (이 기간 연결된 줄 없음)');
+  // 리드 없이 바로 등록(아라 방문에서 현장 등록) — 결제일 기준. 리드 번호가 없거나 이 기간 리드 목록에 없는 결제
+  const noLead=(A.payments||[]).filter(p=>inPer(day(p.at),per)&&(p.id==null||p.id===''||p.id==='null')),nlN=noLead.filter(p=>p.kind==='첫결제').length,nlRev=noLead.reduce((s,p)=>s+payAmt(p),0),nlBy={};noLead.forEach(p=>{const k=canon(p.sales)||'담당 미기재';nlBy[k]=(nlBy[k]||0)+payAmt(p);});
+  T('#sroute',['경로','#리드','#결제','#결제율','#결제까지','#결제 매출','#방문 오더(원장)'],[path('리드 → 방문 → 결제',V,ssLed),path('리드 → 시강 → 결제',F),path('리드 → 방문·시강 없이',O),R(['<b>리드 없이 바로 등록</b> <small>아라 방문 현장 등록</small>','#—','#'+nlN,'#—','#—','#'+W(nlRev),'#'])]);
+  $('#sroutef').innerHTML=(nlN?'리드 없이 바로 등록 '+nlN+'건 — '+Object.keys(nlBy).map(k=>esc(k)+' '+man(nlBy[k])).join(', ')+' · ':'')+'결제 매출 = 쌤이다 어드민 결제(온라인 + 현장 카드·계좌이체) · 방문 오더(원장) = 쌤이다 방문이 원장에 오더로 잡힌 금액'+(ssLedRows.length?' — '+ssLedRows.map(r=>md(r.d)+' '+esc(r.saup)+' '+man(r.sales)).join(', ')+' (아라 웹마케팅 매출에 이미 포함, 따로 더하지 않음)':' (이 기간 연결된 줄 없음)');
  }else{$('#sflow').innerHTML='<div><small>어드민 연결 대기</small><b>—</b></div>';T('#sroute',null,[R(['<span class="note">어드민 데이터 없음'+(S.adminErr?' · '+esc(S.adminErr):'')+'</span>'])]);}
  // 어디로 들어왔나
  const RT={},key=(q,form)=>{const r=RT[q]||(RT[q]={k:q,form:{},ld:0,lc:0,sp:0,spc:0,rev:0});if(form)r.form[form]=(r.form[form]||0)+1;return r;},lk=x=>x.src==='landing'?'메인랜딩 · '+(x.utm||'직접'):(x.adset||'메타폼 (광고 외)'),cut=x=>!!S.until&&x.d<=S.until;
