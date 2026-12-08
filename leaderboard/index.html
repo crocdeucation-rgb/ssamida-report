@@ -157,7 +157,7 @@ section{display:flex;flex-direction:column;gap:14px}
 /* ── 모바일·폴드 대응 (기존 dashboard 규칙 이식) ── */
 .secnav{display:none}.mob{display:none}.mbar{display:none}.pseg{margin-left:auto;flex:0 0 auto}
 /* PC: 섹션 제목줄이 스크롤을 따라 붙고, 거기서 바로 기간을 바꿈(전 섹션 같은 기간으로 같이 바뀜) */
-@media (min-width:701px){.pv .sec{position:sticky;top:46px;z-index:20;background:var(--bg);padding-top:10px;margin-top:-10px}}
+@media (min-width:701px){.sec{position:sticky;top:var(--stk,46px);z-index:20;background:var(--bg);padding-top:10px;margin-top:-10px}}
 .sch td:first-child{font-weight:700;white-space:nowrap;width:64px}.sch tr.today td{background:#FFFBEF}.sh{margin-top:6px;display:flex;align-items:baseline;gap:8px}.sh:first-of-type{margin-top:0}
 /* PC: 헤더 안쪽을 본문(최대 1480px)과 같은 선에 맞춤 */
 header{padding-left:max(36px,calc((100% - 1480px)/2 + 36px));padding-right:max(36px,calc((100% - 1480px)/2 + 36px))}#status{max-width:520px;text-align:right;line-height:1.4}
@@ -179,7 +179,7 @@ main>section{min-width:0}
   header{padding:12px 12px 10px;gap:8px}#status{text-align:left;max-width:none}header h1{font-size:19px;margin:0}header>div:first-child>div{display:none}
   header .seg button{min-height:32px;padding:5px 14px}#status{font-size:10.5px!important}
   main{padding:0 8px calc(40px + env(safe-area-inset-bottom,0px));gap:0}
-  .mbar{display:block;position:sticky;top:46px;z-index:50;background:var(--bg);padding:8px 0 6px;margin-bottom:6px;box-shadow:0 6px 8px -8px rgba(0,0,0,.18)}
+  .mbar{display:block;position:sticky;top:var(--stk,46px);z-index:50;background:var(--bg);padding:8px 0 6px;margin-bottom:6px;box-shadow:0 6px 8px -8px rgba(0,0,0,.18)}
   .prow{display:flex;align-items:center;gap:8px;margin-top:6px;min-height:30px}.prow .seg{background:#e3e7ee}.prow .seg button{min-height:30px;padding:4px 14px;font-weight:700}.prow .note{font-size:11px}
   .secnav{display:flex;gap:0;margin:0;padding:3px;background:#eef1f6;border-radius:10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .secnav::-webkit-scrollbar{display:none}
@@ -499,15 +499,14 @@ boot();
 // ── 기간 버튼이 어디에 먹는지 표시 + 모바일 섹션 탭 ──
 //   기간(이번달/지난달/전체)을 따르는 섹션: 결과 · 유입·광고비 · 사람 · 아라온스쿨 퍼널 · 쌤이다 퍼널
 //   따르지 않는 섹션: 일정(오늘 이후) · 강사
-(function(){if(window.LB_PREVIEW)document.documentElement.classList.add('pv');const secs=[...document.querySelectorAll('main>section')],nav=document.createElement('div'),bar=document.createElement('div'),prow=document.createElement('div'),pnote=document.createElement('span');
+(function(){const secs=[...document.querySelectorAll('main>section')],nav=document.createElement('div'),bar=document.createElement('div'),prow=document.createElement('div'),pnote=document.createElement('span');
  nav.className='secnav';bar.className='mbar';prow.className='prow';pnote.className='note';
  const short={'결과':'결과','유입 · 광고비 · 광고비/DB':'유입·광고비','일정':'일정','사람':'사람','아라온스쿨 퍼널':'아라','쌤이다 퍼널':'쌤이다','운영':'강사'},PER={'결과':1,'유입 · 광고비 · 광고비/DB':1,'사람':1,'아라온스쿨 퍼널':1,'쌤이다 퍼널':1};
  const FIXED={};
  const period=document.getElementById('period'),home=period.parentNode,after=period.nextSibling;let cur=0;
  secs.forEach((s,i)=>{const h=s.querySelector('h2'),t=h?h.textContent.trim():'';s.dataset.per=PER[t]?'1':'';
   if(h&&!PER[t]){const tag=document.createElement('span');tag.className='bd b-co';tag.textContent='기간 버튼과 무관';tag.style.marginLeft='2px';h.insertAdjacentElement('afterend',tag);}
-  if(h&&PER[t]&&!window.LB_PREVIEW){const tag=document.createElement('span');tag.className='bd b-ara';tag.setAttribute('data-plab','');tag.style.cssText='margin-left:2px;font-weight:800';h.insertAdjacentElement('afterend',tag);}
-  if(h&&PER[t]&&window.LB_PREVIEW){const sg=document.createElement('div');sg.className='seg pseg';sg.innerHTML='<button data-p="month">이번달</button><button data-p="last">지난달</button><button data-p="all">전체</button>';sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{const y0=s.getBoundingClientRect().top;period.querySelector('button[data-p="'+b.dataset.p+'"]').click();const y1=s.getBoundingClientRect().top;if(y1!==y0)window.scrollBy(0,y1-y0);});h.parentNode.appendChild(sg);}
+  if(h&&PER[t]){const sg=document.createElement('div');sg.className='seg pseg';sg.innerHTML='<button data-p="month">이번달</button><button data-p="last">지난달</button><button data-p="all">전체</button>';sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{const y0=s.getBoundingClientRect().top;period.querySelector('button[data-p="'+b.dataset.p+'"]').click();const y1=s.getBoundingClientRect().top;if(y1!==y0)window.scrollBy(0,y1-y0);});h.parentNode.appendChild(sg);}
   const b=document.createElement('button');b.textContent=short[t]||t||'섹션';b.onclick=()=>go(i,true);nav.appendChild(b);});
  Object.keys(FIXED).forEach(id=>{const el=document.getElementById(id),card=el&&el.closest('.card'),h3=card&&card.querySelector('h3');if(h3){const tg=document.createElement('span');tg.className='bd b-co';tg.style.cssText='margin-left:6px;font-weight:700';tg.textContent=FIXED[id];h3.appendChild(tg);}});
  function go(i,scroll){cur=i;secs.forEach((x,j)=>x.classList.toggle('act',j===i));[...nav.children].forEach((x,j)=>x.classList.toggle('on',j===i));sync();if(scroll)window.scrollTo(0,0);}
@@ -519,6 +518,9 @@ boot();
  const m=document.querySelector('main');m.insertBefore(bar,m.firstChild);
  if(mq.addEventListener)mq.addEventListener('change',sync);else if(mq.addListener)mq.addListener(sync);
  window.lbPlab=function(){document.querySelectorAll('[data-plab]').forEach(e=>{e.textContent=PLAB[per];});document.querySelectorAll('.pseg button').forEach(b=>b.classList.toggle('on',b.dataset.p===per));};
+ // 고정줄 위치 = 상단 탭(+보안 세션 줄) 바로 아래. 로그인 뒤 세션 줄이 생기므로 몇 번 다시 잼
+ function stk(){const on=document.getElementById('opsnav'),gb=document.getElementById('gSessBar');let px=0;if(on){px=(parseFloat(getComputedStyle(on).top)||0)+on.offsetHeight;}else if(gb){px=gb.offsetHeight;}document.documentElement.style.setProperty('--stk',px+'px');}
+ stk();window.addEventListener('resize',stk);window.addEventListener('load',stk);[600,1500,3000,6000].forEach(t=>setTimeout(stk,t));
  if(secs[0])go(0,false);window.lbPlab();})();
 
 </script>
