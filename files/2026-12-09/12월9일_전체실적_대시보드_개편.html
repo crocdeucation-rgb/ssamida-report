@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>12/9 전체실적 대시보드 개편 — 지점 · 개인 순위 기준과 인원 자동화</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Pretendard,-apple-system,sans-serif;color:#1E2220;background:#F5F5F0;line-height:1.65;font-size:15px;word-break:keep-all}
+.wrap{max-width:960px;margin:0 auto;padding:44px 22px 80px}
+h1{font-size:28px;font-weight:800;margin:0 0 6px;letter-spacing:-.02em}
+.meta{color:#7A807C;font-size:13px;margin-bottom:28px}
+section{background:#fff;border-radius:16px;padding:26px 28px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+h2{font-size:19px;font-weight:800;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+h2 .n{background:#244536;color:#fff;border-radius:8px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+p{margin:0 0 10px} ul,ol{margin:0 0 10px;padding-left:22px} li{margin-bottom:5px}
+.note{background:#EEF3EE;border-left:4px solid #7FA286;padding:11px 15px;border-radius:8px;margin:10px 0;font-size:14px}
+.warn{background:#FFF4EE;border-left:4px solid #F47735;padding:11px 15px;border-radius:8px;margin:10px 0;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #ECECE6;vertical-align:top}
+th{background:#F2F3EF;font-weight:700;white-space:nowrap}
+.tw{overflow-x:auto}
+.pill{display:inline-block;border-radius:20px;padding:1px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
+code{background:#F2F3EF;border-radius:5px;padding:1px 6px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.grid img{width:100%;border-radius:10px;border:1px solid #E5E5DF}
+.cap{font-size:12px;color:#6E746F;margin-top:4px}
+.num{text-align:right;white-space:nowrap}
+</style><!--ssr-mobile--><meta name="robots" content="noindex,nofollow,noarchive"><style>@media(max-width:900px){html{-webkit-text-size-adjust:100%}
+img,video,svg{max-width:100%;height:auto}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+pre,code{white-space:pre-wrap;word-break:break-all}}</style></head><body><div class="wrap"><h1>12/9 전체실적 대시보드 개편 — 지점 · 개인 순위 기준과 인원 자동화</h1>
+<div class="meta">2026-12-09 · 전체실적 대시보드(total) · 웹마케팅 대시보드 · 지점 인원 자동화 스크립트</div>
+<section><h2><span class="n">1</span>지점 순위</h2><ul>
+<li>기본 정렬을 <b>매출순</b>으로 두고 총원당순 · 일평균당순 전환 버튼 추가</li>
+<li>막대를 <b>지점 목표(인원 × 1인당 기준) 대비 달성률</b>로 변경 — 기준선 · 목표 · 슈퍼 달성(금색 배지) 3단계 표시</li>
+<li>지점 인원은 인사기록에서 자동 반영 — 총원과 월평균 재직 인원을 함께 표시</li>
+<li>일평균 근무 인원과 일평균당 매출 추가(12월부터)</li>
+<li>인원이 파악되지 않는 독립 지사는 순위에는 포함하되 목표 없이 별도 색 막대로 표시</li>
+<li>매출 숫자와 목표 달성률이 겹쳐 보이던 문제 정리(PC · 폴드 · 모바일)</li></ul></section><section><h2><span class="n">2</span>개인 순위 — 상담 · 사업</h2><ul>
+<li><b>상담 개인 순위</b>: 3단계 기준을 직급에 따라 두 벌로 적용(간부·정규 / 사원급). 직급 정보가 없는 독립 지사 소속은 기준을 적용하지 않음</li>
+<li><b>사업 개인 순위(경영진 전용)</b>: 매출 기준과 장당 기준을 수도권 / 지방으로 나누어 적용 · 매출순 / 장당순 전환 추가</li>
+<li>이번 달은 장수 제한 없이, 마감된 달은 10장 이상만 순위에 포함</li>
+<li>세팅 장수 · 오더 · 장당 매출을 함께 표시하고 읽는 법 설명 추가</li>
+<li>기준 근거: 6~11월 실적 분포 분석(사업 매출·장당, 수도권/지방, 상담 직급별)</li></ul></section><section><h2><span class="n">3</span>그 외 화면 정리</h2><ul>
+<li>지점 추이: 통합·개명된 지점 표시 정리, 화면에 직접 적어 두었던 인원 값 제거</li>
+<li>1위 탈환 배너와 순위 변동(▲▼)을 화면의 실시간 순위 기준으로 통일</li>
+<li>각 탭에 접이식 「기준 설명」 추가</li>
+<li>경영지원 담당자 열람 권한 조정(사업 · 취소 열람)</li>
+<li>웹마케팅 대시보드 회원 여정 표: 회원 이름 표시, 고정 문구 제거</li></ul></section><section><h2><span class="n">4</span>지점 인원 자동화</h2><ul>
+<li>인사기록으로 월별 지점 인원(월말 · 월평균 재직)을 계산해 저장 — 매일 08:00 자동 실행</li>
+<li>과거 달 소속은 월별 기록 → 원장 팀 구분 → 인사 시트 순으로 판정</li>
+<li>「근무인원」 탭 신설, 12/1~12/9 데이터 입력 후 일평균 반영 확인</li></ul>
+<div class="warn"><b>확인 남음</b> — 인원 자동화 스크립트 최신본 적용 여부(마지막 실행 결과가 이전과 같았음) · 일부 인원의 과거 소속 지점 · 퇴사일 미입력 1건 · 지방 기준 표시 이름</div></section><section><h2><span class="n">5</span>검증 범위</h2><div class="note">화면 변경은 대부분 문법 검사까지 진행했고, 실제 화면은 캡처로 확인한 범위입니다. 저장소에는 모든 변경이 반영되어 있습니다.</div></section>
+</div></body></html>
