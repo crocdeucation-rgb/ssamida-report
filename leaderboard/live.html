@@ -104,13 +104,13 @@ section{display:flex;flex-direction:column;gap:14px}
 <div class="scroll"><table id="perf"></table></div>
 <div class="note">상담 매출 = 본인이 잡은 건의 매출(노션 담당자 집계) / 사업 매출 = 본인이 방문 간 건의 매출(원장, 상담 = 웹마케팅팀 줄의 사업부) — 같은 계약을 두 역할로 본 것이라 서로 더하지 않음 · 아라 DB · 쌤이다 DB는 따로 표시(쌤이다 관리자·대표 계정은 표에서 제외) · 방문수 아래 작은 글씨 = 유입월별 분해 · 방취율 = 방취/방문 · 오더율 = 오더/세팅 · 개인 ROAS(이번 달) = 이번 달 DB에서 나온 매출 ÷ 이번 달 투입원가, 그 아래 누적 = 전체 매출 ÷ 전체 원가(지난달·전체 탭은 매출/투입원가) · 상담 매출 아래 「N월 DB」 = 그 매출이 나온 리드의 유입월(노션 기준) · 방취수 = 방문일 기준 · 방문수 아래 「예정 N」 = 이번 달 방문 중 오늘 이후이고 아직 결과(오더·결보·취소)가 안 난 건 · 시강 = 그 리드 담당자(상담부) 기준</div>
 </div>
+<div class="card"><div class="hd"><h3>월별 실적 <small>원장 기준 · 그 달에 결과가 난 건 · 기간 버튼과 무관</small></h3><div class="seg" id="mseg"><button data-m="mgr" class="on">상담 매출</button><button data-m="saup">사업 매출</button></div></div><div class="scroll"><table id="monthly"></table></div><div class="note" id="monthlyf"></div></div>
 <div class="g2">
 <div class="card"><div class="hd"><h3>담당자 × 소재 배정 <small id="heatlab"></small></h3></div><div class="scroll"><table class="heat" id="heat"></table></div></div>
 <div class="card"><h3>사업부 · 방문장 배분과 매출 <small id="divlab"></small></h3><div class="scroll"><table id="div"><thead><tr><th>사업부</th><th>상담부</th><th class="n">세팅</th><th class="n">오더</th><th class="n">매출</th></tr></thead><tbody></tbody></table></div>
 <div class="note">판정 = 원장(총매출_전사)에서 상담이 웹마케팅팀인 줄의 「담당자」(상담부)와 「사업부」 비교 — 같으면 직접, 사업부가 웹마케팅팀원이면 팀 내, 아니면 배분 · 세팅 = 결보+오더 · 「쌤이다 방문」 표시 = 쌤이다 어드민 방문 일정과 학생·사업부가 맞는 줄</div></div>
 </div>
 </section>
-
 <!-- ④ 아라온스쿨 퍼널 -->
 <section>
 <div class="sec"><h2>아라온스쿨 퍼널</h2><span class="note" id="anote"></span></div>
@@ -289,6 +289,7 @@ tr.today td{animation:fxGlow 2.4s ease-in-out 1}
   #podium{grid-template-columns:1fr;gap:6px}.pd{padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px}.pd .vv{font-size:17px;margin-top:0}.pd .pbar{grid-column:1/-1;margin-top:8px}.pd .nm{font-size:14px}.rc{grid-template-columns:18px 92px 1fr auto!important;font-size:11.5px}.mvb{font-size:10px;padding:0 6px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.fxin{opacity:1;transform:none}}
 </style>
+#monthly .ms{display:block;font-size:10.5px;color:#8B93A1;font-weight:500;line-height:1.3}#monthly td,#monthly th{white-space:nowrap}
 
 <script>
 const $=s=>document.querySelector(s),W=n=>n==null||n===''?'—':Math.round(n).toLocaleString('ko-KR'),man=n=>n==null?'—':(n/1e4).toLocaleString('ko-KR',{maximumFractionDigits:1})+'만';
@@ -334,8 +335,10 @@ function ara(p){ // 아라 기간 집계
  const G=grow(p),gs=f=>G.reduce((s,d)=>s+(d[f]||0),0);let hqSp=null;if(k===0)hqSp=M.sp['총괄']||null;else if(k===1)hqSp=M.sp['총괄_L']||null;else{const i=rowOf('전체 광고비');hqSp=i>=0?(money(SR()[i][1])||null):null;}
  let sp=hqSp==null?null:hqSp+(k===2?0:gs('sp'));const hqDb=db,hqSales=k===2?sum('sales'):(()=>{const lf=ledgerFunnelSales(k===0?YM:LYM);return lf._n>0?lf['총괄']:Math.max(0,sales-gs('sales'));})();
  const dbT=db+gs('db'),salesT=sales,ri=k===2?rowOf('전체 ROAS'):-1,allRoas=ri>=0?(parseFloat(String(SR()[ri][1]).replace(/[^0-9.]/g,''))||null):null;let cplDb=dbT;if(k===0&&M.until)cplDb=Object.keys(dm).filter(d=>d.slice(0,7)===YM&&d<=M.until).reduce((s,d)=>s+dm[d],0)||dbT;
+ // [12/9] 이번 달 ROAS 분자 = 광고비 확정일(M.until)까지의 매출(원장 줄 합). 원장 줄 합이 시트의 이번 달 매출과 같을 때만 맞춘다(다르면 맞추지 않고 표시)
+ let salesC=salesT,aligned=k!==0;if(k===0&&M.until){const rr=cxRows().filter(r=>String(r[4]||'').trim()==='order'&&parseFloat(r[5])>0&&String(r[0]).trim().slice(0,7)===YM),tot=rr.reduce((s,r)=>s+parseFloat(r[5])*1000,0);if(rr.length&&Math.abs(tot-sales)<1000){salesC=rr.filter(r=>String(r[0]).trim().slice(0,10)<=M.until).reduce((s,r)=>s+parseFloat(r[5])*1000,0);aligned=true;}}
  const hq={name:'본사웹마',db:hqDb,visit:sum('visit'),setting:sum('setting'),order:sum('order'),sp:hqSp,sales:hqSales};
- return {db:dbT,sales:salesT,sp,cpl:sp&&cplDb?sp/cplDb:null,roas:allRoas||(sp?salesT/sp:null),visit:sum('visit')+gs('visit'),setting:sum('setting')+gs('setting'),cancel:sum('cancel'),order:sum('order')+gs('order'),hq,G,hqVisit:sum('visit'),hqSetting:sum('setting'),hqOrder:sum('order'),cost:sum('cost'),sumSales:sum('sales'),sumDb:sum('db')+A.extraDb[k],until:M.until,list:A.list,hn};}
+ return {db:dbT,sales:salesT,sp,cpl:sp&&cplDb?sp/cplDb:null,roas:allRoas||(sp?salesC/sp:null),salesC,aligned,visit:sum('visit')+gs('visit'),setting:sum('setting')+gs('setting'),cancel:sum('cancel'),order:sum('order')+gs('order'),hq,G,hqVisit:sum('visit'),hqSetting:sum('setting'),hqOrder:sum('order'),cost:sum('cost'),sumSales:sum('sales'),sumDb:sum('db')+A.extraDb[k],until:M.until,list:A.list,hn};}
 // ── 분리퍼널(부평·메이킷·파인더 웹마) — 기존 대시보드 renderGrowthInflow 기준. 2026-12부터 폐쇄, 지난달·전체에는 기록 유지 ──
 const GROWTH_GVIZ='https://docs.google.com/spreadsheets/d/1l0H8mY0SHiENr9Mlvnha7WVNAxA-iPQh0AB55eXhFaA/gviz/tq?tqx=out:csv&headers=0&sheet='+encodeURIComponent('대시보드'),NF_CLOSE='2026-12',GM=['우혜림','장윤호','김윤호'],GLBL={'우혜림':'부평웹마','장윤호':'메이킷웹마','김윤호':'파인더웹마'};
 function parseCSV(text){const rows=[];let row=[],cur='',q=false;text=String(text||'').replace(/\r/g,'');for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;}else if(c==='"')q=true;else if(c===','){row.push(cur);cur='';}else if(c==='\n'){row.push(cur);rows.push(row);row=[];cur='';}else cur+=c;}if(cur||row.length){row.push(cur);rows.push(row);}return rows;}
@@ -364,7 +367,7 @@ function ssAgg(S,from,to){let ld=0,ldc=0,sp=0,spc=0;S.L.forEach(x=>{if(x.d>=from
 function ssPer(S,p){const L=S.L.filter(x=>inPer(x.d,p)),Sp=S.S.filter(x=>inPer(x.d,p)),sp=Sp.filter(x=>!S.until||x.d<=S.until).reduce((a,x)=>a+(x.sp||0),0),Lc=L.filter(x=>S.until&&x.d<=S.until);
  const pay=S.A?(S.A.payments||[]).filter(x=>inPer(String(x.at||'').slice(0,10),p)):[],rev=pay.reduce((s,x)=>s+payAmt(x),0),revLead=pay.filter(x=>!(x.id==null||x.id===''||x.id==='null')).reduce((s,x)=>s+payAmt(x),0);   // ROAS는 리드에 붙은 매출만(리드 없이 바로 등록은 광고 유입이 아님)
  const sc=S.sched.filter(x=>inPer(String(x.at||'').slice(0,10),p)&&x.result!=='취소');
- return {L,Sp,Lc,sp,cpl:sp&&Lc.length?sp/Lc.length:null,rev,payN:pay.filter(x=>x.kind==='첫결제').length,visit:sc.filter(x=>x.kind!=='시강').length,trial:sc.filter(x=>x.kind==='시강').length,revLead,roas:sp?rev/sp:null};}   // 12/8: 쌤 ROAS = 쌤이다 매출 전체 ÷ 쌤 광고비(통합 ROAS 와 같은 기준). 리드 유입분은 revLead 로 따로 표기
+ return {L,Sp,Lc,sp,cpl:sp&&Lc.length?sp/Lc.length:null,rev,payN:pay.filter(x=>x.kind==='첫결제').length,visit:sc.filter(x=>x.kind!=='시강').length,trial:sc.filter(x=>x.kind==='시강').length,revLead,revC:(p==='last'||!S.until)?rev:pay.filter(x=>String(x.at||'').slice(0,10)<=S.until).reduce((s,x)=>s+payAmt(x),0),get roas(){return sp?this.revC/sp:null;}};}   // 12/8: 쌤 ROAS = 쌤이다 매출 전체 ÷ 쌤 광고비(통합 ROAS 와 같은 기준). 리드 유입분은 revLead 로 따로 표기
 function ssEvents(){const S=ss();if(!S)return[];return S.sched.map(x=>{const tr=x.kind==='시강';return {d:String(x.at||'').slice(0,10),t:String(x.at||'').slice(11,16),kind:tr?'ssc':'ssv',name:x.name||'',grade:[x.grade,x.subject].filter(Boolean).join(' · '),coh:'쌤이다',sang:tr?(S.own[String(x.id)]||''):(S.own[String(x.id)]||canon(x.who)),saup:tr&&x.who?x.who+' 쌤':'',st:x.result||x.status||'예정',seen:x.seen||''};});}
 // ── 원장(dashData/ledger-2026) : total.html 기준 그대로 ──
 function ledger(){const L=D.led;if(!L||!L.rows)return{rows:[],hasMgr:false};const mi=(L.cols||[]).indexOf('mgr'),y=NOW.getFullYear();
@@ -380,15 +383,15 @@ function tiles(){const a=ara(per),S=ss(),s=S?ssPer(S,per):null,isM=per==='month'
  const ssLed=L.rows.filter(r=>r.ss&&r.isOrd&&inPer(r.d,per)).reduce((x,r)=>x+r.sales,0);
  const sv=s?s.visit:0,sc=s?s.trial:0,sl=s?s.L.length:0,ssp=s?s.sp:0,srev=s?s.rev:0,spn=s?s.payN:0;
  const tdV=ev.filter(e=>e.d===TODAY&&e.kind!=='ssc'&&e.st!=='취소').length,wkV=ev.filter(e=>e.d>=MON&&e.d<=SUN&&e.kind!=='ssc'&&e.st!=='취소').length,tdC=ev.filter(e=>e.d===TODAY&&e.kind==='ssc').length;
- const sp=a.sp==null?null:a.sp+ssp,rev=a.sales+srev,tdDb=pi(cell(1,1)),ydDb=pi(cell(2,1)),stL=S?S.L.filter(x=>x.d===TODAY).length:0,syL=S?S.L.filter(x=>x.d===YDAY).length:0;
- $('#plabel').textContent=({month:'이번 달 '+md(YM+'-01')+'~'+md(TODAY),last:'지난달 '+LYM,all:'전체 누적 · 아라 기준'})[per]+(isM?' · 광고비 확정 아라 '+(a.until?md(a.until):'—')+' · 쌤이다 '+(S&&S.until?md(S.until):'—')+'까지 · 오늘의 CPL·ROAS는 측정하지 않음':a.G.length?' · 아라 = 본사웹마 + 분리퍼널('+a.G.map(g=>g.name).join('·')+')':'');
+ const sp=a.sp==null?null:a.sp+ssp,rev=a.sales+srev,revC=a.salesC+(s?s.revC:0),tdDb=pi(cell(1,1)),ydDb=pi(cell(2,1)),stL=S?S.L.filter(x=>x.d===TODAY).length:0,syL=S?S.L.filter(x=>x.d===YDAY).length:0;
+ $('#plabel').textContent=({month:'이번 달 '+md(YM+'-01')+'~'+md(TODAY),last:'지난달 '+LYM,all:'전체 누적 · 아라 기준'})[per]+(isM?' · 광고비 확정 아라 '+(a.until?md(a.until):'—')+' · 쌤이다 '+(S&&S.until?md(S.until):'—')+'까지 · ROAS는 매출도 같은 날까지만 계산'+(a.aligned?'':'(아라는 원장 줄 합이 달라 못 맞춤)')+' · 오늘의 CPL·ROAS는 측정하지 않음':a.G.length?' · 아라 = 본사웹마 + 분리퍼널('+a.G.map(g=>g.name).join('·')+')':'');
  const X=[['방문장',W(a.visit+sv),'건',(isM?'오늘 예정 <b>'+tdV+'</b> · 이번 주 예정 <b>'+wkV+'</b> · ':'')+(a.G.length?'본사 '+a.hqVisit+a.G.map(g=>' · '+g.name.replace('웹마','')+' '+g.visit).join('')+' · 쌤 '+sv:'아라 '+W(a.visit)+' · 쌤 '+sv)],['시강',W(sc),'건',isM?'오늘 예정 <b>'+tdC+'</b>':'쌤이다 무료수업'],['유입 DB',W(a.db+sl),'건',(isM?'오늘 <b>'+(tdDb+stL)+'</b> · 어제 <b>'+(ydDb+syL)+'</b> · ':'')+'아라 '+W(a.db)+' · 쌤 '+W(sl)],
  ['오더 · 결제',W(a.order+spn),'건','아라 오더 <b>'+a.order+'</b> · 세팅 '+a.setting+' · 쌤 결제 '+spn],['매출',man(rev),'원',(isM?'이번 주 '+esc(cell(11,3)||'0원')+' · 지난 주 <b>'+esc(cell(12,3)||'—')+'</b>':'아라 '+man(a.sales)+' · 쌤 '+man(srev)+(cancelAmt(per)?' · 취소 <b>−'+man(cancelAmt(per))+'</b>':''))+(ssLed?' · 쌤이다 방문 오더 <b>'+man(ssLed)+'</b>(아라 매출에 포함)':'')],
- ['광고비 <small>확정분</small>',sp==null?'—':man(sp),sp==null?'':'원',a.sp==null?'아라 광고비 값 없음':'아라 <b>'+man(a.sp)+'</b> · 쌤 <b>'+man(ssp)+'</b>'],['통합 ROAS',sp?(rev/sp).toFixed(2):'—','',a.roas!=null?'아라 <b>'+a.roas.toFixed(2)+'</b>'+(s&&s.roas!=null?' · 쌤 <b>'+s.roas.toFixed(2)+'</b>':''):'매출 ÷ 확정 광고비']];
+ ['광고비 <small>확정분</small>',sp==null?'—':man(sp),sp==null?'':'원',a.sp==null?'아라 광고비 값 없음':'아라 <b>'+man(a.sp)+'</b> · 쌤 <b>'+man(ssp)+'</b>'],['통합 ROAS',sp?(revC/sp).toFixed(2):'—','',a.roas!=null?'아라 <b>'+a.roas.toFixed(2)+'</b>'+(s&&s.roas!=null?' · 쌤 <b>'+s.roas.toFixed(2)+'</b>':''):'매출 ÷ 확정 광고비']];
  $('#tiles').innerHTML=X.map(x=>'<div class="tile"><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'<small> '+x[2]+'</small></div><div class="s">'+x[3]+'</div></div>').join('');
  $('#brandlab').textContent=PLAB[per];const pc=v=>v==null?'—':W(v),rs=v=>v==null?'—':'<b>'+v.toFixed(2)+'</b>',totSp=sp,totDbc=null;
  T('#brand',['구분','#오늘 유입','#어제','#'+PLAB[per]+' 유입','#방문','#세팅 · 시강','#오더 · 결제','#광고비','#CPL','#매출','#ROAS'],[
-  R(['<b>통합</b>','#'+(tdDb+stL),'#'+(ydDb+syL),'#'+W(a.db+sl),'#'+W(a.visit+sv),'#'+a.setting+' · '+sc,'#'+a.order+' · '+spn,'#'+(sp==null?'—':man(sp)),'#—','#'+man(rev),'#'+rs(sp?rev/sp:null)],'sum'),
+  R(['<b>통합</b>','#'+(tdDb+stL),'#'+(ydDb+syL),'#'+W(a.db+sl),'#'+W(a.visit+sv),'#'+a.setting+' · '+sc,'#'+a.order+' · '+spn,'#'+(sp==null?'—':man(sp)),'#—','#'+man(rev),'#'+rs(sp?revC/sp:null)],'sum'),
   R(['<span class="bd b-ara">아라온</span>','#'+tdDb,'#'+ydDb,'#'+W(a.db),'#'+W(a.visit),'#'+a.setting,'#'+a.order,'#'+(a.sp==null?'—':man(a.sp)+(isM&&a.until?' <small>'+md(a.until)+'까지</small>':'')),'#'+(a.cpl==null?'—':man(a.cpl)),'#'+man(a.sales),'#'+rs(a.roas)]),
   ...(a.G.length?[a.hq].concat(a.G).map(g=>R(['<span class="note" style="padding-left:14px">└ '+g.name+'</span>','#','#','#'+W(g.db),'#'+g.visit,'#'+g.setting,'#'+g.order,'#'+(g.sp?man(g.sp):'—'),'#'+(g.sp&&g.db?man(g.sp/g.db):'—'),'#'+(g.sales?man(g.sales):'—'),'#'+(g.sp&&g.sales?(g.sales/g.sp).toFixed(2):'—')])):[]),
   R(['<span class="bd b-ssv">쌤이다</span>','#'+stL,'#'+syL,'#'+W(sl),'#'+sv,'#시강 '+sc,'#결제 '+spn,'#'+(s?man(ssp)+(isM&&S.until?' <small>'+md(S.until)+'까지</small>':''):'—'),'#'+(s&&s.cpl!=null?pc(s.cpl):'—'),'#'+man(srev)+(ssLed?' <small>+ 방문 오더 '+man(ssLed)+'</small>':''),'#'+rs(s?s.roas:null)])]);}
@@ -558,7 +561,20 @@ function ssFunnel(){const S=ss();if(!S){$('#snote').textContent='쌤이다 데�
  $('#sgradelab').textContent=L.length+'건 · '+PLAB[per];if(L.length){B('#sgrade',Gm,L.length,'#0E9C8A');B('#smedia',Pm,L.length,'#6D3BEA');}else{T('#sgrade',null,[R(['<span class="note">데이터 없음</span>'])]);T('#smedia',null,[R(['<span class="note">데이터 없음</span>'])]);}}
 // ── 공통 ──
 function seg(id,fn){document.querySelectorAll(id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll(id+' button').forEach(x=>x.classList.toggle('on',x===b));fn(b);});}
-function renderAll(){const E=[];if(window.lbPlab)window.lbPlab();[tiles,pm,unit,sched,people,araFunnel,ssFunnel].forEach(f=>{try{f();}catch(e){E.push(f.name+': '+(e.message||e));if(window.console)console.error(f.name,e);}});
+// ── 월별 실적(원장) — 사람 × 달. 그 달에 실적(세팅·오더)이 있는 달만 채우고, 첫 실적 전 달은 비워 둔다(월별로 마케터가 다름) ──
+let mK='mgr';
+function monthly(){const L=ledger(),el=$('#monthly');if(!el)return;
+ if(mK==='mgr'&&!L.hasMgr){el.innerHTML='<tbody><tr><td class="note" style="padding:14px">원장에 담당자(상담부) 열이 아직 없어 상담 매출은 월별로 나눌 수 없음 — 사업 매출 탭은 가능</td></tr></tbody>';$('#monthlyf').textContent='';return;}
+ const rows=L.rows.filter(r=>r[mK]&&(r.isSet||r.isOrd)),ms=[...new Set(rows.map(r=>r.d.slice(0,7)))].sort(),by={};
+ rows.forEach(r=>{const o=by[r[mK]]||(by[r[mK]]={}),m=r.d.slice(0,7),c=o[m]||(o[m]={rev:0,set:0,ord:0});if(r.isSet)c.set++;if(r.isOrd){c.ord++;c.rev+=r.sales;}});
+ const tot=n=>ms.reduce((s,m)=>s+((by[n][m]||{}).rev||0),0),names=Object.keys(by).sort((x,y)=>tot(y)-tot(x)||x.localeCompare(y,'ko')),first=n=>ms.find(m=>by[n][m]);
+ const cellH=(c,cur)=>'<td class="n"'+(cur?' style="background:#F5F7FF"':'')+'>'+(c?(c.rev?'<b>'+man(c.rev)+'</b>':'<span class="note">0</span>')+'<span class="ms">세팅 '+c.set+' · 오더 '+c.ord+'</span>':'<span class="note">—</span>')+'</td>';
+ const col=m=>{const o={rev:0,set:0,ord:0};names.forEach(n=>{const c=by[n][m];if(c){o.rev+=c.rev;o.set+=c.set;o.ord+=c.ord;}});return o;};
+ el.innerHTML='<thead><tr><th>'+(mK==='mgr'?'담당자(상담부)':'사업부')+'</th>'+ms.map(m=>'<th class="n"'+(m===YM?' style="color:#2F5BEA;font-weight:900"':'')+'>'+(+m.slice(5))+'월</th>').join('')+'<th class="n">합계</th></tr></thead><tbody>'+
+  names.map(n=>{const f=first(n);return '<tr><td><b>'+esc(n)+'</b><span class="ms">첫 실적 '+(+f.slice(5))+'월</span></td>'+ms.map(m=>m<f?'<td class="n"'+(m===YM?' style="background:#F5F7FF"':'')+'></td>':cellH(by[n][m],m===YM)).join('')+'<td class="n"><b>'+man(tot(n))+'</b></td></tr>';}).join('')+
+  '<tr class="sum"><td>합계</td>'+ms.map(m=>{const c=col(m);return '<td class="n">'+man(c.rev)+'<span class="ms">세팅 '+c.set+' · 오더 '+c.ord+'</span></td>';}).join('')+'<td class="n">'+man(names.reduce((s,n)=>s+tot(n),0))+'</td></tr></tbody>';
+ $('#monthlyf').textContent=(mK==='mgr'?'상담 매출 = 원장에서 그 사람이 담당자(상담부)인 줄':'사업 매출 = 원장에서 그 사람이 사업부(방문 간 사람)인 줄')+' · 웹마케팅팀 줄만 · 달 = 원장 날짜 · 금액 = 오더 매출, 세팅 = 오더+결보 · 첫 실적 전 달은 빈칸 · 월별 DB·방문·투입원가는 원장에 없어 이 표에 없음';}
+function renderAll(){const E=[];if(window.lbPlab)window.lbPlab();[tiles,pm,unit,sched,people,monthly,araFunnel,ssFunnel].forEach(f=>{try{f();}catch(e){E.push(f.name+': '+(e.message||e));if(window.console)console.error(f.name,e);}});
  const n=new Date();$('#status').innerHTML=dlab(TODAY)+' '+p2(n.getHours())+':'+p2(n.getMinutes())+' 기준'+(ERR.length||E.length?' · <b style="color:#FFB4A8">불러오지 못한 것: '+esc(ERR.concat(E).join(' / '))+'</b>':'');}
 async function boot(){$('#status').textContent='로그인 확인 중…';await waitAuth();$('#status').textContent='데이터 불러오는 중…';
  await Promise.all([load('sum','execData','dash-summary'),load('sch','execData','dash-schedule'),load('meta','execData','dash-metaspend'),load('rank','execData','dash-rank'),load('camp','execData','dash-campstatus'),load('fit','execData','dash-agefit'),load('ssRaw','execData','dash-ssamida',1),load('led','dashData','ledger-2026'),load('cx','execData','dash-cancel'),loadGrowth(),loadReportSched(),load('cur','dashData','current')]);
@@ -566,6 +582,7 @@ async function boot(){$('#status').textContent='로그인 확인 중…';await w
  try{firebase.firestore().collection('execData').doc('dash-ssamida').onSnapshot(doc=>{if(doc.exists){D.ssRaw=doc.data();renderAll();}});}catch(e){}}
 seg('#period',b=>{per=b.dataset.p;renderAll();});seg('#range',b=>{range=b.dataset.r;sched();});seg('#unitseg',b=>{unitK=b.dataset.u;unit();});
 document.querySelectorAll('#sortseg button').forEach(b=>b.onclick=()=>{sortK=b.dataset.s;sortD=-1;people();});
+document.querySelectorAll('#mseg button').forEach(b=>b.onclick=()=>{mK=b.dataset.m;document.querySelectorAll('#mseg button').forEach(x=>x.classList.toggle('on',x===b));monthly();});
 boot();
 
 // 강사 카드 — 과목별 정렬·필터
@@ -629,7 +646,7 @@ boot();
   const rev=a.sales+(s0?s0.rev:0),sp=a.sp==null?null:a.sp+(s0?s0.sp:0),pd=Math.max(1,dom-1),avg=rev/pd,lavg=l.sales/ld,n=nextEv();
   const X=[['<div class="next"><div class="k">다음 일정</div><div class="v">'+(n?esc(n.t)+' · '+KIND[n.kind][0]+' <span style="font-weight:600">'+esc(n.name)+'</span>':'남은 일정 없음')+'</div>'+(n?'<span class="cd" id="hcd"></span>':'')+'</div>'],
    ['오늘 유입',W(tdDb),'건','어제 <b>'+W(ydDb)+'</b>건'],['오늘 방문 · 시강',tdV+tdC,'건','방문 <b>'+tdV+'</b> · 시강 <b>'+tdC+'</b>'],
-   ['이번 달 매출',man(rev),'원','일평균 <b>'+man(avg)+'</b> · 지난달 '+man(lavg)+' '+pct(avg,lavg)],['통합 ROAS',sp?(rev/sp).toFixed(2):'—','','광고비 <b>'+(sp==null?'—':man(sp))+'</b> 확정분']];
+   ['이번 달 매출',man(rev),'원','일평균 <b>'+man(avg)+'</b> · 지난달 '+man(lavg)+' '+pct(avg,lavg)],['통합 ROAS',sp?((a.salesC+(s0?s0.revC:0))/sp).toFixed(2):'—','','광고비 <b>'+(sp==null?'—':man(sp))+'</b> 확정분 · 매출도 같은 날까지']];
   document.getElementById('hx').innerHTML=X.map(x=>x.length===1?x[0]:'<div><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'<small>'+x[2]+'</small></div><div class="s">'+x[3]+'</div></div>').join('');
   hero.__n=n;tick();document.querySelectorAll('#hx .v').forEach(v=>countUp(v.firstChild));}
  function tick(){const n=hero.__n,c=document.getElementById('hcd');if(n&&c)c.textContent=fmtLeft(n.at-new Date());const m=Math.round((new Date()-lastLoad)/6e4);document.getElementById('hlive').textContent='실시간 · '+(m<1?'방금 갱신':m+'분 전 갱신')+' · 5분마다 자동 갱신';}
