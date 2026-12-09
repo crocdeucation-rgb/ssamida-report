@@ -229,7 +229,7 @@ for f in glob.glob(os.path.join(ROOT, "files", "*", "*.html")):
 
 
 # ── 일정 모음(schedule.json) — 통합 리더보드 「일정」 표가 읽음 ──
-#   ① 그날 보고의 "schedule" 목록  ② 마감일(due)이 있고 본문에 시각(HH:MM)이 있는 할 일  ③ schedule/extra.json(보고 밖에서 생긴 일정·시간 변경)
+#   ① 그날 보고의 "schedule" 목록  ② 마감일(due)이 있고 본문에 시각(HH:MM)이 있는 할 일  ③ schedule/extra.json(보고 밖에서 생긴 일정·시간 변경)  ④ 「내일 할 일」의 촬영·녹음·녹화(다음 평일)
 #   같은 id는 뒤에 온 것이 덮어씀(extra가 가장 나중). kind: 강사 / 회사 / 촬영 / 외부
 import re as _re
 def _kind(text):
@@ -248,6 +248,11 @@ for day in days:
             m = _re.search(r"(\d{1,2}:\d{2})", t.get("text", ""))
             if t.get("due") and m and not _re.search(r"방문", t["text"]):   # 방문은 노션 방문 스케줄에서 따로 옴
                 _put({"id": t["id"], "date": t["due"], "time": m.group(1).zfill(5), "title": t["text"], "who": r["name"]}, day["date"])
+            # ④ [12/9] 마감일 없이 「내일 할 일」에만 적힌 촬영·녹음·녹화 — 보고 다음 평일 일정으로(시각이 본문에 없으면 비워 둠). 토·일은 월요일로
+            elif not t.get("due") and _re.search(r"촬영|녹음|녹화", t.get("text", "")):
+                _d = dt.date.fromisoformat(day["date"]) + dt.timedelta(days=1)
+                while _d.weekday() >= 5: _d += dt.timedelta(days=1)
+                _put({"id": t["id"], "date": _d.isoformat(), "time": m.group(1).zfill(5) if m else "", "kind": "촬영", "title": t["text"], "who": r["name"]}, day["date"])
     for ev in day.get("schedule", []): _put(ev, day["date"])
 _xp = os.path.join(ROOT, "schedule", "extra.json")
 if os.path.exists(_xp):
