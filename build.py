@@ -107,13 +107,16 @@ def todo_html(t, show_who=False, prefix=""):
     for a, b in t.get("files", []):
         th = os.path.join(ROOT, "thumbs", b) + ".jpg"
         img = f'<img loading="lazy" src="{e(prefix)}thumbs/{e(b)}.jpg" alt="">' if os.path.exists(th) else ""
-        tf += f'<a class="tfile" href="{e(prefix+b)}" target="_blank" rel="noopener">{img}<span>{e(a)} →</span></a>'
+        href = b if b.startswith("http") else prefix + b
+        tf += f'<a class="tfile" href="{e(href)}" target="_blank" rel="noopener">{img}<span>{e(a)} →</span></a>'
     tf = f'<div class="tfiles">{tf}</div>' if tf else ""
     note = f'<span class="note">{e(t["note"])}</span>' if t.get("note") else ""
+    tsub = "".join(f"<li>{e(x)}</li>" for x in t.get("sub", []))
+    tsub = f'<ul class="sub">{tsub}</ul>' if tsub else ""
     pri = '<span class="pri">우선</span>' if t.get("pri") == "high" else ""
     age = f'<span class="carry">{t["age"]}일째 이월</span>' if t.get("age", 0) > 0 else ""
     who = f'<span class="who">{e(t["who"])}</span>' if show_who else ""
-    return f'<li class="it todo"><span class="box"></span><div class="tx"><div class="tt"><span class="area">{e(t["area"])}</span><b>{e(t["text"])}</b>{pri}{due_badge(t)}{age}{who}</div>{note and "<div>"+note+"</div>"}{tf}</div></li>'
+    return f'<li class="it todo"><span class="box"></span><div class="tx"><div class="tt"><span class="area">{e(t["area"])}</span><b>{e(t["text"])}</b>{pri}{due_badge(t)}{age}{who}</div>{note and "<div>"+note+"</div>"}{tsub}{tf}</div></li>'
 
 # ---------- 일자별 총괄 보고 ----------
 os.makedirs(os.path.join(ROOT, "reports"), exist_ok=True)
