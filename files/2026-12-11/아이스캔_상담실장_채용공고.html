@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>아이스캔 상담실장 채용 (쌤이다, 아라온스쿨)</title>
+<style>
+/* 쌤이다 상담실장 채용 공고 — 잡코리아 상세요강에 붙일 수 있게 한 덩어리(.sj)로, 스크립트·외부 파일 없이 */
+.sj{--ink:#15180F;--ink2:#4A5142;--ink3:#7C8472;--line:#DDE1D3;--wash:#F3F5EE;--lime:#D9F36A;--moss:#2F4A1E;--red:#D8452A;
+  max-width:860px;margin:0 auto;background:#fff;color:var(--ink);
+  font-family:Pretendard,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans CJK KR','Noto Sans KR',sans-serif;
+  font-size:16px;line-height:1.7;letter-spacing:-.01em;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.sj *{box-sizing:border-box;margin:0;padding:0}
+.sj ul{list-style:none}
+.sj b{font-weight:800}
+.sj-mark{background:linear-gradient(transparent 58%,var(--lime) 58%);padding:0 2px}
+
+/* 머리 */
+.sj-head{padding:44px 48px 40px;border-bottom:2px solid var(--ink)}
+.sj-brand{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;color:var(--ink2)}
+.sj-brand strong{font-size:22px;font-weight:900;color:var(--ink);letter-spacing:-.04em}
+.sj-brand strong i{font-style:normal;color:#9DBB1E}
+.sj-title{margin-top:56px;font-size:54px;line-height:1.16;font-weight:900;letter-spacing:-.045em}
+.sj-lede{margin-top:22px;max-width:560px;font-size:18px;line-height:1.65;color:var(--ink2)}
+
+/* 문의가 등록이 되는 길 */
+.sj-track{margin-top:44px;display:grid;grid-template-columns:repeat(4,1fr);position:relative}
+.sj-track:before{content:"";position:absolute;left:11px;right:calc(25% - 11px);top:10px;height:2px;background:var(--ink)}
+.sj-step{position:relative;padding-top:34px;padding-right:14px}
+.sj-step:before{content:"";position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--ink)}
+.sj-step.on:before{background:var(--lime)}
+.sj-step.end:before{background:var(--ink)}
+.sj-step b{display:block;font-size:19px;letter-spacing:-.03em}
+.sj-step span{display:block;margin-top:2px;font-size:14px;line-height:1.5;color:var(--ink3)}
+
+/* 본문 구역 */
+.sj-sec{padding:44px 48px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:180px 1fr;gap:28px}
+.sj-sec h2{font-size:21px;font-weight:900;letter-spacing:-.035em;line-height:1.35}
+.sj-sec h2 small{display:block;margin-top:6px;font-size:13px;font-weight:500;letter-spacing:-.01em;color:var(--ink3);line-height:1.5}
+.sj-body p+p{margin-top:12px}
+.sj-big{font-size:22px;line-height:1.55;font-weight:700;letter-spacing:-.03em}
+.sj-not{margin-top:22px;padding:16px 18px;background:var(--wash);border-left:4px solid var(--ink);font-size:15.5px;color:var(--ink2)}
+.sj-not b{color:var(--ink)}
+
+.sj-list li{position:relative;padding:11px 0 11px 22px;border-top:1px solid var(--line)}
+.sj-list li:first-child{border-top:0;padding-top:0}
+.sj-list li:first-child:before{top:11px}
+.sj-list li:before{content:"";position:absolute;left:2px;top:22px;width:8px;height:8px;background:var(--ink)}
+.sj-list.soft li:before{background:none;border:2px solid var(--ink);width:8px;height:8px}
+.sj-list em{font-style:normal;color:var(--ink3);font-size:14.5px}
+
+/* 하루 — 시간표 */
+.sj-day{border-top:2px solid var(--ink)}
+.sj-row{display:grid;grid-template-columns:76px 1fr;gap:18px;padding:13px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.sj-row time{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.sj-row b{display:block;font-size:16.5px}
+.sj-row span{display:block;font-size:14.5px;color:var(--ink3);line-height:1.55}
+.sj-row.rest{background:repeating-linear-gradient(-45deg,#fff 0 7px,var(--wash) 7px 14px)}
+.sj-row.rest time,.sj-row.rest b{font-weight:600;color:var(--ink3)}
+.sj-row.rest time{padding-left:6px}
+.sj-row.peak b{display:inline;background:linear-gradient(transparent 58%,var(--lime) 58%)}
+.sj-row.peak span{margin-top:2px}
+
+/* 조건 */
+.sj-terms{width:100%;border-collapse:collapse;border-top:2px solid var(--ink)}
+.sj-terms th,.sj-terms td{padding:14px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:16px}
+.sj-terms th{width:112px;font-weight:500;color:var(--ink3);font-size:15px}
+.sj-terms td b{font-size:19px;letter-spacing:-.03em}
+.sj-terms td small{display:block;margin-top:3px;font-size:14px;color:var(--ink3);line-height:1.55}
+.sj-terms td small.warn{color:var(--red);font-weight:600}
+
+/* 전형 */
+.sj-flow{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--ink)}
+.sj-flow div{padding:16px 18px;border-left:1px solid var(--ink)}
+.sj-flow div:first-child{border-left:0}
+.sj-flow div:last-child{background:var(--lime)}
+.sj-flow i{display:block;font-style:normal;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.sj-flow b{display:block;font-size:17px;letter-spacing:-.03em}
+.sj-flow span{display:block;font-size:13.5px;color:var(--ink2);line-height:1.5}
+.sj-apply{margin-top:16px;font-size:15px;color:var(--ink2)}
+
+/* 꼬리 */
+.sj-foot{padding:40px 48px 46px;background:var(--ink);color:#fff}
+.sj-foot p{font-size:30px;line-height:1.3;font-weight:900;letter-spacing:-.04em}
+.sj-foot p u{text-decoration:none;color:var(--lime)}
+.sj-foot small{display:block;margin-top:14px;font-size:14px;color:#B9BFAE}
+
+@media (max-width:640px){
+  .sj{font-size:15.5px}
+  .sj-head{padding:28px 22px 30px}
+  .sj-title{margin-top:36px;font-size:34px}
+  .sj-lede{font-size:16px}
+  .sj-track{grid-template-columns:1fr;gap:0;margin-top:32px}
+  .sj-track:before{left:10px;right:auto;top:11px;bottom:11px;width:2px;height:auto}
+  .sj-step{padding:0 0 18px 38px}
+  .sj-step:last-child{padding-bottom:0}
+  .sj-sec{grid-template-columns:1fr;gap:16px;padding:30px 22px}
+  .sj-big{font-size:19px}
+  .sj-row{grid-template-columns:60px 1fr;gap:12px}
+  .sj-terms th{width:84px}
+  .sj-flow{grid-template-columns:1fr}
+  .sj-flow div{border-left:0;border-top:1px solid var(--ink)}
+  .sj-flow div:first-child{border-top:0}
+  .sj-foot{padding:30px 22px 34px}
+  .sj-foot p{font-size:23px}
+}
+</style>
+<!--ssr-mobile--><meta name="robots" content="noindex,nofollow,noarchive"><style>@media(max-width:900px){html{-webkit-text-size-adjust:100%}
+img,video,svg{max-width:100%;height:auto}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+pre,code{white-space:pre-wrap;word-break:break-all}}</style></head>
+<body style="margin:0;background:#E9ECE2">
+<div class="sj">
+
+  <header class="sj-head">
+    <div class="sj-brand"><strong>아이스캔</strong><span>쌤이다, 아라온스쿨 상담실장 채용</span></div>
+    <h1 class="sj-title">들어온 문의를<br>등록까지 끌고 갈<br>상담실장을 찾습니다</h1>
+    <p class="sj-lede">쌤이다와 아라온스쿨, 두 브랜드에 학부모와 학생의 문의가 매일 들어옵니다. 그 한 건 한 건을 첫 통화부터 등록까지 놓치지 않고 챙기는 자리입니다.</p>
+    <div class="sj-track">
+      <div class="sj-step on"><b>문의</b><span>학부모·학생이 직접 신청</span></div>
+      <div class="sj-step on"><b>첫 통화</b><span>필요한 과목과 상황 듣기</span></div>
+      <div class="sj-step on"><b>무료수업</b><span>쌤과 일정 잡아 주기</span></div>
+      <div class="sj-step end"><b>등록</b><span>수업 후 상담, 결제까지</span></div>
+    </div>
+  </header>
+
+  <section class="sj-sec">
+    <h2>이 자리는</h2>
+    <div class="sj-body">
+      <p class="sj-big">병원이나 학원에 있는 <span class="sj-mark">'실장'</span> 역할입니다. 문의한 분이 등록할 때까지 그 사람의 담당자가 됩니다.</p>
+      <p class="sj-not"><b>콜드콜이 아닙니다.</b> 모르는 사람에게 전화를 돌려 고객을 찾는 일이 아니라, 먼저 연락처를 남긴 분에게 전화하는 일입니다.</p>
+    </div>
+  </section>
+
+  <section class="sj-sec">
+    <h2>하는 일</h2>
+    <div class="sj-body">
+      <ul class="sj-list">
+        <li><b>문의 상담</b> <em>첫 통화 → 무료수업 예약 → 수업 후 상담 → 등록</em></li>
+        <li><b>놓치지 않기</b> <em>부재·보류·재연락 건의 일정과 기록 관리</em></li>
+        <li><b>안내 보내기</b> <em>상담 흐름에 맞춰 알림톡·문자 발송</em></li>
+        <li><b>첫 수업까지 연결</b> <em>쌤 배정과 일정 안내 확인</em></li>
+        <li><b>마케팅에 알려 주기</b> <em>어떤 문의가 등록까지 가는지 공유</em></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sj-sec">
+    <h2>하루는 이렇게<small>예시입니다. 문의가 들어오는 흐름에 따라 달라집니다.</small></h2>
+    <div class="sj-body">
+      <div class="sj-day">
+        <div class="sj-row"><time>11:30</time><div><b>밤사이·아침에 들어온 문의에 첫 통화</b><span>신청하고 가장 빨리 받는 전화가 연결도, 등록도 잘 됩니다</span></div></div>
+        <div class="sj-row"><time>13:00</time><div><b>부재 건 다시 걸기, 안내 메시지 보내기</b><span>통화가 안 된 분께는 알림톡이나 문자로 먼저</span></div></div>
+        <div class="sj-row rest"><time>14:00</time><div><b>점심</b></div></div>
+        <div class="sj-row"><time>15:00</time><div><b>무료수업 일정 잡기</b><span>학생 시간과 쌤 시간을 맞춰 확정</span></div></div>
+        <div class="sj-row peak"><time>17:00</time><div><b>무료수업을 마친 학부모와 상담, 등록</b><span>이 자리에서 가장 중요한 시간</span></div></div>
+        <div class="sj-row"><time>19:00</time><div><b>저녁 통화</b><span>퇴근한 학부모, 학원을 마친 학생과 연결되는 시간</span></div></div>
+        <div class="sj-row"><time>20:30</time><div><b>오늘 기록 정리하고 퇴근</b><span>내일 다시 연락할 분을 남겨 둡니다</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sj-sec">
+    <h2>이런 분을<br>찾습니다</h2>
+    <div class="sj-body">
+      <ul class="sj-list">
+        <li>학부모 상담으로 등록·결제까지 직접 마무리해 본 분</li>
+        <li>전화 상담이 편하고, 거절 뒤의 재연락을 꾸준히 하는 분</li>
+        <li>기록을 남기는 습관이 있는 분</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sj-sec">
+    <h2>이런 경험이면<br>더 좋습니다</h2>
+    <div class="sj-body">
+      <ul class="sj-list soft">
+        <li><b>학원·교육 현장 경험</b> <em>강사, 학습 관리, 학원 운영 등 — 학부모와 수업 얘기가 통하는 분</em></li>
+        <li>인바운드 상담, 개인 고객 대상 세일즈 경험</li>
+        <li>초·중·고 학습 과정과 내신, 대입 제도에 대한 이해</li>
+        <li>서울 강서, 경기 파주·고양(일산)·김포에 사는 분</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sj-sec">
+    <h2>근무 조건</h2>
+    <div class="sj-body">
+      <table class="sj-terms">
+        <tr><th>고용 형태</th><td><b>정규직</b><small>수습 3개월, 수습 기간에도 급여 100% 지급</small></td></tr>
+        <tr><th>급여</th><td><b>기본급 연 3,100~3,300만 원 + 등록 실적 인센티브</b></td></tr>
+        <tr><th>근무 시간</th><td><b>월~금 11:30~20:30</b><small>점심 14:00~15:00. 운영 상황에 따라 근무 시간대는 협의 후 조정될 수 있습니다.</small></td></tr>
+        <tr><th>근무지</th><td><b>서울 강서구 마곡중앙6로 66 퀸즈파크텐 A동 408호</b><small class="warn">경기 파주시 가람로21번길 43 (3·4층)으로 사무실 이전 예정입니다.</small></td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="sj-sec">
+    <h2>전형</h2>
+    <div class="sj-body">
+      <div class="sj-flow">
+        <div><i>1</i><b>서류</b><span>이력서만 내시면 됩니다</span></div>
+        <div><i>2</i><b>면접</b><span>모의 상담을 한 번 해 봅니다</span></div>
+        <div><i>3</i><b>최종 합격</b><span>일정은 개별 안내</span></div>
+      </div>
+      <p class="sj-apply">잡코리아 '즉시 지원'으로 받습니다.</p>
+    </div>
+  </section>
+
+  <section class="sj-sec">
+    <h2>맡게 될<br>두 브랜드</h2>
+    <div class="sj-body">
+      <table class="sj-terms">
+        <tr><th>쌤이다</th><td><b>입시를 아는 쌤의 1:1 화상 과외</b><small>중·고등 대상. 수업 리포트, 수행평가 관리, 대입지도까지 제공합니다.</small></td></tr>
+        <tr><th>아라온스쿨</th><td><b>초·중등 온라인 학습</b><small>누적 회원 10만 명이 함께한 브랜드입니다.</small></td></tr>
+      </table>
+      <p style="margin-top:16px">두 브랜드의 문의 관리, 알림톡·문자 발송, 수업 일정이 화면으로 연결돼 있어 상담에만 집중할 수 있습니다.</p>
+    </div>
+  </section>
+
+  <footer class="sj-foot">
+    <p>문의 한 건을 끝까지 챙기는 분,<br>기다리고 있습니다.</p>
+    <small>아이스캔 상담실장 채용 (쌤이다, 아라온스쿨)</small>
+  </footer>
+
+</div>
+</body>
+</html>
