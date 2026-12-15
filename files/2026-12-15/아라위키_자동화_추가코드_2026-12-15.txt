@@ -1,0 +1,60 @@
+아라위키 자동화(Code.gs) — 2026-12-15 추가·수정한 코드 모음
+(대쉬보드 프로젝트 아님. 아라위키 자동화 프로젝트 Code.gs 기준)
+
+==================================================
+1. 메타 시트 빈칸 정리 — 기간 확장 (적용 완료)
+==================================================
+맨 아래에 붙임. 기본 reconcileMetaLeads 는 최근 14일만 보므로,
+그보다 오래된 빈칸(예: 10/28 김서빈)은 이 함수로 정리.
+먼저 _DryRun 으로 '누락' / '이미 노션에 있음' 건수 확인 후 실행.
+'누락' 건은 실제 실행 시 원래 신청일로 노션에 들어가고 자동 배정·슬랙 알림까지 됨(알림톡은 안 나감).
+
+// [2026-12-15] 기간을 넓혀서 메타 시트 빈칸 정리 (기본 14일 → 90일)
+function reconcileMetaLeadsWide_DryRun(){ META_RECON_DAYS = 90; reconcileMetaLeads_(true); }
+function reconcileMetaLeadsWide()       { META_RECON_DAYS = 90; reconcileMetaLeads_(false); }
+
+
+==================================================
+2. 배정 명단 — 김원득 재추가 (2129줄)
+==================================================
+12/15 debugAssignPool 결과: 김원득 ✅ / 우혜림 ❌ (화이트리스트에서 빠짐)
+우혜림이 빠진 게 실수라면 아래 줄로 교체 후 debugAssignPool 재실행해서 7명 모두 ✅ 확인.
+
+var ASSIGN_WHITELIST = ['안준섭','우혜림','박창건','김주환','서경윤','김인태','김원득'];   // [2026-12-15] 김원득 재추가
+
+
+==================================================
+3. 진단용 — 이름으로 시트 행 찾기 (읽기 전용, 필요할 때만)
+==================================================
+reconcile 이 특정 리드를 못 잡을 때, 그 행이 왜 빠지는지
+(탭 목록 / 날짜 / 14일 범위 / DONE 칸 위치) 한 줄로 보여줌. TARGET 만 바꿔서 실행.
+
+function debugFindLead() {
+  var TARGET = '김서빈';
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var cfgNames = SHEET_CONFIGS.map(function(c){ return c.name; });
+  var since = new Date(); since.setDate(since.getDate() - META_RECON_DAYS);
+  ss.getSheets().forEach(function(sh){
+    var lr = sh.getLastRow(), lc = Math.min(sh.getLastColumn(), 25);
+    if (lr < 2 || lc < 1) return;
+    var v = sh.getRange(1, 1, lr, lc).getValues();
+    for (var r = 1; r < v.length; r++) {
+      var hit = v[r].some(function(c){ return String(c).trim() === TARGET; });
+      if (!hit) continue;
+      var raw = v[r][1], d = new Date(raw);
+      var doneCols = [];
+      v[r].forEach(function(c, i){ if (/^(DONE|SKIP|ERROR)/.test(String(c))) doneCols.push(i + 1); });
+      Logger.log('탭 "' + sh.getName() + '" ' + (r + 1) + '행'
+        + ' | SHEET_CONFIGS에 있음: ' + (cfgNames.indexOf(sh.getName()) !== -1 ? 'Y' : 'N')
+        + ' | B열 원본: ' + JSON.stringify(raw) + ' (' + (raw instanceof Date ? 'Date' : typeof raw) + ')'
+        + ' | 날짜 읽힘: ' + (isNaN(d.getTime()) ? 'N' : Utilities.formatDate(d, 'Asia/Seoul', 'yyyy-MM-dd HH:mm'))
+        + ' | 14일 안: ' + (!isNaN(d.getTime()) && d >= since ? 'Y' : 'N')
+        + ' | S열(19) 값: ' + JSON.stringify(v[r][18])
+        + ' | 이 행에서 DONE/SKIP/ERROR 있는 열: ' + (doneCols.join(',') || '없음'));
+      var up = v[r - 1] || [], upCols = [];
+      up.forEach(function(c, i){ if (/^DONE/.test(String(c))) upCols.push(i + 1); });
+      Logger.log('   └ 윗행 DONE 위치: ' + (upCols.join(',') || '없음'));
+    }
+  });
+  Logger.log('끝 (못 찾으면 이름 표기가 다른 것 — TARGET 값을 바꿔서 다시)');
+}
