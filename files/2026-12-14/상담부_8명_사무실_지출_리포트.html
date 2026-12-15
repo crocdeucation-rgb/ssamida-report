@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>상담부 8명 · 사무실 지출 리포트</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#F5F6F8; --card:#FFFFFF; --ink:#101828; --ink2:#344054; --sub:#667085; --mute:#98A2B3;
+  --line:#EAECF0; --line2:#F2F4F7; --accent:#2F5BD3; --accent-soft:#EEF3FF; --accent-2:#9DB4F0;
+  --warn:#B54708; --warn-bg:#FFF6E5; --warn-line:#FEDF89; --ok:#067647; --ok-bg:#ECFDF3;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;letter-spacing:-0.01em;
+  font-feature-settings:"tnum";padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.num{font-variant-numeric:tabular-nums}
+
+/* header */
+header{background:var(--ink);color:#fff;padding:28px 0 22px}
+header .eyebrow{font-size:12px;color:#98A2B3;font-weight:600;letter-spacing:.02em}
+header h1{font-size:24px;font-weight:800;margin-top:6px;letter-spacing:-0.03em}
+header p{font-size:13px;color:#D0D5DD;margin-top:8px}
+header .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+header .meta span{font-size:12px;color:#D0D5DD;border:1px solid #344054;border-radius:999px;padding:3px 10px}
+
+/* tabs */
+nav.tabs{position:sticky;top:0;z-index:20;background:rgba(245,246,248,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-top:10px;padding-bottom:10px}
+nav.tabs .wrap::-webkit-scrollbar{display:none}
+nav.tabs button{flex:0 0 auto;border:0;background:transparent;font:inherit;font-size:14px;font-weight:600;color:var(--sub);
+  padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+nav.tabs button.on{background:var(--ink);color:#fff}
+
+section.pane{display:none;padding:22px 0 48px}
+section.pane.on{display:block}
+h2{font-size:19px;font-weight:800;letter-spacing:-0.03em}
+h3{font-size:15px;font-weight:700;letter-spacing:-0.02em}
+.lead{color:var(--sub);font-size:13px;margin-top:4px}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:26px 0 12px}
+.sec-head:first-child{margin-top:0}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.pad{padding:18px}
+
+/* hero stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (min-width:861px){#p-br .stats:has(> :nth-child(5)){grid-template-columns:repeat(5,1fr)}}
+@media (max-width:860px){#p-br .stats > :nth-child(5){grid-column:1 / -1}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.stat .k{font-size:12px;color:var(--sub);font-weight:600}
+.stat .v{font-size:22px;font-weight:800;margin-top:4px;letter-spacing:-0.03em}
+.stat .s{font-size:11.5px;color:var(--mute);margin-top:2px}
+.stat.acc{background:var(--accent-soft);border-color:#D6E0FB}
+.stat.acc .v{color:var(--accent)}
+
+/* person cards */
+.pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;cursor:pointer;transition:border-color .15s, box-shadow .15s;text-align:left;font:inherit;color:inherit;width:100%}
+.pcard:hover{border-color:#C7D3F5;box-shadow:0 4px 16px rgba(16,24,40,.06)}
+.pcard .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pcard .nm{font-size:17px;font-weight:800;letter-spacing:-0.03em}
+.pcard .br{font-size:12px;color:var(--sub)}
+.pcard .go{font-size:12px;color:var(--accent);font-weight:600;white-space:nowrap}
+.kv4{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:12px;border-top:1px solid var(--line2);padding-top:12px}
+.kv4 div{padding-right:6px}
+.kv4 .k{font-size:11.5px;color:var(--mute);font-weight:600;white-space:nowrap}
+.kv4 .v{font-size:15px;font-weight:700;margin-top:2px;white-space:nowrap}
+.spark{display:flex;align-items:flex-end;gap:3px;height:34px;margin-top:12px}
+.spark i{flex:1;background:var(--accent-2);border-radius:2px 2px 0 0;min-height:2px}
+.spark i.mx{background:var(--accent)}
+.spark i.pv{background:repeating-linear-gradient(135deg,var(--accent-2) 0 3px,#fff 3px 5px)}
+.spark i.na{background:var(--line);height:2px!important}
+.spark-l{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mute);margin-top:4px}
+
+/* ranking bars */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stack{display:grid;grid-template-columns:1fr;gap:12px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.rank{list-style:none}
+.rank li{display:grid;grid-template-columns:64px 1fr 92px;align-items:center;gap:10px;padding:7px 0}
+.rank .n{font-size:13px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.rank .bar{height:12px;background:var(--line2);border-radius:0 4px 4px 0;overflow:hidden}
+.rank .bar i{display:block;height:100%;background:var(--accent);border-radius:0 4px 4px 0}
+.rank .val{font-size:13px;font-weight:700;text-align:right;white-space:nowrap}
+.rank .val small{display:block;font-size:11px;font-weight:500;color:var(--mute)}
+
+/* chips */
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink2);padding:7px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* person detail */
+.phead{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px;margin:18px 0 12px}
+.phead .nm{font-size:24px;font-weight:800;letter-spacing:-0.03em}
+.phead .br{font-size:13px;color:var(--sub);margin-top:2px}
+.howto{background:#fff;border:1px solid #D6E0FB;border-left:4px solid var(--accent);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--ink2);margin-bottom:18px}
+.howto b{color:var(--ink)}
+.howto .ex{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-variant-numeric:tabular-nums}
+.howto .ex .arr{color:var(--accent);font-weight:800}
+.neg{color:#B42318!important}
+.pos{color:#067647!important}
+.note{font-size:12.5px;color:var(--ink2);background:var(--line2);border-radius:10px;padding:10px 12px;margin-top:10px}
+.note.warn{background:var(--warn-bg);color:var(--warn)}
+.kgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.kgrid.k6{grid-template-columns:repeat(6,1fr)}
+
+/* chart */
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .ttl{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;margin-bottom:10px;flex-wrap:wrap}
+.chart .ttl h3{white-space:nowrap}
+.chart .ttl span{font-size:12px;color:var(--mute)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--sub);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.legend i.a{background:var(--accent)}
+.legend i.p{background:repeating-linear-gradient(135deg,var(--accent) 0 2px,#fff 2px 4px);border:1px solid var(--accent)}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:var(--r);border:1px solid var(--line);background:#fff}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line2);white-space:nowrap}
+th{background:#FAFBFC;font-size:12px;font-weight:700;color:var(--sub);text-align:right;position:sticky;top:0}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:inherit;z-index:1}
+th:first-child{background:#FAFBFC;z-index:2}
+tbody tr{background:#fff}
+tbody tr:hover{background:#FAFBFF}
+td{text-align:right;font-variant-numeric:tabular-nums}
+td.l,th.l{text-align:left}
+td.mut{color:var(--mute)}
+td .sub{display:block;font-size:11px;color:var(--mute);font-weight:500}
+td.nt{white-space:normal;min-width:180px;max-width:320px;text-align:left;font-size:12px;color:var(--sub)}
+tr.tot td{font-weight:800;background:#F8F9FB;border-top:1px solid var(--line);border-bottom:0}
+.pv{display:inline-block;font-size:10.5px;font-weight:700;color:var(--warn);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:1px}
+.dash{color:var(--mute)}
+
+/* fixed cost */
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.fcard{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.fcard .fh{padding:16px 18px 14px;border-bottom:1px solid var(--line2)}
+.fcard .fh .row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.fcard .fh .nm{font-size:16px;font-weight:800;letter-spacing:-0.02em}
+.fcard .fh .ad{font-size:12px;color:var(--sub);margin-top:2px}
+.fcard .fh .big{text-align:right}
+.fcard .fh .big .k{font-size:11.5px;color:var(--mute);font-weight:600}
+.fcard .fh .big .v{font-size:20px;font-weight:800;color:var(--accent);letter-spacing:-0.02em;white-space:nowrap}
+.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;margin-top:8px}
+.badge.warn{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-line)}
+.badge.soft{background:var(--line2);color:var(--sub)}
+.flist{list-style:none;padding:6px 18px 4px}
+.flist li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.flist li:last-child{border-bottom:0}
+.flist .n{font-size:13px;color:var(--ink2);grid-column:1;grid-row:1}
+.flist .t{font-size:11.5px;color:var(--mute);grid-column:1;grid-row:2}
+.flist .v{font-size:13.5px;font-weight:700;text-align:right;grid-column:2;grid-row:1 / span 2;align-self:center;white-space:nowrap}
+.flist li.rent .n{font-weight:700;color:var(--ink)}
+.fcard .ff{display:flex;justify-content:space-between;gap:10px;padding:12px 18px;background:#FAFBFC;border-top:1px solid var(--line2);font-size:12.5px}
+.fcard .ff .k{color:var(--sub)}
+.fcard .ff .v{font-weight:700}
+.fcard .memo{padding:0 18px 14px;font-size:12px;color:var(--sub)}
+
+/* coverage */
+.cov td{text-align:center}
+.cov td:first-child{text-align:left}
+.cov .y{display:inline-block;width:22px;height:22px;line-height:22px;border-radius:6px;background:var(--ok-bg);color:var(--ok);font-weight:800;font-size:12px}
+.cov .n{display:inline-block;width:22px;height:22px;line-height:22px;border-radius:6px;background:var(--line2);color:var(--mute);font-size:12px}
+.cov .p{display:inline-block;width:22px;height:22px;line-height:22px;border-radius:6px;background:var(--warn-bg);color:var(--warn);font-weight:800;font-size:12px}
+.ans{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.ans h3{margin-bottom:10px}
+.ans ul{padding-left:18px}
+.ans li{margin:5px 0;font-size:13.5px;color:var(--ink2)}
+.ans li b{color:var(--ink)}
+.src{font-size:12px;color:var(--sub);line-height:1.8}
+
+details.items{margin-top:12px}
+details.items summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--accent);list-style:none;padding:6px 0}
+details.items summary::-webkit-details-marker{display:none}
+details.items summary::before{content:"＋ ";}
+details.items[open] summary::before{content:"－ ";}
+
+/* tooltip */
+#tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;line-height:1.5;padding:8px 10px;border-radius:8px;box-shadow:0 6px 20px rgba(16,24,40,.2);opacity:0;transition:opacity .1s;max-width:240px}
+#tip b{font-weight:700}
+#tip .r{display:flex;justify-content:space-between;gap:14px}
+#tip .r span:first-child{color:#98A2B3}
+
+footer{color:var(--mute);font-size:12px;padding:0 0 40px}
+
+@media (max-width:860px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .kgrid{grid-template-columns:repeat(2,1fr)}
+  .kgrid .stat:last-child{grid-column:1 / -1}
+  .kgrid.k6,.kgrid.k6{grid-template-columns:repeat(2,1fr)}
+  .kgrid.k6 .stat:last-child{grid-column:auto}
+  .two,.three,.fgrid,.pgrid{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .wrap{padding:0 14px}
+  header h1{font-size:21px}
+  .stat .v{font-size:19px}
+  .kv4{grid-template-columns:repeat(2,1fr);row-gap:10px}
+  .kgrid{grid-template-columns:repeat(2,1fr)}
+  .kgrid .stat:last-child{grid-column:1 / -1}
+  .phead .nm{font-size:21px}
+  th,td{padding:9px 10px}
+  .rank li{grid-template-columns:56px 1fr 84px}
+}
+@media print{nav.tabs{display:none} section.pane{display:block!important}}
+</style>
+<!--ssr-mobile--><meta name="robots" content="noindex,nofollow,noarchive"><style>@media(max-width:900px){html{-webkit-text-size-adjust:100%}
+img,video,svg{max-width:100%;height:auto}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+pre,code{white-space:pre-wrap;word-break:break-all}}</style></head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="eyebrow">대표 보고 · 2026.12.14</div>
+    <h1>상담부 8명 방문장·매출·급여 / 사무실 지출</h1>
+    <p>26년 1월 매출 → 2월 15일 급여 ~ 11월 매출 → 12월 15일 급여 · 금액 단위 원 · 수당은 세전</p>
+    <div class="meta"><span>부평 3명</span><span>가산연합 3명</span><span>파인더 1명</span><span>메이킷위드 1명</span><span>사무실 6곳</span></div>
+  </div>
+</header>
+<nav class="tabs"><div class="wrap" id="tabs">
+  <button data-t="sum" class="on">요약</button>
+  <button data-t="per">사람별</button>
+  <button data-t="br">지점별 지출</button>
+  <button data-t="cov">자료 범위</button>
+</div></nav>
+
+<main class="wrap">
+  <section class="pane on" id="p-sum"></section>
+  <section class="pane" id="p-per"></section>
+  <section class="pane" id="p-br"></section>
+  <section class="pane" id="p-cov"></section>
+</main>
+<footer class="wrap" id="foot"></footer>
+<div id="tip"></div>
+
+<script>
+const D = {"people": [{"name": "우혜림", "br": "부평지점", "note": "3월부터 지점장으로 개인매출 없음. 수당에 지점 순매출 수수료 포함(김성윤·윤지환 제외 2.5%, 부평에서 발령된 인원 5%). 방문입력은 2월까지만 있음.", "bsrc": "부평지점 총매출 · 1~10월 총원장 기준, 11월 데일리 잠정", "rows": [{"m": "1월 매출", "p": "2월 15일 급여", "br": "부평지점", "rk": "과장", "v": 3, "s": 7198000, "ns": 5678890, "bs": 103273000, "bns": 82248641, "bsp": false, "pay": 6516870, "real": null, "note": null, "prov": false}, {"m": "2월 매출", "p": "3월 15일 급여", "br": "부평지점", "rk": "과장", "v": 3, "s": 5202000, "ns": 4038558, "bs": 79420400, "bns": 72246133, "bsp": false, "pay": 6425050, "real": null, "note": null, "prov": false}, {"m": "3월 매출", "p": "4월 15일 급여", "br": "부평지점", "rk": "과장", "v": null, "s": 0, "ns": 0, "bs": 105062000, "bns": 84798899, "bsp": false, "pay": 6542570, "real": null, "note": "지점장 — 개인매출 없음, 수당에 지점 순매출 수수료 포함", "prov": false}, {"m": "4월 매출", "p": "5월 15일 급여", "br": "부평지점", "rk": "과장", "v": null, "s": 0, "ns": 0, "bs": 132461500, "bns": 109804405, "bsp": false, "pay": 8356510, "real": null, "note": "지점장 — 개인매출 없음, 수당에 지점 순매출 수수료 포함", "prov": false}, {"m": "5월 매출", "p": "6월 15일 급여", "br": "부평지점", "rk": "과장", "v": null, "s": 0, "ns": 0, "bs": 78919000, "bns": 66510317, "bsp": false, "pay": 5605180, "real": null, "note": "지점장 — 개인매출 없음, 수당에 지점 순매출 수수료 포함", "prov": false}, {"m": "6월 매출", "p": "7월 15일 급여", "br": "부평지점", "rk": "과장", "v": null, "s": 0, "ns": 0, "bs": 90983000, "bns": 77330085, "bsp": false, "pay": 6351060, "real": null, "note": "지점장 — 개인매출 없음, 수당에 지점 순매출 수수료 포함", "prov": false}, {"m": "7월 매출", "p": "8월 15일 급여", "br": "부평지점", "rk": "지점장", "v": null, "s": 0, "ns": 0, "bs": 86747000, "bns": 71952872, "bsp": false, "pay": 6656560, "real": null, "note": "지점장 — 개인매출 없음, 수당에 지점 순매출 수수료 포함", "prov": false}, {"m": "8월 매출", "p": "9월 15일 급여", "br": "부평지점", "rk": "지점장", "v": null, "s": 0, "ns": 0, "bs": 84741000, "bns": 70490703, "bsp": false, "pay": 4046640, "real": null, "note": "지점장 — 개인매출 없음, 수당에 지점 순매출 수수료 포함", "prov": false}, {"m": "9월 매출", "p": "10월 15일 급여", "br": "부평지점", "rk": "지점장", "v": null, "s": 0, "ns": 0, "bs": 64169000, "bns": 52184901, "bsp": false, "pay": 4423920, "real": null, "note": "지점장 — 개인매출 없음, 수당에 지점 순매출 수수료 포함", "prov": false}, {"m": "10월 매출", "p": "11월 15일 급여", "br": "부평지점", "rk": "지점장", "v": null, "s": 0, "ns": 0, "bs": 71094000, "bns": 59888777, "bsp": false, "pay": 5916630, "real": null, "note": "지점장 — 개인매출 없음, 수당에 지점 순매출 수수료 포함", "prov": false}, {"m": "11월 매출", "p": "12월 15일 급여", "br": null, "rk": null, "v": null, "s": null, "ns": null, "bs": 53465000, "bns": null, "bsp": true, "pay": null, "real": null, "note": "12월 15일 급여 자료(26년 11월 총원장) 없음", "prov": false}]}, {"name": "안세령", "br": "부평지점", "note": "", "bsrc": null, "rows": [{"m": "1월 매출", "p": "2월 15일 급여", "br": "부평지점", "rk": "주임(2호)", "v": 7, "s": 15606000, "ns": 12906946, "bs": null, "bns": null, "bsp": false, "pay": 2774240, "real": null, "note": null, "prov": false}, {"m": "2월 매출", "p": "3월 15일 급여", "br": "부평지점", "rk": "주임(2호)", "v": 11, "s": 11560000, "ns": 9565796, "bs": null, "bns": null, "bsp": false, "pay": 2280000, "real": null, "note": null, "prov": false}, {"m": "3월 매출", "p": "4월 15일 급여", "br": "부평지점", "rk": "주임(2호)", "v": 7, "s": 20786000, "ns": 16619131, "bs": null, "bns": null, "bsp": false, "pay": 2700000, "real": null, "note": null, "prov": false}, {"m": "4월 매출", "p": "5월 15일 급여", "br": "부평지점", "rk": "주임(2호)", "v": 10, "s": 24276000, "ns": 20123982, "bs": null, "bns": null, "bsp": false, "pay": 3110000, "real": null, "note": null, "prov": false}, {"m": "5월 매출", "p": "6월 15일 급여", "br": "부평지점", "rk": "주임(2호)", "v": 7, "s": 10426000, "ns": 8631231, "bs": null, "bns": null, "bsp": false, "pay": 2150000, "real": null, "note": null, "prov": false}, {"m": "6월 매출", "p": "7월 15일 급여", "br": "부평지점", "rk": "주임(2호)", "v": 10, "s": 21964000, "ns": 18430131, "bs": null, "bns": null, "bsp": false, "pay": 2945000, "real": null, "note": null, "prov": false}, {"m": "7월 매출", "p": "8월 15일 급여", "br": "부평지점", "rk": "주임(2호)", "v": 14, "s": 23342000, "ns": 19310131, "bs": null, "bns": null, "bsp": false, "pay": 2695000, "real": null, "note": null, "prov": false}, {"m": "8월 매출", "p": "9월 15일 급여", "br": "부평지점", "rk": "주임(2호)", "v": 14, "s": 26166000, "ns": 21737070, "bs": null, "bns": null, "bsp": false, "pay": 3512350, "real": null, "note": null, "prov": false}, {"m": "9월 매출", "p": "10월 15일 급여", "br": "부평지점", "rk": "주임(2호)", "v": 8, "s": 6936000, "ns": 5702189, "bs": null, "bns": null, "bsp": false, "pay": 2170000, "real": null, "note": null, "prov": false}, {"m": "10월 매출", "p": "11월 15일 급여", "br": "부평지점", "rk": "주임(2호)", "v": 9, "s": 18496000, "ns": 15503972, "bs": null, "bns": null, "bsp": false, "pay": 2393000, "real": null, "note": null, "prov": false}, {"m": "11월 매출", "p": "12월 15일 급여", "br": "부평지점", "rk": "주임2호", "v": 7, "s": 20230000, "ns": null, "bs": null, "bns": null, "bsp": false, "pay": null, "real": null, "note": "12월 15일 급여 자료(26년 11월 총원장) 없음", "prov": true}]}, {"name": "임한별", "br": "부평지점 → 가산연합센터", "note": "10월부터 가산연합센터(인투3팀) 소속.", "bsrc": null, "rows": [{"m": "1월 매출", "p": "2월 15일 급여", "br": "부평지점", "rk": "주4일사원(20)", "v": 12, "s": 8670000, "ns": 6823201, "bs": null, "bns": null, "bsp": false, "pay": 1200000, "real": null, "note": null, "prov": false}, {"m": "2월 매출", "p": "3월 15일 급여", "br": "부평지점", "rk": "주4일사원(20)", "v": 9, "s": 7536000, "ns": 5966275, "bs": null, "bns": null, "bsp": false, "pay": 1355000, "real": null, "note": null, "prov": false}, {"m": "3월 매출", "p": "4월 15일 급여", "br": "부평지점", "rk": "주임(1호)", "v": 8, "s": 0, "ns": 0, "bs": null, "bns": null, "bsp": false, "pay": 2020000, "real": null, "note": null, "prov": false}, {"m": "4월 매출", "p": "5월 15일 급여", "br": "부평지점", "rk": "주임(1호)", "v": 20, "s": 9559000, "ns": 7509290, "bs": null, "bns": null, "bsp": false, "pay": 2553000, "real": null, "note": null, "prov": false}, {"m": "5월 매출", "p": "6월 15일 급여", "br": "부평지점", "rk": "주임(1호)", "v": 8, "s": 5202000, "ns": 4296319, "bs": null, "bns": null, "bsp": false, "pay": 2200000, "real": null, "note": null, "prov": false}, {"m": "6월 매출", "p": "7월 15일 급여", "br": "부평지점", "rk": "주임(1호)", "v": 12, "s": 11588000, "ns": 10271361, "bs": null, "bns": null, "bsp": false, "pay": 2492500, "real": null, "note": null, "prov": false}, {"m": "7월 매출", "p": "8월 15일 급여", "br": "부평지점", "rk": "주임(1호)", "v": 13, "s": 7225000, "ns": 6298608, "bs": null, "bns": null, "bsp": false, "pay": 2200000, "real": null, "note": null, "prov": false}, {"m": "8월 매출", "p": "9월 15일 급여", "br": "부평지점", "rk": "주임(1호)", "v": 9, "s": 24854000, "ns": 20929339, "bs": null, "bns": null, "bsp": false, "pay": 2761600, "real": null, "note": null, "prov": false}, {"m": "9월 매출", "p": "10월 15일 급여", "br": "부평지점", "rk": "주임(1호)", "v": 14, "s": 18507000, "ns": 15011040, "bs": null, "bns": null, "bsp": false, "pay": 2288500, "real": null, "note": null, "prov": false}, {"m": "10월 매출", "p": "11월 15일 급여", "br": "가산연합센터", "rk": "주임(1호)", "v": 17, "s": 13872000, "ns": 12182820, "bs": null, "bns": null, "bsp": false, "pay": 2621050, "real": null, "note": "10월부터 가산연합센터(인투3팀) 소속", "prov": false}, {"m": "11월 매출", "p": "12월 15일 급여", "br": "가산연합센터", "rk": "주임1호", "v": 9, "s": 6936000, "ns": null, "bs": null, "bns": null, "bsp": false, "pay": null, "real": null, "note": "12월 15일 급여 자료(26년 11월 총원장) 없음", "prov": true}]}, {"name": "김성윤", "br": "가산연합센터", "note": "매출은 본인 매출.", "bsrc": "급여내역의 가산연합매출 (가산연합+메이킷위드 당월 총매출)", "rows": [{"m": "1월 매출", "p": "2월 15일 급여", "br": "가산연합센터", "rk": "대리", "v": 20, "s": 16562000, "ns": null, "bs": 55043000, "bns": 33877156, "bsp": false, "pay": 3630470, "real": 3510670, "note": null, "prov": false}, {"m": "2월 매출", "p": "3월 15일 급여", "br": "가산연합센터", "rk": "대리", "v": 13, "s": 19581000, "ns": null, "bs": 101279000, "bns": 62797170, "bsp": false, "pay": 9104770, "real": 8804320, "note": null, "prov": false}, {"m": "3월 매출", "p": "4월 15일 급여", "br": "가산연합센터", "rk": "대리", "v": 13, "s": 21664000, "ns": null, "bs": 135842000, "bns": 90462418, "bsp": false, "pay": 10681890, "real": 10329400, "note": null, "prov": false}, {"m": "4월 매출", "p": "5월 15일 급여", "br": "가산연합센터", "rk": "대리", "v": 23, "s": 18196000, "ns": null, "bs": 104489000, "bns": 89216863, "bsp": false, "pay": 3362710, "real": 3251750, "note": null, "prov": false}, {"m": "5월 매출", "p": "6월 15일 급여", "br": "가산연합센터", "rk": "대리", "v": 19, "s": 15089000, "ns": null, "bs": 97154000, "bns": 85499006, "bsp": false, "pay": 2743850, "real": 2653310, "note": null, "prov": false}, {"m": "6월 매출", "p": "7월 15일 급여", "br": "가산연합센터", "rk": "대리", "v": 28, "s": 46360000, "ns": null, "bs": 109309000, "bns": 92304369, "bsp": false, "pay": 10254460, "real": 9916070, "note": null, "prov": false}, {"m": "7월 매출", "p": "8월 15일 급여", "br": "가산연합센터", "rk": "대리", "v": 15, "s": 24298000, "ns": null, "bs": 114136000, "bns": 96452250, "bsp": false, "pay": 7519970, "real": 7271830, "note": null, "prov": false}, {"m": "8월 매출", "p": "9월 15일 급여", "br": "가산연합센터", "rk": "대리", "v": null, "s": 37609000, "ns": null, "bs": 91013000, "bns": 79649135, "bsp": false, "pay": 4484410, "real": 4336430, "note": null, "prov": false}, {"m": "9월 매출", "p": "10월 15일 급여", "br": "가산연합센터", "rk": "대리", "v": 12, "s": 6758000, "ns": null, "bs": 102634000, "bns": 90122108, "bsp": false, "pay": 5339730, "real": 5163530, "note": null, "prov": false}, {"m": "10월 매출", "p": "11월 15일 급여", "br": "가산연합센터", "rk": "대리", "v": 16, "s": 23420000, "ns": null, "bs": 163958000, "bns": 142843151, "bsp": false, "pay": 10187870, "real": 9851680, "note": null, "prov": false}, {"m": "11월 매출", "p": "12월 15일 급여", "br": "가산연합센터", "rk": "대리", "v": 16, "s": 15306000, "ns": null, "bs": 77408000, "bns": 67600637, "bsp": false, "pay": 2397890, "real": 2318770, "note": null, "prov": false}]}, {"name": "김예원A", "br": "가산연합센터", "note": "26년 6월 입사(6월 일할).", "bsrc": null, "rows": [{"m": "1월 매출", "p": "2월 15일 급여", "br": null, "rk": null, "v": null, "s": null, "ns": null, "bs": null, "bns": null, "bsp": false, "pay": null, "real": null, "note": null, "prov": false}, {"m": "2월 매출", "p": "3월 15일 급여", "br": null, "rk": null, "v": null, "s": null, "ns": null, "bs": null, "bns": null, "bsp": false, "pay": null, "real": null, "note": null, "prov": false}, {"m": "3월 매출", "p": "4월 15일 급여", "br": null, "rk": null, "v": null, "s": null, "ns": null, "bs": null, "bns": null, "bsp": false, "pay": null, "real": null, "note": null, "prov": false}, {"m": "4월 매출", "p": "5월 15일 급여", "br": null, "rk": null, "v": null, "s": null, "ns": null, "bs": null, "bns": null, "bsp": false, "pay": null, "real": null, "note": null, "prov": false}, {"m": "5월 매출", "p": "6월 15일 급여", "br": null, "rk": null, "v": null, "s": null, "ns": null, "bs": null, "bns": null, "bsp": false, "pay": null, "real": null, "note": null, "prov": false}, {"m": "6월 매출", "p": "7월 15일 급여", "br": "가산연합센터", "rk": "주5일사원(35)-수습", "v": 3, "s": 0, "ns": 0, "bs": null, "bns": null, "bsp": false, "pay": 316430, "real": null, "note": "6월 입사, 일할계산", "prov": false}, {"m": "7월 매출", "p": "8월 15일 급여", "br": "가산연합센터", "rk": "주5일사원(35)-수습", "v": 16, "s": 17918000, "ns": 14723859, "bs": null, "bns": null, "bsp": false, "pay": 2210000, "real": null, "note": null, "prov": false}, {"m": "8월 매출", "p": "9월 15일 급여", "br": "가산연합센터", "rk": "주5일사원(35)-수습", "v": 16, "s": 20230000, "ns": 17608041, "bs": null, "bns": null, "bsp": false, "pay": 3075000, "real": null, "note": null, "prov": false}, {"m": "9월 매출", "p": "10월 15일 급여", "br": "가산연합센터", "rk": "주임(1호)", "v": 14, "s": 26877000, "ns": 22390507, "bs": null, "bns": null, "bsp": false, "pay": 2410000, "real": null, "note": null, "prov": false}, {"m": "10월 매출", "p": "11월 15일 급여", "br": "가산연합센터", "rk": "주임(1호)", "v": 34, "s": 50597000, "ns": 42409280, "bs": null, "bns": null, "bsp": false, "pay": 5990000, "real": null, "note": null, "prov": false}, {"m": "11월 매출", "p": "12월 15일 급여", "br": "가산연합센터", "rk": "주임1호", "v": 23, "s": 11560000, "ns": null, "bs": null, "bns": null, "bsp": false, "pay": null, "real": null, "note": "12월 15일 급여 자료(26년 11월 총원장) 없음", "prov": true}]}, {"name": "김민성B", "br": "가산연합센터", "note": "26년 1월 입사(1월 일할).", "bsrc": null, "rows": [{"m": "1월 매출", "p": "2월 15일 급여", "br": "가산연합센터", "rk": "주5일사원(35)-수습", "v": null, "s": 0, "ns": 0, "bs": null, "bns": null, "bsp": false, "pay": 356830, "real": null, "note": "1월 중순 입사, 일할계산", "prov": false}, {"m": "2월 매출", "p": "3월 15일 급여", "br": "가산연합센터", "rk": "주5일사원(35)-수습", "v": 16, "s": 19074000, "ns": 16044758, "bs": null, "bns": null, "bsp": false, "pay": 2295000, "real": null, "note": null, "prov": false}, {"m": "3월 매출", "p": "4월 15일 급여", "br": "가산연합센터", "rk": "주5일사원(35)-수습", "v": 36, "s": 33413000, "ns": 27976635, "bs": null, "bns": null, "bsp": false, "pay": 4095000, "real": null, "note": null, "prov": false}, {"m": "4월 매출", "p": "5월 15일 급여", "br": "가산연합센터", "rk": "주임(1호)", "v": 44, "s": 29439000, "ns": 23793546, "bs": null, "bns": null, "bsp": false, "pay": 3820000, "real": null, "note": null, "prov": false}, {"m": "5월 매출", "p": "6월 15일 급여", "br": "가산연합센터", "rk": "주임(1호)", "v": 22, "s": 15606000, "ns": 13342762, "bs": null, "bns": null, "bsp": false, "pay": 2620000, "real": null, "note": null, "prov": false}, {"m": "6월 매출", "p": "7월 15일 급여", "br": "가산연합센터", "rk": "주임(1호)", "v": 21, "s": 32726000, "ns": 26981798, "bs": null, "bns": null, "bsp": false, "pay": 3270000, "real": null, "note": null, "prov": false}, {"m": "7월 매출", "p": "8월 15일 급여", "br": "가산연합센터", "rk": "주임(1호)", "v": 24, "s": 19074000, "ns": 15882527, "bs": null, "bns": null, "bsp": false, "pay": 2595000, "real": null, "note": null, "prov": false}, {"m": "8월 매출", "p": "9월 15일 급여", "br": "가산연합센터", "rk": "주임(2호)", "v": 13, "s": 10054000, "ns": 8917894, "bs": null, "bns": null, "bsp": false, "pay": 2660000, "real": null, "note": null, "prov": false}, {"m": "9월 매출", "p": "10월 15일 급여", "br": "가산연합센터", "rk": "주임(2호)", "v": 25, "s": 19074000, "ns": 16237990, "bs": null, "bns": null, "bsp": false, "pay": 2870000, "real": null, "note": null, "prov": false}, {"m": "10월 매출", "p": "11월 15일 급여", "br": "가산연합센터", "rk": "주임(2호)", "v": 32, "s": 17224000, "ns": 14855652, "bs": null, "bns": null, "bsp": false, "pay": 3040000, "real": null, "note": null, "prov": false}, {"m": "11월 매출", "p": "12월 15일 급여", "br": "가산연합센터", "rk": "주임2호", "v": 32, "s": 24554000, "ns": null, "bs": null, "bns": null, "bsp": false, "pay": null, "real": null, "note": "12월 15일 급여 자료(26년 11월 총원장) 없음", "prov": true}]}, {"name": "김원득", "br": "파인더 마포 → 루원(11월~)", "note": "매출은 데일리 실적 기준 총매출. 수당은 파인더 급여명세서 지급총액.", "bsrc": "데일리 실적 · 1~10월 마포연합센터, 11월 파인더루원", "rows": [{"m": "1월 매출", "p": "2월 15일 급여", "br": "파인더 마포", "rk": "부지점장", "v": 16, "s": 19658000, "ns": 15447401, "bs": 73544500, "bns": null, "bsp": false, "pay": 3227610, "real": 3121100, "note": null, "prov": true}, {"m": "2월 매출", "p": "3월 15일 급여", "br": "파인더 마포", "rk": "부지점장", "v": 15, "s": 25782000, "ns": 21117081, "bs": 89940000, "bns": null, "bsp": false, "pay": 4359480, "real": 4215620, "note": null, "prov": true}, {"m": "3월 매출", "p": "4월 15일 급여", "br": "파인더 마포", "rk": "부지점장", "v": 23, "s": 29200000, "ns": 21299305, "bs": 98825000, "bns": null, "bsp": false, "pay": 4318560, "real": 4176050, "note": null, "prov": true}, {"m": "4월 매출", "p": "5월 15일 급여", "br": "파인더 마포", "rk": "부지점장", "v": 19, "s": 17729000, "ns": 16247507, "bs": 48363000, "bns": null, "bsp": false, "pay": 3120950, "real": 3017960, "note": null, "prov": true}, {"m": "5월 매출", "p": "6월 15일 급여", "br": "파인더 마포", "rk": "부지점장", "v": 18, "s": 13316000, "ns": 11814371, "bs": 51508000, "bns": null, "bsp": false, "pay": 2732400, "real": 2642230, "note": null, "prov": true}, {"m": "6월 매출", "p": "7월 15일 급여", "br": "파인더 마포", "rk": "부지점장", "v": 21, "s": 37014000, "ns": 26144389, "bs": 85826000, "bns": null, "bsp": false, "pay": 4993030, "real": 4803260, "note": null, "prov": true}, {"m": "7월 매출", "p": "8월 15일 급여", "br": "파인더 마포", "rk": "부지점장", "v": 23, "s": 25165000, "ns": 17949835, "bs": 137941000, "bns": null, "bsp": false, "pay": 6271596, "real": 6064640, "note": null, "prov": true}, {"m": "8월 매출", "p": "9월 15일 급여", "br": "파인더 마포", "rk": "부지점장", "v": 12, "s": 23120000, "ns": 20981487, "bs": 70827000, "bns": null, "bsp": false, "pay": 4478090, "real": 4330310, "note": null, "prov": true}, {"m": "9월 매출", "p": "10월 15일 급여", "br": "파인더 마포", "rk": "부지점장", "v": 17, "s": 6936000, "ns": 5973251, "bs": 47540000, "bns": null, "bsp": false, "pay": 1147530, "real": 1109670, "note": null, "prov": true}, {"m": "10월 매출", "p": "11월 15일 급여", "br": "파인더 마포", "rk": "부지점장", "v": 15, "s": 8092000, "ns": 3603724, "bs": 35836000, "bns": null, "bsp": false, "pay": 2107040, "real": 2037510, "note": null, "prov": true}, {"m": "11월 매출", "p": "12월 15일 급여", "br": "파인더 루원", "rk": "부지점장", "v": 18, "s": 18166000, "ns": 16038523, "bs": 47644000, "bns": null, "bsp": false, "pay": 2754043, "real": 2663160, "note": "11월 근무분부터 수수료 기준 변경(ID대금 미차감)", "prov": true}]}, {"name": "박건휘", "br": "메이킷위드 부천", "note": "방문입력 26년 8월 없음.", "bsrc": null, "rows": [{"m": "1월 매출", "p": "2월 15일 급여", "br": "메이킷위드(2팀)", "rk": "대리1호(37.5)", "v": 24, "s": 32990000, "ns": null, "bs": null, "bns": null, "bsp": false, "pay": 5193820, "real": 5022430, "note": null, "prov": false}, {"m": "2월 매출", "p": "3월 15일 급여", "br": "메이킷위드(2팀)", "rk": "대리1호(37.5)", "v": 14, "s": 8670000, "ns": null, "bs": null, "bns": null, "bsp": false, "pay": 2685000, "real": 2596400, "note": null, "prov": false}, {"m": "3월 매출", "p": "4월 15일 급여", "br": "메이킷위드(2팀)", "rk": "대리1호(37.5)", "v": 23, "s": 11601000, "ns": null, "bs": null, "bns": null, "bsp": false, "pay": 3182600, "real": 3077590, "note": null, "prov": false}, {"m": "4월 매출", "p": "5월 15일 급여", "br": "메이킷위드(2팀)", "rk": "대리1호(37.5)", "v": 23, "s": 13872000, "ns": null, "bs": null, "bns": null, "bsp": false, "pay": 2358000, "real": 2280190, "note": null, "prov": false}, {"m": "5월 매출", "p": "6월 15일 급여", "br": "메이킷위드(2팀)", "rk": "대리1호(37.5)", "v": 28, "s": 15206000, "ns": null, "bs": null, "bns": null, "bsp": false, "pay": 3046090, "real": 2945580, "note": null, "prov": false}, {"m": "6월 매출", "p": "7월 15일 급여", "br": "메이킷위드(2팀)", "rk": "대리1호(37.5)", "v": 25, "s": 8670000, "ns": null, "bs": null, "bns": null, "bsp": false, "pay": 2608000, "real": 2521940, "note": null, "prov": false}, {"m": "7월 매출", "p": "8월 15일 급여", "br": "메이킷위드(1팀)", "rk": "대리2호", "v": 19, "s": 35258000, "ns": null, "bs": null, "bns": null, "bsp": false, "pay": 5129610, "real": 4960350, "note": null, "prov": false}, {"m": "8월 매출", "p": "9월 15일 급여", "br": "메이킷위드(1과)", "rk": "대리2호", "v": null, "s": 8092000, "ns": null, "bs": null, "bns": null, "bsp": false, "pay": 2665000, "real": 2577060, "note": null, "prov": false}, {"m": "9월 매출", "p": "10월 15일 급여", "br": "메이킷위드", "rk": "대리2호", "v": 21, "s": 22790000, "ns": null, "bs": null, "bns": null, "bsp": false, "pay": 3723320, "real": 3600470, "note": null, "prov": false}, {"m": "10월 매출", "p": "11월 15일 급여", "br": "메이킷위드", "rk": "대리2호", "v": 20, "s": 39230000, "ns": null, "bs": null, "bns": null, "bsp": false, "pay": 6199290, "real": 5994730, "note": null, "prov": false}, {"m": "11월 매출", "p": "12월 15일 급여", "br": "메이킷위드 부천", "rk": "대리2호", "v": 18, "s": 20230000, "ns": null, "bs": null, "bns": null, "bsp": false, "pay": 3930220, "real": 3800530, "note": null, "prov": false}]}], "fixed": [{"o": "부평지점", "addr": "인천테크노밸리 U1센터 C동 1616호", "rent": 1760000, "dep": 20000000, "term": "26.6.1 ~ 27.5.31", "pay": "매월 1일 선불", "items": [{"n": "청소(그린그린)", "v": 385000, "t": ""}, {"n": "복합기 신도리코 D420", "v": 110000, "t": "~27.3.31"}, {"n": "세콤(에스원)", "v": 66000, "t": "~28.6.8"}, {"n": "코웨이 하프 얼음정수기", "v": 43200, "t": "~27.10.31"}, {"n": "쿠쿠 25평 공기청정기", "v": 33500, "t": "~27.2.6"}, {"n": "인터넷 SK 구내통신", "v": 21879, "t": "~29.6.3"}], "auto": null, "memo": "26년 6월 이전(부평테크시티 212호, 임대료 264만) → 6월부터 현 사무실. 6월 첫 달 임대료 88만."}, {"o": "가산연합센터", "addr": "대륭포스트타워 6차 1409호", "rent": 2585000, "dep": 24000000, "term": "24.12.1 ~ 26.11.30", "pay": "매월 1일 후불", "expire": true, "items": [{"n": "청소(바른파트너)", "v": 253000, "t": ""}, {"n": "복합기 신도리코 D410", "v": 110000, "t": "~28.11.30"}, {"n": "세콤(에스원)", "v": 66000, "t": ""}, {"n": "쿠쿠 스탠드 얼음정수기", "v": 57900, "t": "~28.12.4"}, {"n": "인터넷 LG 구내통신", "v": 27220, "t": "무약정"}, {"n": "쿠쿠 20평 공기청정기", "v": 23900, "t": ""}], "auto": 274560, "memo": "임대 의무기간 26.11.30 종료. 11월분은 메이킷위드 정산서에 '임대료 50% 차감' 표시."}, {"o": "파인더 마포(상암)", "addr": "마포구 매봉산로2안길 7, 202호", "rent": 4125000, "dep": 45000000, "term": "23.1.5 ~ 27.1.14", "pay": "매월 15일 후불", "rentnote": "임대료 363만 + 관리비 49.5만", "items": [{"n": "복합기 신도리코 D410", "v": 110000, "t": "~27.3.31"}, {"n": "세콤(에스원)", "v": 77000, "t": ""}, {"n": "쿠쿠 하프 얼음정수기", "v": 42900, "t": ""}, {"n": "유플러스 인터넷", "v": 37400, "t": ""}, {"n": "쿠쿠 35평 공기청정기", "v": 35910, "t": "~27.1.31"}], "auto": 240240, "memo": "임대 만기 27.1.14 (한 달 남음)."}, {"o": "파인더 루원", "addr": "인천 서구 봄645 410~411호", "rent": 1100000, "dep": 20000000, "term": "25.5.12 ~ 27.5.11", "pay": "매월 11일 후불", "items": [{"n": "복합기 신도리코 D410", "v": 110000, "t": "~28.5.12"}, {"n": "세콤(에스원)", "v": 77000, "t": "~28.5.11"}, {"n": "쿠쿠 스탠드 얼음정수기", "v": 48900, "t": "~28.5.12"}, {"n": "유플러스 인터넷", "v": 37400, "t": "~28.5.14"}, {"n": "쿠쿠 25평 공기청정기", "v": 26910, "t": "~28.5.12"}], "auto": 137280, "memo": "410·411호 관리비 별도(10월분 약 39만)."}, {"o": "메이킷위드 부천", "addr": "부천테크노밸리 U1센터 1820호", "rent": 1980000, "dep": 18000000, "term": "22.1.25 ~ 27.2.28", "pay": "매월 말일 후불", "items": [{"n": "청소(그린그린)", "v": 385000, "t": ""}, {"n": "복합기 신도리코 D410", "v": 110000, "t": "~27.3.31"}, {"n": "세콤(에스원)", "v": 66000, "t": ""}, {"n": "쿠쿠 하프 얼음정수기", "v": 48900, "t": "~28.6.8"}, {"n": "쿠쿠 25평 공기청정기", "v": 25110, "t": ""}, {"n": "인터넷 SK 구내통신", "v": 20326, "t": ""}, {"n": "주차 추가비용", "v": 17600, "t": ""}], "auto": 171600, "memo": "임대 만기 27.2.28."}, {"o": "메이킷위드 수원", "addr": "수원 서영아너시티 605호", "rent": 1925000, "dep": 20000000, "term": "25.6.20 ~ 27.6.19", "pay": "매월 20일 후불", "items": [{"n": "복합기 신도리코 D420", "v": 110000, "t": "~28.6.10"}, {"n": "세콤(에스원)", "v": 82500, "t": "~26.7.12"}, {"n": "KT 인터넷", "v": 49500, "t": "~26.5.28"}, {"n": "청호 냉온정수기", "v": 31900, "t": "~28.6.6"}], "auto": 137280, "memo": "604·605호 관리비 별도(월 60만 원대)."}], "offices": [{"name": "부평지점", "months": [{"ym": "2026-01", "cats": {"임대료": 2640000, "렌탈·청소": 663782, "관리비·전기": 939510, "통신비": 694550, "공고비": 571000, "지출증빙": 566310}, "total": 6075152, "pay": 26766510, "sales": 103273000, "items": null}, {"ym": "2026-02", "cats": {"임대료": 2640000, "렌탈·청소": 663782, "관리비·전기": 835190, "통신비": 969010, "공고비": 708030, "지출증빙": 768625}, "total": 6584637, "pay": 23491020, "sales": 79420400, "items": null}, {"ym": "2026-03", "cats": {"임대료": 2640000, "렌탈·청소": 663782, "관리비·전기": 707370, "통신비": 872610, "공고비": 630442, "지출증빙": 379800}, "total": 5894004, "pay": 26620740, "sales": 105062000, "items": null}, {"ym": "2026-04", "cats": {"임대료": 2640000, "렌탈·청소": 663782, "관리비·전기": 641340, "통신비": 811410, "공고비": 592648, "지출증빙": 1031900}, "total": 6381080, "pay": 29229550, "sales": 132461500, "items": null}, {"ym": "2026-05", "cats": {"임대료": 2640000, "렌탈·청소": 663782, "관리비·전기": 940200, "통신비": 872610, "공고비": 777656, "지출증빙": 1471877}, "total": 7366125, "pay": 22289130, "sales": 78919000, "items": null}, {"ym": "2026-06", "cats": {"임대료": 880000, "렌탈·청소": 652989, "관리비·전기": 514950, "통신비": 876200, "공고비": 607144, "지출증빙": 1549900}, "total": 5081183, "pay": 19968320, "sales": 90983000, "items": null}, {"ym": "2026-07", "cats": {"임대료": 1760000, "렌탈·청소": 653619, "관리비·전기": 478260, "통신비": 876460, "공고비": 421304, "지출증빙": 176780}, "total": 4366423, "pay": 23655530, "sales": 86747000, "items": null}, {"ym": "2026-08", "cats": {"임대료": 1760000, "렌탈·청소": 659629, "관리비·전기": 852620, "통신비": 665850, "공고비": 205920, "지출증빙": 207950}, "total": 4351969, "pay": 19767390, "sales": 84741000, "items": null}, {"ym": "2026-09", "cats": {"임대료": 1760000, "렌탈·청소": 659629, "관리비·전기": 428360, "통신비": 781160, "공고비": 259496, "지출증빙": 830735}, "total": 4719380, "pay": 16797680, "sales": 64169000, "items": null}, {"ym": "2026-10", "cats": {"임대료": 1760000, "렌탈·청소": 659629, "관리비·전기": 434110, "통신비": 725090, "공고비": 205920, "지출증빙": 298380}, "total": 4083129, "pay": 19560950, "sales": 71094000, "items": null}]}, {"name": "가산연합센터", "months": [{"ym": "2026-01", "cats": {"임대료": 2585000, "렌탈·청소": 535020, "관리비·전기": 602500, "통신비": 0, "공고비": 1944800, "지출증빙": 291770}, "total": 5959090, "pay": 8537400, "sales": 28366000, "items": null}, {"ym": "2026-02", "cats": {"임대료": 2585000, "렌탈·청소": 535020, "관리비·전기": 653670, "통신비": 0, "공고비": 1264730, "지출증빙": 468210}, "total": 5506630, "pay": 13763760, "sales": 78808000, "items": null}, {"ym": "2026-03", "cats": {"임대료": 2585000, "렌탈·청소": 535020, "관리비·전기": 580520, "통신비": 0, "공고비": 1694810, "지출증빙": 1325400}, "total": 6720750, "pay": 18570060, "sales": 95682000, "items": null}, {"ym": "2026-04", "cats": {"임대료": 2585000, "렌탈·청소": 535020, "관리비·전기": 558460, "통신비": 0, "공고비": 1582000, "지출증빙": 664980}, "total": 5925460, "pay": 20555000, "sales": 82825000, "items": null}, {"ym": "2026-05", "cats": {"임대료": 2585000, "렌탈·청소": 535020, "관리비·전기": 548760, "통신비": 0, "공고비": 1108160, "지출증빙": 461500}, "total": 5238440, "pay": 15002840, "sales": 96615000, "items": null}, {"ym": "2026-06", "cats": {"임대료": 2585000, "렌탈·청소": 535400, "관리비·전기": 608950, "통신비": 0, "공고비": 1018984, "지출증빙": 391000}, "total": 5139334, "pay": 13946710, "sales": 85627000, "items": null}, {"ym": "2026-07", "cats": {"임대료": 2585000, "렌탈·청소": 538020, "관리비·전기": 706600, "통신비": 0, "공고비": 558584, "지출증빙": 897601}, "total": 5285805, "pay": 13739970, "sales": 87548000, "items": null}, {"ym": "2026-08", "cats": {"임대료": 2585000, "렌탈·청소": 538020, "관리비·전기": 805190, "통신비": 0, "공고비": 550768, "지출증빙": 136400}, "total": 4615378, "pay": 17592710, "sales": 53404000, "items": null}, {"ym": "2026-09", "cats": {"임대료": 2585000, "렌탈·청소": 538020, "관리비·전기": 823880, "통신비": 0, "공고비": 282376, "지출증빙": 1412375}, "total": 5641651, "pay": 19030140, "sales": 109737000, "items": null}, {"ym": "2026-10", "cats": {"임대료": 2585000, "렌탈·청소": 538020, "관리비·전기": 642200, "통신비": 0, "공고비": 228800, "지출증빙": 387340}, "total": 4381360, "pay": 17933350, "sales": 132735000, "items": null}, {"ym": "2026-11", "cats": {"임대료": 2585000, "렌탈·청소": 510800, "관리비·전기": 607000, "통신비": 674867, "공고비": 0, "지출증빙": 363050}, "total": 4740717, "pay": null, "sales": null, "items": [{"n": "26년 11/1~11/30 대륭포스트타워6차 1409호 후불 임대료", "v": 2585000, "c": "임대료", "note": "50% 차감해야함"}, {"n": "26년 11월분(11/1~11/30) 쿠쿠 20평형 공기청정기 렌탈비", "v": 23900, "c": "렌탈·청소", "note": null}, {"n": "26년 11월분(11/1~11/30) 쿠쿠 스탠드 얼음정수기 렌탈비", "v": 57900, "c": "렌탈·청소", "note": null}, {"n": "26년 11월분(11/1~11/30)) 유플러스 구내통신 인터넷비", "v": 27220, "c": "통신비", "note": null}, {"n": "26년 11월분(11/1~11/30) 에스원 세콤비", "v": 66000, "c": "렌탈·청소", "note": null}, {"n": "26년 11월분(11/1~11/30) 신도리코 복합기비", "v": 110000, "c": "렌탈·청소", "note": null}, {"n": "26년 11월분(11/1~11/30) 정기청소비용", "v": 253000, "c": "렌탈·청소", "note": null}, {"n": "26년 11월 지출증빙건", "v": 363050, "c": "지출증빙", "note": null}, {"n": "26년 11월분 대륭포스트타워6차 1409호 관리비(익월10일납부, 금액변동있음)", "v": 607000, "c": "관리비·전기", "note": null}, {"n": "26년 10월사용분 후불 법인폰비", "v": 373087, "c": "통신비", "note": null}, {"n": "26년 11월사용분 선불 네네텔레콤 오토콜비(첫달반값)", "v": 274560, "c": "통신비", "note": null}]}]}, {"name": "파인더 마포(상암)", "months": [{"ym": "2026-03", "cats": {"임대료": 0, "렌탈·청소": 313510, "관리비·전기": 4125000, "통신비": 0, "공고비": 0, "지출증빙": 0}, "total": 4438510, "pay": null, "sales": null, "items": null}, {"ym": "2026-04", "cats": {"임대료": 0, "렌탈·청소": 313510, "관리비·전기": 4217220, "통신비": 331650, "공고비": 1374432, "지출증빙": 0}, "total": 6236812, "pay": null, "sales": null, "items": null}, {"ym": "2026-05", "cats": {"임대료": 0, "렌탈·청소": 313510, "관리비·전기": 4214010, "통신비": 445960, "공고비": 881440, "지출증빙": 371050}, "total": 6225970, "pay": null, "sales": null, "items": null}, {"ym": "2026-06", "cats": {"임대료": 0, "렌탈·청소": 301410, "관리비·전기": 4317960, "통신비": 445960, "공고비": 960960, "지출증빙": 244390}, "total": 6270680, "pay": null, "sales": null, "items": null}, {"ym": "2026-07", "cats": {"임대료": 0, "렌탈·청소": 301570, "관리비·전기": 4372040, "통신비": 445960, "공고비": 512824, "지출증빙": 275770}, "total": 5908164, "pay": null, "sales": null, "items": null}, {"ym": "2026-08", "cats": {"임대료": 0, "렌탈·청소": 303210, "관리비·전기": 4425430, "통신비": 371000, "공고비": 550768, "지출증빙": 130000}, "total": 5780408, "pay": null, "sales": null, "items": null}, {"ym": "2026-09", "cats": {"임대료": 0, "렌탈·청소": 303210, "관리비·전기": 4285920, "통신비": 452160, "공고비": 305256, "지출증빙": 412700}, "total": 5759246, "pay": null, "sales": null, "items": null}, {"ym": "2026-10", "cats": {"임대료": 0, "렌탈·청소": 303210, "관리비·전기": 4206010, "통신비": 371000, "공고비": 251680, "지출증빙": 484840}, "total": 5616740, "pay": null, "sales": null, "items": null}, {"ym": "2026-11", "cats": {"임대료": 0, "렌탈·청소": 303210, "관리비·전기": 4252220, "통신비": 401672, "공고비": 205920, "지출증빙": 0}, "total": 5163022, "pay": null, "sales": null, "items": [{"n": "26년 11월분(11/1~11/30) 에스원세콤비", "v": 77000, "c": "렌탈·청소", "note": null}, {"n": "26년 11월분(11/1~11/30)  알바몬 공고비", "v": 205920, "c": "공고비", "note": null}, {"n": "26년 11월분(11/1~11/30) 신도리코 복합기비", "v": 110000, "c": "렌탈·청소", "note": null}, {"n": "26년 11월분(11/1~11/30) 쿠쿠 얼음정수기 렌탈비", "v": 42900, "c": "렌탈·청소", "note": null}, {"n": "26년 11월분(11/1~11/30) 쿠쿠 공기청정기 렌탈비", "v": 35910, "c": "렌탈·청소", "note": null}, {"n": "26년 11월분(11/1~11/30) 유플러스 인터넷비", "v": 37400, "c": "렌탈·청소", "note": null}, {"n": "26년 11월 임대료+관리비", "v": 4125000, "c": "관리비·전기", "note": null}, {"n": "26년 11월 전기세", "v": 127220, "c": "관리비·전기", "note": null}, {"n": "26년 10월사용분 후불 법인폰비", "v": 161432, "c": "통신비", "note": "50% 차감해야함"}, {"n": "26년 11월사용분 선불 네네텔레콤 오토콜비(첫달반값)", "v": 240240, "c": "통신비", "note": null}]}]}, {"name": "파인더 루원", "months": [{"ym": "2026-11", "cats": {"임대료": 1100000, "렌탈·청소": 300210, "관리비·전기": 392960, "통신비": 457203, "공고비": 160160, "지출증빙": 0}, "total": 2410533, "pay": null, "sales": null, "items": [{"n": "26년 11월분(11/1~11/30)  알바몬 공고비", "v": 160160, "c": "공고비", "note": null}, {"n": "26년 11월 임대료", "v": 1100000, "c": "임대료", "note": null}, {"n": "26년 11월분(11/1~11/30) 신도리코 복합기비", "v": 110000, "c": "렌탈·청소", "note": null}, {"n": "26년 11월분(11/1~11/30) 에스원세콤비", "v": 77000, "c": "렌탈·청소", "note": null}, {"n": "26년 11월분(11/1~11/30 쿠쿠 얼음정수기 렌탈비", "v": 48900, "c": "렌탈·청소", "note": null}, {"n": "26년 11월분(11/1~11/30 쿠쿠 공기청정기 렌탈비", "v": 26910, "c": "렌탈·청소", "note": null}, {"n": "26년 11월분(11/1~11/30) 유플러스 인터넷비", "v": 37400, "c": "렌탈·청소", "note": null}, {"n": "410호 26년 26년 10월 관리비", "v": 239800, "c": "관리비·전기", "note": null}, {"n": "411호 26년 26년 10월 관리비", "v": 153160, "c": "관리비·전기", "note": null}, {"n": "26년 10월사용분 후불 법인폰비", "v": 319923, "c": "통신비", "note": null}, {"n": "26년 11월사용분 선불 네네텔레콤 오토콜비(첫달반값)", "v": 137280, "c": "통신비", "note": null}]}]}, {"name": "메이킷위드 부천", "months": [{"ym": "2026-11", "cats": {"임대료": 1980000, "렌탈·청소": 652610, "관리비·전기": 362769, "통신비": 729943, "공고비": 205920, "지출증빙": 0}, "total": 3931242, "pay": null, "sales": null, "items": [{"n": "26년 11월분(11/1~11/30)  알바몬 공고비", "v": 205920, "c": "공고비", "note": null}, {"n": "26년 11월(11/1~11/30) 임대료", "v": 1980000, "c": "임대료", "note": null}, {"n": "25년 11월분(11/1~11/30) 정기청소비용", "v": 385000, "c": "렌탈·청소", "note": null}, {"n": "25년 11월분(11/1~11/30) 쿠쿠 하프 얼음정수기 렌탈비", "v": 48900, "c": "렌탈·청소", "note": null}, {"n": "25년 11월분(11/1~11/30) 쿠쿠 25평형 공기청정기 렌탈비", "v": 25110, "c": "렌탈·청소", "note": null}, {"n": "25년 11월분(11/1~11/30) SK 구내통신 인터넷비", "v": 20326, "c": "통신비", "note": null}, {"n": "25년 11월분(11/1~11/30) 에스원 세콤비", "v": 66000, "c": "렌탈·청소", "note": null}, {"n": "25년 11월분(11/1~11/30) 신도리코 복합기비", "v": 110000, "c": "렌탈·청소", "note": null}, {"n": "25년 11월분(11/1~11/30) 주차 추가비용", "v": 17600, "c": "렌탈·청소", "note": null}, {"n": "26년 11월 지출증빙건", "v": 0, "c": "지출증빙", "note": null}, {"n": "U1센터 1820호 26년 10월분 관리비", "v": 362769, "c": "관리비·전기", "note": null}, {"n": "26년 10월사용분 후불 법인폰비", "v": 538017, "c": "통신비", "note": null}, {"n": "26년 11월사용분 선불 네네텔레콤 오토콜비(첫달반값)", "v": 171600, "c": "통신비", "note": null}]}]}, {"name": "메이킷위드 수원", "months": [{"ym": "2026-11", "cats": {"임대료": 1925000, "렌탈·청소": 273900, "관리비·전기": 0, "통신비": 137280, "공고비": 205920, "지출증빙": 0}, "total": 2542100, "pay": null, "sales": null, "items": [{"n": "26년 11월분(11/1~11/30)  알바몬 공고비", "v": 205920, "c": "공고비", "note": "50% 차감해야함"}, {"n": "26년 11월 임대료", "v": 1925000, "c": "임대료", "note": null}, {"n": "26년 11월분(11/1~11/30) 신도리코 복합기비", "v": 110000, "c": "렌탈·청소", "note": null}, {"n": "26년 11월분(11/1~11/30) 에스원세콤비", "v": 82500, "c": "렌탈·청소", "note": null}, {"n": "26년 11월분(11/1~11/30) 청호 얼음정수기 렌탈비", "v": 31900, "c": "렌탈·청소", "note": null}, {"n": "26년 11월분(11/1~11/30) KT 인터넷비", "v": 49500, "c": "렌탈·청소", "note": null}, {"n": "서영아너시티 604호 26년 10월분 관리비", "v": 0, "c": "관리비·전기", "note": null}, {"n": "서영아너시티 605호 26년 10월분 관리비", "v": 0, "c": "관리비·전기", "note": null}, {"n": "26년 10월사용분 후불 법인폰비", "v": 0, "c": "통신비", "note": null}, {"n": "26년 11월사용분 선불 네네텔레콤 오토콜비(첫달반값)", "v": 137280, "c": "통신비", "note": null}]}]}], "cats": ["임대료", "렌탈·청소", "관리비·전기", "통신비", "공고비", "지출증빙"], "pl": {"부평지점": {"2026-01": {"team": "부평지점", "hc": 13, "sales": 96337000, "per": 7410538.461538462, "l_sales": 103273000, "l_net": 82248641, "indiv": 20249640, "mgr": 6516870, "mgr_note": "우혜림 수당 전체(가산 수수료 포함)", "exp": 6075152}, "2026-02": {"team": "부평지점", "hc": 10, "sales": 76330000, "per": 7633000.0, "l_sales": 79420400, "l_net": 72246133, "indiv": 17065970, "mgr": 6425050, "mgr_note": "우혜림 수당 전체(가산 수수료 포함)", "exp": 6584637}, "2026-03": {"team": "부평지점", "hc": 7, "sales": 83254000, "per": 11893428.57142857, "l_sales": 105062000, "l_net": 84798899, "indiv": 20078170, "mgr": 6542570, "mgr_note": "우혜림 수당 전체(가산 수수료 포함)", "exp": 5894004}, "2026-04": {"team": "부평지점", "hc": 8, "sales": 130961000, "per": 16370125.0, "l_sales": 132461500, "l_net": 109804405, "indiv": 20873040, "mgr": 8356510, "mgr_note": "우혜림 수당 전체(가산 수수료 포함)", "exp": 6381080}, "2026-05": {"team": "부평지점", "hc": 8, "sales": 83543000, "per": 10442875.0, "l_sales": 78919000, "l_net": 66510317, "indiv": 16683950, "mgr": 5605180, "mgr_note": "우혜림 수당 전체(가산 수수료 포함)", "exp": 7366125}, "2026-06": {"team": "부평지점", "hc": 6, "sales": 101387000, "per": 16897833.333333332, "l_sales": 90983000, "l_net": 77330085, "indiv": 13617260, "mgr": 6351060, "mgr_note": "우혜림 수당 전체(가산 수수료 포함)", "exp": 5081183}, "2026-07": {"team": "부평지점", "hc": 7, "sales": 100084000, "per": 14297714.285714285, "l_sales": 86747000, "l_net": 71952872, "indiv": 16998970, "mgr": 6656560, "mgr_note": "우혜림 수당 전체(가산 수수료 포함)", "exp": 4366423}, "2026-08": {"team": "부평지점", "hc": 6, "sales": 84255000, "per": 14042500.0, "l_sales": 84741000, "l_net": 70490703, "indiv": 15720750, "mgr": 4046640, "mgr_note": "우혜림 수당 전체(가산 수수료 포함)", "exp": 4351969}, "2026-09": {"team": "부평지점", "hc": 6, "sales": 71105000, "per": 11850833.333333334, "l_sales": 64169000, "l_net": 52184901, "indiv": 12373760, "mgr": 4423920, "mgr_note": "우혜림 수당 전체(가산 수수료 포함)", "exp": 4719380}, "2026-10": {"team": "부평지점", "hc": 6, "sales": 77163000, "per": 12860500.0, "l_sales": 71094000, "l_net": 59888777, "indiv": 13644320, "mgr": 5916630, "mgr_note": "우혜림 수당 전체(가산 수수료 포함)", "exp": 4083129}, "2026-11": {"team": "부평지점", "hc": 7, "sales": 53465000, "per": 7637857.142857143, "exp": null}}, "가산연합센터": {"2026-01": {"team": "가산연합센터", "hc": 9, "sales": 68915000, "per": 7657222.222222222, "l_sales": 28366000, "l_net": 22294548, "indiv": 8537400, "mgr": null, "fee25": 557364, "fee5": 0, "mgr_note": "가산 지점장 급여 없음 — 우혜림 가산 수수료는 부평에서 지급", "exp": 5959090, "ksy_pay": 3630470, "ksy_sales": 16562000}, "2026-02": {"team": "가산연합센터", "hc": 10, "sales": 121587000, "per": 12158700.0, "l_sales": 78808000, "l_net": 65382007, "indiv": 13763760, "mgr": null, "fee25": 1634550, "fee5": 0, "mgr_note": "가산 지점장 급여 없음 — 우혜림 가산 수수료는 부평에서 지급", "exp": 5506630, "ksy_pay": 9104770, "ksy_sales": 19581000}, "2026-03": {"team": "가산연합센터", "hc": 12, "sales": 167954000, "per": 13996166.666666666, "l_sales": 95682000, "l_net": 79484897, "indiv": 18570060, "mgr": null, "fee25": 1987122, "fee5": 0, "mgr_note": "가산 지점장 급여 없음 — 우혜림 가산 수수료는 부평에서 지급", "exp": 6720750, "ksy_pay": 10681890, "ksy_sales": 21664000}, "2026-04": {"team": "가산연합센터", "hc": 14, "sales": 134178000, "per": 9584142.857142856, "l_sales": 82825000, "l_net": 67619881, "indiv": 20555000, "mgr": null, "fee25": 1690497, "fee5": 0, "mgr_note": "가산 지점장 급여 없음 — 우혜림 가산 수수료는 부평에서 지급", "exp": 5925460, "ksy_pay": 3362710, "ksy_sales": 18196000}, "2026-05": {"team": "가산연합센터", "hc": 12, "sales": 129522000, "per": 10793500.0, "l_sales": 96615000, "l_net": 82368036, "indiv": 15002840, "mgr": null, "fee25": 1703154, "fee5": 712094, "mgr_note": "가산 지점장 급여 없음 — 우혜림 가산 수수료는 부평에서 지급", "exp": 5238440, "ksy_pay": 2743850, "ksy_sales": 15089000}, "2026-06": {"team": "가산연합센터", "hc": 12, "sales": 156504000, "per": 13042000.0, "l_sales": 85627000, "l_net": 70943347, "indiv": 13946710, "mgr": null, "fee25": 1659065, "fee5": 229038, "mgr_note": "가산 지점장 급여 없음 — 우혜림 가산 수수료는 부평에서 지급", "exp": 5139334, "ksy_pay": 10254460, "ksy_sales": 46360000}, "2026-07": {"team": "가산연합센터", "hc": 10, "sales": 136678000, "per": 13667800.0, "l_sales": 87548000, "l_net": 73140946, "indiv": 13739970, "mgr": null, "fee25": 1549463, "fee5": 558121, "mgr_note": "가산 지점장 급여 없음 — 우혜림 가산 수수료는 부평에서 지급", "exp": 5285805, "ksy_pay": 7519970, "ksy_sales": 24298000}, "2026-08": {"team": "가산연합센터", "hc": 10, "sales": 103729000, "per": 10372900.0, "l_sales": 53404000, "l_net": 46170785, "indiv": 17592710, "mgr": null, "fee25": 1154270, "fee5": 0, "mgr_note": "가산 지점장 급여 없음 — 우혜림 가산 수수료는 부평에서 지급", "exp": 4615378, "ksy_pay": 4484410, "ksy_sales": 37609000}, "2026-09": {"team": "가산연합센터", "hc": 12, "sales": 134991000, "per": 11249250.0, "l_sales": 109737000, "l_net": 93113473, "indiv": 19030140, "mgr": null, "fee25": 2088819, "fee5": 478036, "mgr_note": "가산 지점장 급여 없음 — 우혜림 가산 수수료는 부평에서 지급", "exp": 5641651, "ksy_pay": 5339730, "ksy_sales": 6758000}, "2026-10": {"team": "가산연합센터", "hc": 11, "sales": 204242000, "per": 18567454.545454547, "l_sales": 132735000, "l_net": 112496805, "indiv": 17933350, "mgr": null, "fee25": 2507850, "fee5": 609141, "mgr_note": "가산 지점장 급여 없음 — 우혜림 가산 수수료는 부평에서 지급", "exp": 4381360, "ksy_pay": 10187870, "ksy_sales": 23420000}, "2026-11": {"team": "가산연합센터", "hc": 9, "sales": 91569000, "per": 10174333.333333334, "exp": 4740717, "ksy_pay": 2397890, "ksy_sales": 15306000}}, "파인더 마포(상암)": {"2026-01": {"team": "마포연합센터", "hc": 6, "sales": 73544500, "per": 12257416.666666666, "exp": null}, "2026-02": {"team": "마포연합센터", "hc": 6, "sales": 89940000, "per": 14990000.0, "exp": null}, "2026-03": {"team": "마포연합센터", "hc": 6, "sales": 98825000, "per": 16470833.333333334, "exp": 4438510}, "2026-04": {"team": "마포연합센터", "hc": 8, "sales": 48363000, "per": 6045375.0, "exp": 6236812}, "2026-05": {"team": "마포연합센터", "hc": 6, "sales": 51508000, "per": 8584666.666666666, "exp": 6225970}, "2026-06": {"team": "마포연합센터", "hc": 8, "sales": 85826000, "per": 10728250.0, "exp": 6270680}, "2026-07": {"team": "마포연합센터", "hc": 9, "sales": 137941000, "per": 15326777.777777778, "exp": 5908164}, "2026-08": {"team": "마포연합센터", "hc": 10, "sales": 70827000, "per": 7082700.0, "exp": 5780408}, "2026-09": {"team": "마포연합센터", "hc": 9, "sales": 47540000, "per": 5282222.222222222, "exp": 5759246}, "2026-10": {"team": "마포연합센터", "hc": 5, "sales": 35836000, "per": 7167200.0, "exp": 5616740}, "2026-11": {"team": "파인더마포", "hc": 9, "sales": 150916000, "per": 16768444.444444444, "exp": 5163022}}, "파인더 루원": {"2026-01": {"team": "파인더루원", "hc": 21, "sales": 140117000, "per": 6672238.095238095, "exp": null}, "2026-02": {"team": "파인더루원", "hc": 13, "sales": 90526000, "per": 6963538.461538462, "exp": null}, "2026-03": {"team": "파인더루원", "hc": 12, "sales": 91075000, "per": 7589583.333333333, "exp": null}, "2026-04": {"team": "파인더루원", "hc": 7, "sales": 52092000, "per": 7441714.285714285, "exp": null}, "2026-05": {"team": "파인더루원", "hc": 4, "sales": 39292000, "per": 9823000.0, "exp": null}, "2026-06": {"team": "파인더루원", "hc": 3, "sales": 27166000, "per": 9055333.333333334, "exp": null}, "2026-07": {"team": "파인더루원", "hc": 6, "sales": 64082000, "per": 10680333.333333334, "exp": null}, "2026-08": {"team": "파인더루원", "hc": 5, "sales": 49096000, "per": 9819200.0, "exp": null}, "2026-09": {"team": "파인더루원", "hc": 4, "sales": 35536000, "per": 8884000.0, "exp": null}, "2026-10": {"team": "파인더루원", "hc": 4, "sales": 62858000, "per": 15714500.0, "exp": null}, "2026-11": {"team": "파인더루원", "hc": 7, "sales": 47644000, "per": 6806285.714285715, "exp": 2410533}}, "메이킷위드 부천": {"2026-01": {"team": "메이킷위드", "hc": 14, "sales": 165384000, "per": 11813142.857142856, "exp": null}, "2026-02": {"team": "메이킷위드", "hc": 14, "sales": 75740000, "per": 5410000.0, "exp": null}, "2026-03": {"team": "메이킷위드", "hc": 14, "sales": 109177000, "per": 7798357.142857143, "exp": null}, "2026-04": {"team": "메이킷위드", "hc": 10, "sales": 75298000, "per": 7529800.0, "exp": null}, "2026-05": {"team": "메이킷위드", "hc": 12, "sales": 106734500, "per": 8894541.666666666, "exp": null}, "2026-06": {"team": "메이킷위드", "hc": 10, "sales": 40460000, "per": 4046000.0, "exp": null}, "2026-07": {"team": "메이킷위드", "hc": 10, "sales": 163431000, "per": 16343100.0, "exp": null}, "2026-08": {"team": "메이킷위드", "hc": 10, "sales": 82919000, "per": 8291900.0, "exp": null}, "2026-09": {"team": "메이킷위드", "hc": 8, "sales": 116809000, "per": 14601125.0, "exp": null}, "2026-10": {"team": "메이킷위드", "hc": 8, "sales": 115230000, "per": 14403750.0, "exp": null}, "2026-11": {"team": "메이킷위드 부천", "hc": 6, "sales": 54332000, "per": 9055333.333333334, "exp": 3931242}}, "메이킷위드 수원": {"2026-01": {"team": "수원지점", "hc": 8, "sales": 77656000, "per": 9707000.0, "exp": null}, "2026-02": {"team": "수원지점", "hc": 7, "sales": 64358000, "per": 9194000.0, "exp": null}, "2026-03": {"team": "수원지점", "hc": 7, "sales": 57839000, "per": 8262714.285714285, "exp": null}, "2026-04": {"team": "수원지점", "hc": 8, "sales": 30130000, "per": 3766250.0, "exp": null}, "2026-05": {"team": "수원지점", "hc": 7, "sales": 51286000, "per": 7326571.428571428, "exp": null}, "2026-06": {"team": "수원지점", "hc": 6, "sales": 43005000, "per": 7167500.0, "exp": null}, "2026-07": {"team": "수원지점", "hc": 8, "sales": 48341000, "per": 6042625.0, "exp": null}, "2026-08": {"team": "수원지점", "hc": 6, "sales": 42794000, "per": 7132333.333333333, "exp": null}, "2026-09": {"team": "수원지점", "hc": 4, "sales": 17040000, "per": 4260000.0, "exp": null}, "2026-10": {"team": "수원지점", "hc": 5, "sales": 12138000, "per": 2427600.0, "exp": null}, "2026-11": {"team": "메이킷위드 수원", "hc": 6, "sales": 41296000, "per": 6882666.666666667, "exp": 2542100}}, "_whr": {"2026-01": {"pay": 6516870, "fee25": 557364, "fee5": 0, "fee": 557364, "rest": 5959506, "disp": []}, "2026-02": {"pay": 6425050, "fee25": 1634550, "fee5": 0, "fee": 1634550, "rest": 4790500, "disp": []}, "2026-03": {"pay": 6542570, "fee25": 1987122, "fee5": 0, "fee": 1987122, "rest": 4555448, "disp": []}, "2026-04": {"pay": 8356510, "fee25": 1690497, "fee5": 0, "fee": 1690497, "rest": 6666013, "disp": []}, "2026-05": {"pay": 5605180, "fee25": 1703154, "fee5": 712094, "fee": 2415248, "rest": 3189932, "disp": ["김준수"]}, "2026-06": {"pay": 6351060, "fee25": 1659065, "fee5": 229038, "fee": 1888103, "rest": 4462957, "disp": ["김준수"]}, "2026-07": {"pay": 6656560, "fee25": 1549463, "fee5": 558121, "fee": 2107584, "rest": 4548976, "disp": ["김준수"]}, "2026-08": {"pay": 4046640, "fee25": 1154270, "fee5": 0, "fee": 1154270, "rest": 2892370, "disp": ["김준수"]}, "2026-09": {"pay": 4423920, "fee25": 2088819, "fee5": 478036, "fee": 2566855, "rest": 1857065, "disp": ["김준수"]}, "2026-10": {"pay": 5916630, "fee25": 2507850, "fee5": 609141, "fee": 3116991, "rest": 2799639, "disp": ["임한별"]}, "2026-11": {"pay": null, "disp": ["임한별", "안세령", "홍혜민"]}}}, "sim": {"부평지점": {"avgS": 89686990.0, "indR": 0.1865441464810002, "mgrAvg": 4172240.6, "mgrR": 0.04652002035077774, "netR": 0.8334048595008039, "fix": 2419579, "var": 2717867.7, "hc": 7.7, "lper": 11647661.038961038, "res": [{"T": 100000000.0, "ind": 18654414.64810002, "mgr": 4652002.035077774, "fix": 2419579, "var": 2717867.7, "tot": 28443863.38317779, "hc": 8.375387605714865}, {"T": 200000000.0, "ind": 37308829.29620004, "mgr": 9304004.070155548, "fix": 2419579, "var": 2717867.7, "tot": 51750280.066355586, "hc": 16.75077521142973}, {"T": 300000000.0, "ind": 55963243.94430006, "mgr": 13956006.105233323, "fix": 2419579, "var": 2717867.7, "tot": 75056696.74953339, "hc": 25.126162817144596}], "dper": 11939745.92074592}, "가산연합센터": {"avgS": 85134700.0, "indR": 0.1850153227767291, "mgrAvg": 1911858.4, "mgrR": 0.022456864239845796, "netR": 0.8375136401490814, "fix": 3123020, "var": 2320131.8, "hc": 11.2, "lper": 7601312.500000001, "res": [{"T": 100000000.0, "ind": 18501532.277672913, "mgr": 2093784.1003727035, "fix": 3123020, "var": 2320131.8, "tot": 26038468.178045616, "hc": 8.380092367998852}, {"T": 200000000.0, "ind": 37003064.555345826, "mgr": 4187568.200745407, "fix": 3123020, "var": 2320131.8, "tot": 46633784.55609123, "hc": 16.760184735997704}, {"T": 300000000.0, "ind": 55504596.833018735, "mgr": 6281352.30111811, "fix": 3123020, "var": 2320131.8, "tot": 67229100.93413685, "hc": 25.140277103996556}], "dper": 11933042.69316542}}};
+const $ = s => document.querySelector(s);
+const won = v => v==null||v==="" ? "–" : Math.round(v).toLocaleString("ko-KR");
+function man(v){ // 억·만 표기
+  if(v==null) return "–";
+  const neg=v<0; v=Math.abs(Math.round(v));
+  const eok=Math.floor(v/1e8), m=Math.round((v%1e8)/1e4);
+  let s = eok ? `${eok}억${m? " "+m.toLocaleString("ko-KR")+"만":""}` : `${m.toLocaleString("ko-KR")}만`;
+  if(!eok && v<1e4) s=v.toLocaleString("ko-KR");
+  return (neg?"-":"")+s;
+}
+const pct = v => v==null||!isFinite(v) ? "–" : (v*100).toFixed(1)+"%";
+const sum = a => a.reduce((x,y)=>x+(y||0),0);
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* tooltip */
+const tip=$("#tip");
+function showTip(e,html){tip.innerHTML=html;tip.style.opacity=1;moveTip(e)}
+function moveTip(e){const p=e.touches?e.touches[0]:e;const w=tip.offsetWidth,h=tip.offsetHeight;
+  let x=p.clientX+14,y=p.clientY-h-12; if(x+w>innerWidth-8)x=p.clientX-w-14; if(y<8)y=p.clientY+16; tip.style.left=x+"px";tip.style.top=y+"px"}
+function hideTip(){tip.style.opacity=0}
+function bindTips(root){root.querySelectorAll("[data-tip]").forEach(el=>{
+  el.addEventListener("mouseenter",e=>showTip(e,el.dataset.tip));el.addEventListener("mousemove",moveTip);
+  el.addEventListener("mouseleave",hideTip);el.addEventListener("touchstart",e=>showTip(e,el.dataset.tip),{passive:true});
+});}
+document.addEventListener("touchstart",e=>{if(!e.target.closest("[data-tip]"))hideTip()},{passive:true});
+const tr=(k,v)=>`<div class="r"><span>${k}</span><span>${v}</span></div>`;
+
+/* vertical bar chart (single series) */
+function tick(v,fmt){if(fmt!==man)return fmt(v);if(v>=1e8){const x=v/1e8;return (Number.isInteger(x)?x:x.toFixed(1).replace(/\.0$/,""))+"억"}return Math.round(v/1e4).toLocaleString("ko-KR")+"만"}
+function niceMax(v){if(v<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(v)));const n=v/p;return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p}
+function vbar(items,{h=220,fmt=man,lab=won,wide=false}={}){
+  const two=items.some(d=>d.l2);
+  const vw=document.documentElement.clientWidth;
+  const W=vw<860?Math.max(300,vw-(vw<520?62:76)):(wide?1060:520);
+  const n=items.length, L=40, R=6, step=(W-L-R)/n, narrow=step<44, B=two&&!narrow?40:26;
+  const vals=items.map(d=>d.v).filter(v=>v!=null);
+  const longest=Math.max(...vals.map(v=>lab(v).length),1);
+  const vert=step<longest*6.6+8;               // 막대 폭이 좁으면 금액을 세로로
+  const T=vert?longest*6.2+14:22;
+  const H=h+(vert?T-22:0), iw=W-L-R, ih=H-T-B;
+  const mx=fmt===man?niceMax(Math.max(...vals,0)):Math.max(4,4*Math.ceil(Math.max(...vals,0)/4)); const bw=Math.min(34,step*0.58);
+  const maxV=Math.max(...vals);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img"><defs><pattern id="hp" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#fff"/><rect width="2.4" height="5" fill="#2F5BD3"/></pattern></defs>`;
+  for(let i=0;i<=4;i++){const y=T+ih-ih*i/4;const v=mx*i/4;
+    s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${i?"#F2F4F7":"#D0D5DD"}" stroke-width="1"/>`;
+    s+=`<text x="${L-8}" y="${y+4}" font-size="10.5" fill="#98A2B3" text-anchor="end">${i?tick(v,fmt):"0"}</text>`;}
+  items.forEach((d,i)=>{const cx=L+step*i+step/2;
+    s+= two&&!narrow ? `<text x="${cx}" y="${H-22}" font-size="11" font-weight="600" fill="#344054" text-anchor="middle">${esc(d.l)}</text><text x="${cx}" y="${H-7}" font-size="${step<44?9:10}" fill="#98A2B3" text-anchor="middle">${esc(step<44?d.l2.replace(" 급여",""):d.l2)}</text>`
+            : `<text x="${cx}" y="${H-8}" font-size="11" fill="#667085" text-anchor="middle">${esc(narrow?d.l.replace("월",""):d.l)}</text>`;
+    const hit=`<rect x="${cx-step/2}" y="0" width="${step}" height="${T+ih}" fill="transparent" data-tip="${esc(d.tip)}"/>`;
+    if(d.v==null){s+=`<text x="${cx}" y="${T+ih-6}" font-size="10" fill="#C0C5CF" text-anchor="middle">없음</text>`+hit;return}
+    const bh=Math.max(d.v>0?2:0,ih*d.v/mx), y=T+ih-bh, x=cx-bw/2, r=Math.min(4,bh/2);
+    const fill=d.p?"url(#hp)":"#2F5BD3"; const op=d.p?1:(d.v===maxV?1:.82);
+    if(bh>0) s+=`<path d="M${x},${T+ih} V${y+r} Q${x},${y} ${x+r},${y} H${x+bw-r} Q${x+bw},${y} ${x+bw},${y+r} V${T+ih} Z" fill="${fill}" opacity="${op}" ${d.p?'stroke="#2F5BD3" stroke-width="1"':""}/>`;
+    const t=lab(d.v), wgt=d.v===maxV&&d.v>0?700:500, col=d.v===maxV&&d.v>0?"#101828":"#344054";
+    s+= vert
+      ? `<text transform="translate(${cx+3.5},${y-5}) rotate(-90)" font-size="10.5" font-weight="${wgt}" fill="${col}" text-anchor="start">${t}</text>`
+      : `<text x="${cx}" y="${y-6}" font-size="11" font-weight="${wgt}" fill="${col}" text-anchor="middle">${t}</text>`;
+    s+=hit;});
+  return s+"</svg>";
+}
+
+/* ---------- people calc ---------- */
+D.people.forEach(p=>{
+  const r=p.rows;
+  p.visits=sum(r.map(x=>x.v)); p.sales=sum(r.map(x=>x.s)); p.pay=sum(r.map(x=>x.pay));
+  p.payN=r.filter(x=>x.pay!=null).length;
+  p.salesPaid=sum(r.filter(x=>x.pay!=null).map(x=>x.s));
+  p.ratio=p.salesPaid? p.pay/p.salesPaid : null;
+  p.perVisit=p.visits? p.sales/p.visits : null;
+  p.avgPay=p.payN? p.pay/p.payN:null;
+});
+const months=D.people[0].rows.map(r=>r.m);
+const shortM=m=>m.replace(" 매출","");
+const shortP=p=>p.replace(/(\d+)월 15일 급여/,"$1/15 급여");
+
+/* ---------- 읽는 법 ---------- */
+const HOWTO=`<div class="howto"><b>읽는 법</b> 급여는 매달 <b>15일</b>, <b>전달 매출</b> 기준으로 나와요. 그래서 표의 한 줄은 <b>그 달 매출</b>과 <b>그 매출로 다음 달 15일에 받은 급여</b>를 묶은 거예요.
+<div class="ex"><span>예) 안세령</span><span><b>1월 매출</b> 15,606,000원</span><span class="arr">→</span><span><b>2월 15일 급여</b> 2,774,240원 (세전)</span></div></div>`;
+function howto(p){const r=p.rows.find(x=>x.pay!=null&&x.s!=null&&x.s>0)||p.rows.find(x=>x.pay!=null);if(!r)return "";
+  return `<div class="howto" style="margin-top:16px"><b>읽는 법</b> ${p.name}의 <b>${r.m}</b>은 <b>${r.p}</b>로 이어져요.
+  <div class="ex"><span><b>${r.m}</b> ${r.s?won(r.s)+"원":"개인매출 없음"}${r.bs?` · 지점매출 ${won(r.bs)}원`:""}</span><span class="arr">→</span><span><b>${r.p}</b> ${won(r.pay)}원 (세전)</span></div></div>`}
+
+/* ---------- 요약 ---------- */
+function renderSum(){
+  const P=D.people;
+  const tv=sum(P.map(p=>p.visits)), ts=sum(P.map(p=>p.sales)), tp=sum(P.map(p=>p.pay));
+  let h=`${HOWTO}<div class="sec-head"><div><h2>한눈에 보기</h2><div class="lead">8명의 26년 1~11월 매출과, 그 매출로 받은 급여(2~12월 15일 지급) 합계. 급여는 세전, 값이 있는 달만 더했어요.</div></div></div>
+  <div class="stats">
+    <div class="stat"><div class="k">방문장 합계</div><div class="v num">${tv.toLocaleString()}건</div><div class="s">데일리 실적 방문입력 기준</div></div>
+    <div class="stat"><div class="k">매출 합계</div><div class="v num">${man(ts)}</div><div class="s">11월 일부 잠정 포함</div></div>
+    <div class="stat acc"><div class="k">당월수당 합계(세전)</div><div class="v num">${man(tp)}</div><div class="s">인투 5명은 12월 15일 급여 자료 없음</div></div>
+    <div class="stat"><div class="k">매출 대비 수당</div><div class="v num">${pct(tp/sum(P.map(p=>p.salesPaid)))}</div><div class="s">수당 있는 달 매출 기준</div></div>
+  </div>
+  <div class="sec-head"><div><h2>사람별 카드</h2><div class="lead">카드를 누르면 월별 상세로 이동해요. 막대는 월 매출 (빗금 = 잠정).</div></div></div>
+  <div class="pgrid">`;
+  P.forEach((p,i)=>{
+    const mx=Math.max(...p.rows.map(r=>r.s||0));
+    const sp=p.rows.map(r=>r.s==null?`<i class="na" title="${r.m}"></i>`:`<i class="${r.s===mx&&mx>0?"mx":""} ${r.prov&&p.name!=="김원득"?"pv":""}" style="height:${mx?Math.max(2,r.s/mx*100):2}%"></i>`).join("");
+    h+=`<button class="pcard" data-go="${i}">
+      <div class="top"><div><span class="nm">${p.name}</span> <span class="br">${p.br}</span></div><span class="go">상세 →</span></div>
+      <div class="kv4">
+        <div><div class="k">방문장</div><div class="v num">${p.visits.toLocaleString()}건</div></div>
+        <div><div class="k">매출</div><div class="v num">${man(p.sales)}</div></div>
+        <div><div class="k">수당(세전)</div><div class="v num">${man(p.pay)}</div></div>
+        <div><div class="k">매출 대비 수당</div><div class="v num">${p.name==="우혜림"?"지점장":pct(p.ratio)}</div></div>
+      </div>
+      <div class="spark">${sp}</div><div class="spark-l"><span>26.1</span><span>26.11</span></div>
+    </button>`;});
+  h+=`</div>`;
+  const rk=(key,lab,f,sub)=>{const arr=[...P].sort((a,b)=>b[key]-a[key]);const mx=arr[0][key];
+    return `<div class="card pad"><h3>${lab}</h3><ul class="rank" style="margin-top:8px">${arr.map(p=>`<li><span class="n">${p.name}</span><span class="bar"><i style="width:${p[key]/mx*100}%"></i></span><span class="val num">${f(p[key])}${sub?`<small>${sub(p)}</small>`:""}</span></li>`).join("")}</ul></div>`};
+  h+=`<div class="sec-head"><div><h2>순위 비교</h2><div class="lead">같은 기간 합계 기준.</div></div></div><div class="three">
+    ${rk("pay","당월수당 합계 (세전)",man,p=>`월평균 ${man(p.avgPay)} · ${p.payN}개월`)}
+    ${rk("sales","매출 합계",man,p=>`${p.rows.filter(r=>r.s!=null).length}개월`)}
+    ${rk("visits","방문장 합계",v=>v.toLocaleString()+"건",p=>`월평균 ${(p.visits/p.rows.filter(r=>r.v!=null).length||0).toFixed(1)}건`)}
+  </div>`;
+  $("#p-sum").innerHTML=h;
+  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{curP=+b.dataset.go;go("per")});
+}
+
+/* ---------- 사람별 ---------- */
+let curP=0;
+function renderPer(){
+  const p=D.people[curP];
+  let h=`<div class="chips">${D.people.map((q,i)=>`<button class="chip ${i===curP?"on":""}" data-p="${i}">${q.name}</button>`).join("")}</div>
+  ${howto(p)}<div class="phead"><div><div class="nm">${p.name}</div><div class="br">${p.br} · 최근 직급 ${esc([...p.rows].reverse().find(r=>r.rk)?.rk||"–")}</div></div></div>
+  <div class="kgrid ${p.bsrc?"k6":""}">
+    <div class="stat"><div class="k">방문장 합계</div><div class="v num">${p.visits}건</div><div class="s">${p.rows.filter(r=>r.v!=null).length}개월 입력</div></div>
+    <div class="stat"><div class="k">매출 합계</div><div class="v num">${man(p.sales)}</div><div class="s">${p.rows.filter(r=>r.s!=null).length}개월</div></div>
+    <div class="stat acc"><div class="k">수당 합계(세전)</div><div class="v num">${man(p.pay)}</div><div class="s">${p.payN}개월 지급</div></div>
+    <div class="stat"><div class="k">월평균 수당</div><div class="v num">${man(p.avgPay)}</div><div class="s">지급된 달 평균</div></div>
+    <div class="stat"><div class="k">매출 대비 수당</div><div class="v num">${p.name==="우혜림"?"–":pct(p.ratio)}</div><div class="s">수당 있는 달 기준</div></div>
+    ${p.bsrc?`<div class="stat"><div class="k">지점매출 합계</div><div class="v num">${won(sum(p.rows.map(r=>r.bs)))}</div><div class="s">${p.rows.filter(r=>r.bs!=null).length}개월 · 소속 지점</div></div>`:""}
+  </div>
+  ${p.note?`<div class="note">${esc(p.note)}</div>`:""}
+  <div class="stack" style="margin-top:14px">
+    <div class="card pad chart"><div class="ttl"><h3>월별 매출</h3><div class="legend"><span><i class="a"></i>확정</span>${p.rows.some(r=>r.prov)?`<span><i class="p"></i>${p.name==="김원득"?"데일리 기준":"잠정"}</span>`:""}</div></div>
+      ${vbar(p.rows.map(r=>({l:shortM(r.m),l2:shortP(r.p),v:r.s,p:r.prov,tip:`<b>${r.m} → ${r.p}</b>${tr("매출",won(r.s)+"원")}${tr("방문장",r.v==null?"미입력":r.v+"건")}${r.prov?`<div style="color:#FEC84B;margin-top:4px">${p.name==="김원득"?"데일리 실적 기준 총매출":"정산 전 잠정값"}</div>`:""}`})),{wide:true})}</div>
+    <div class="card pad chart"><div class="ttl"><h3>월별 당월수당 (세전)</h3><span>그달 매출로 다음 달 15일에 받은 급여</span></div>
+      ${vbar(p.rows.map(r=>({l:shortM(r.m),l2:shortP(r.p),v:r.pay,tip:`<b>${r.m} → ${r.p}</b>${tr("당월수당",r.pay==null?"자료 없음":won(r.pay)+"원")}${r.real!=null?tr("실지급",won(r.real)+"원"):""}`})),{wide:true})}</div>
+    ${p.bsrc?`<div class="card pad chart"><div class="ttl"><h3>월별 지점매출</h3><span>${esc(p.bsrc)}</span></div>
+      ${vbar(p.rows.map(r=>({l:shortM(r.m),l2:shortP(r.p),v:r.bs,p:r.bsp,tip:`<b>${r.m} → ${r.p}</b>${tr("지점",esc(r.br||"–"))}${tr("지점매출",won(r.bs)+"원")}${r.bns!=null?tr("지점순매출",won(r.bns)+"원"):""}${tr("본인 수당",r.pay==null?"자료 없음":won(r.pay)+"원")}`})),{wide:true})}
+      <div class="note" style="margin-top:10px">명세서에 당월수당 총액만 있어서 개인매출분과 지점매출분 수당은 따로 나눌 수 없어요. 지점매출과 총수당을 나란히 보여줘요.</div></div>`:""}
+  </div>
+  <div class="card pad chart" style="margin-top:12px"><div class="ttl"><h3>월별 방문장</h3><span>데일리 실적 · 방문입력</span></div>
+    ${vbar(p.rows.map(r=>({l:shortM(r.m),l2:shortP(r.p),v:r.v,tip:`<b>${r.m} → ${r.p}</b>${tr("방문장",r.v==null?"미입력":r.v+"건")}`})),{h:160,fmt:v=>Math.round(v)+"",lab:v=>String(v),wide:true})}</div>
+  ${p.name==="우혜림"?whrFee():""}
+  <div class="sec-head"><h3>월별 상세</h3><span class="lead">좌우로 밀어서 보기</span></div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>매출월 → 급여일</th><th class="l">지점 · 직급</th><th>방문장</th><th>매출</th><th>순매출</th><th>당월수당(세전)</th><th>실지급</th>${p.bsrc?"<th>지점매출</th>"+(p.rows.some(r=>r.bns!=null)?"<th>지점순매출</th>":""):""}<th class="l">비고</th></tr></thead><tbody>
+    ${p.rows.map(r=>`<tr><td><b>${r.m}</b><span class="sub" style="color:var(--accent);font-weight:600">→ ${r.p}</span></td><td class="l">${esc(r.br||"–")}<span class="sub">${esc(r.rk||"")}</span></td>
+      <td class="${r.v==null?"mut":""}">${r.v==null?"–":r.v}</td>
+      <td class="${r.s==null?"mut":""}">${won(r.s)}${r.prov&&p.name!=="김원득"?'<span class="pv">잠정</span>':""}</td>
+      <td class="${r.ns==null?"mut":""}">${won(r.ns)}</td>
+      <td class="${r.pay==null?"mut":""}"><b>${won(r.pay)}</b></td><td class="mut">${won(r.real)}</td>${p.bsrc?`<td>${won(r.bs)}${r.bsp?'<span class="pv">잠정</span>':""}</td>`+(p.rows.some(x=>x.bns!=null)?`<td class="${r.bns==null?"mut":""}">${won(r.bns)}</td>`:""):""}<td class="nt">${esc(r.note||"")}</td></tr>`).join("")}
+    <tr class="tot"><td>합계</td><td></td><td>${p.visits}</td><td>${won(p.sales)}</td><td></td><td>${won(p.pay)}</td><td>${p.rows.some(r=>r.real!=null)?won(sum(p.rows.map(r=>r.real))):"–"}</td>${p.bsrc?`<td>${won(sum(p.rows.map(r=>r.bs)))}</td>`+(p.rows.some(r=>r.bns!=null)?`<td>${won(sum(p.rows.map(r=>r.bns)))}</td>`:""):""}<td></td></tr>
+  </tbody></table></div>`;
+  $("#p-per").innerHTML=h; bindTips($("#p-per"));
+  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{curP=+b.dataset.p;renderPer()});
+}
+
+
+/* ---------- 우혜림 수수료 ---------- */
+function whrFee(){
+  const W=D.pl._whr; const yms=Object.keys(W).sort();
+  const rows=yms.map(ym=>({ym,...W[ym]}));
+  const done=rows.filter(r=>r.fee!=null);
+  return `<div class="sec-head"><div><h3>우혜림 지점 수수료 (순매출 기준)</h3><div class="lead">가산연합센터 인원(김성윤·윤지환 제외) 순매출 × 2.5% + 부평에서 파견한 인원 순매출 × 5% · 그 달 매출분이 다음 달 15일 급여에 들어가요.</div></div></div>
+  <div class="tbl-wrap"><table><thead><tr><th>매출월 → 급여일</th><th class="l">5% 파견 인원</th><th>가산 2.5%분</th><th>파견 인원 5%분</th><th>수수료 합계</th><th>실제 수당(세전)</th><th>나머지</th></tr></thead><tbody>
+  ${rows.map(r=>{const m=+r.ym.slice(5);return `<tr><td><b>${m}월 매출</b><span class="sub" style="color:var(--accent);font-weight:600">→ ${m+1}월 15일 급여</span></td><td class="l">${r.disp.length?r.disp.join(", "):'<span class="dash">없음</span>'}</td>
+    <td class="${r.fee25==null?"mut":""}">${won(r.fee25)}</td><td class="${r.fee5?"":"mut"}">${won(r.fee5||null)}</td><td><b>${won(r.fee)}</b></td><td>${won(r.pay)}</td><td class="mut">${won(r.rest)}</td></tr>`}).join("")}
+  <tr class="tot"><td>합계 (1~10월)</td><td></td><td>${won(sum(done.map(r=>r.fee25)))}</td><td>${won(sum(done.map(r=>r.fee5)))}</td><td>${won(sum(done.map(r=>r.fee)))}</td><td>${won(sum(done.map(r=>r.pay)))}</td><td>${won(sum(done.map(r=>r.rest)))}</td></tr></tbody></table></div>
+  <div class="note">순매출은 총원장 기준이에요. 11월 매출분은 총원장(12월 15일 급여)이 아직 없어서 계산을 못 했어요. '나머지'는 실제 수당에서 이 수수료를 뺀 금액으로, 기본급·부평 관리분·시상금 등이 섞여 있어요(명세서에 나뉘어 있지 않음).</div>`;
+}
+
+
+/* ---------- 지점 수수료 시나리오 ---------- */
+const RATES=[0.44,0.40,0.37];
+const sgn=v=>v==null?"–":(v<0?"−":"+")+Math.abs(Math.round(v)).toLocaleString("ko-KR");
+const sCls=v=>v==null?"mut":v<0?"neg":"pos";
+function scen(o){
+  const P=D.pl[o]; const M=Object.entries(P).sort().filter(([,r])=>r.l_net!=null);
+  const cost=r=>(r.indiv||0)+(r.mgr||0)+(r.exp||0);
+  const tNet=sum(M.map(([,r])=>r.l_net)), tCost=sum(M.map(([,r])=>cost(r)));
+  return `<div class="sec-head"><div><h3>지점 수수료 기준별 차액 (44% · 40% · 37%)</h3><div class="lead">지점 수수료 = 순매출(총원장, ID대금 포함) × 비율 · 차액 = 지점 수수료 − (급여 + 사무실 지출) · + 남음 / − 모자람</div></div></div>
+  <div class="stats">${RATES.map(k=>{const d=tNet*k-tCost;const neg=M.filter(([,r])=>r.l_net*k-cost(r)<0).length;
+    return `<div class="stat"><div class="k">${Math.round(k*100)}% 기준 · 1~10월 합계</div><div class="v num ${d<0?"neg":"pos"}">${sgn(d)}</div><div class="s">수수료 ${won(tNet*k)} · 모자란 달 ${neg}개월</div></div>`}).join("")}
+    <div class="stat"><div class="k">급여+지출 ÷ 순매출</div><div class="v num">${pct(tCost/tNet)}</div><div class="s">이 비율보다 수수료율이 높으면 남아요</div></div></div>
+  <div class="tbl-wrap" style="margin-top:12px"><table><thead><tr><th>매출월 → 급여일</th><th>순매출</th><th>급여+지출</th><th>비율</th>${RATES.map(k=>`<th>${Math.round(k*100)}% 수수료</th><th>${Math.round(k*100)}% 차액</th>`).join("")}</tr></thead><tbody>
+  ${M.map(([ym,r])=>{const m=+ym.slice(5),c=cost(r);return `<tr><td><b>${m}월 매출</b><span class="sub" style="color:var(--accent);font-weight:600">→ ${m+1}월 15일 급여</span></td><td>${won(r.l_net)}</td><td>${won(c)}</td><td class="mut">${pct(c/r.l_net)}</td>
+    ${RATES.map(k=>{const f=r.l_net*k,d=f-c;return `<td class="mut">${won(f)}</td><td class="${sCls(d)}"><b>${sgn(d)}</b></td>`}).join("")}</tr>`}).join("")}
+  <tr class="tot"><td>합계 (1~10월)</td><td>${won(tNet)}</td><td>${won(tCost)}</td><td>${pct(tCost/tNet)}</td>${RATES.map(k=>`<td>${won(tNet*k)}</td><td class="${sCls(tNet*k-tCost)}">${sgn(tNet*k-tCost)}</td>`).join("")}</tr>
+  </tbody></table></div>
+  <div class="note">급여 = 지점장 급여 + 직원 급여 합계(세전, 다음 달 15일 지급). 부평 지점장 급여는 우혜림 수당 전체, 가산은 직원 급여만이에요. 사무실 지출 = 그 달 총원장 지출표 합계. ${o==="가산연합센터"?"김성윤·윤지환 매출·급여는 빠져 있어요. ":""}11월 매출분은 총원장이 없어 빠졌어요.</div>`;
+}
+
+
+/* ---------- 목표 매출 시뮬레이션 ---------- */
+function simBox(o){
+  const S=D.sim[o]; if(!S) return "";
+  return `<div class="sec-head"><div><h3>목표 매출별 드는 돈 (월 1억 · 2억 · 3억)</h3><div class="lead">1~10월 실제 비율 그대로: 직원 급여 합계 = 매출 × ${pct(S.indR)} · 지점장 급여 = ${o==="가산연합센터"?"순매출 × 2.5% (우혜림 수수료 방식)":"매출 × "+pct(S.mgrR)+" (1~10월 실제 비율)"} · 고정비 = 임대+렌탈·청소 · 변동지출 = 관리비·통신·공고·증빙 월평균</div></div></div>
+  <div class="tbl-wrap"><table><thead><tr><th>월 매출</th><th>지점장 급여</th><th>직원 급여 합계</th><th>고정비</th><th>변동지출</th><th>합계</th><th>매출 대비</th><th>필요 인원</th></tr></thead><tbody>
+  <tr class="mut"><td><b style="color:var(--ink)">1~10월 실제 평균</b><span class="sub">${won(S.avgS)}</span></td><td>${won(S.mgrAvg)}</td><td>${won(S.avgS*S.indR)}</td><td>${won(S.fix)}</td><td>${won(S.var)}</td><td>${won(S.mgrAvg+S.avgS*S.indR+S.fix+S.var)}</td><td>${pct((S.mgrAvg+S.avgS*S.indR+S.fix+S.var)/S.avgS)}</td><td>${S.hc.toFixed(1)}명</td></tr>
+  ${S.res.map(x=>`<tr><td><b>${x.T/1e8}억</b></td><td>${won(x.mgr)}</td><td>${won(x.ind)}</td><td>${won(x.fix)}</td><td>${won(x.var)}</td><td><b>${won(x.tot)}</b></td><td>${pct(x.tot/x.T)}</td><td>약 ${Math.round(x.hc)}명</td></tr>`).join("")}
+  </tbody></table></div>
+  <div class="note">필요 인원 = 목표 매출 ÷ 1~10월 데일리 실적 월평균 인당매출(${won(S.dper)}원). 인원이 지금의 2~3배가 되면 사무실을 넓혀야 해서 고정비도 늘어나는데, 이 표엔 반영하지 않았어요. 오토콜(11월부터, 정상요금 기준 사무실당 월 수십만 원)도 빠져 있어요.${o==="가산연합센터"?" 김성윤·윤지환 매출·급여는 빠진 기준이에요.":""}</div>`;
+}
+
+
+/* ---------- 지점별 지출 (통합) ---------- */
+let curX=0;
+const BRN=["부평지점","가산연합센터","파인더 마포(상암)","파인더 루원","메이킷위드 부천","메이킷위드 수원"];
+const FIXC=["임대료","렌탈·청소"], VARC=["관리비·전기","통신비","공고비"];
+function brMonths(o){
+  const off=(D.offices.find(x=>x.name===o)||{months:[]}).months; const P=D.pl[o]||{};
+  const W=Object.fromEntries((D.people.find(q=>q.name==="우혜림")?.rows||[]).map(r=>["2026-"+String(parseInt(r.m)).padStart(2,"0"),r.pay]));
+  const FEE=Object.fromEntries(Object.entries(D.pl._whr).map(([k,v])=>[k,v.fee??null]));
+  const yms=[...new Set([...off.map(m=>m.ym),...Object.keys(P)])].filter(y=>y>="2026-01").sort();
+  return yms.map(ym=>{const m=off.find(x=>x.ym===ym), r=P[ym]||{};
+    const hasPay=r.indiv!=null;
+    const mgr=o==="부평지점"?(hasPay?W[ym]??null:null):o==="가산연합센터"?(r.ksy_pay??null):null;
+    const staff=hasPay?r.indiv:null;
+    const fix=m?sum(FIXC.map(c=>m.cats[c])):null, vr=m?sum(VARC.map(c=>m.cats[c])):null, sj=m?(m.cats["지출증빙"]||0):null, exp=m?m.total:null;
+    const total=(hasPay||exp!=null||mgr!=null)?(mgr||0)+(staff||0)+(exp||0):null;
+    return {ym,mgr,staff,fix,vr,sj,exp,total,full:hasPay&&exp!=null,sales:r.l_sales!=null?r.l_sales+(o==="가산연합센터"?(r.ksy_sales||0):0):null,items:m?.items||null};});
+}
+function renderBR(){
+  const FX=Object.fromEntries(D.fixed.map(f=>[f.o,f]));
+  const fixM=o=>{const f=FX[o];return f.rent+sum(f.items.map(i=>i.v))};
+  let h=`<div class="howto"><b>읽는 법</b> 한 줄 = <b>그 달 매출분 급여</b>(다음 달 15일 지급) + <b>그 달 사무실 지출</b>. 총 지출 = 지점장 급여 + 직원 급여 합계 + 고정비(임대료·렌탈·청소) + 변동비(관리비·통신·공고비) + 시제(지출증빙: 회식·비품 등).</div>
+  <div class="sec-head"><div><h2>지점별 총 지출 (26년 1~10월 매출분)</h2><div class="lead">부평·가산은 급여까지 다 있어요. 파인더·메이킷위드는 급여 자료가 없어 사무실 지출만 있어요.</div></div></div>
+  <div class="tbl-wrap"><table><thead><tr><th>지점</th><th>지점장 급여</th><th>직원 급여 합계</th><th>고정비</th><th>변동비</th><th>시제</th><th>총 지출</th><th>월평균 총 지출</th><th>월 고정비 (11월 기준)</th></tr></thead><tbody>
+  ${BRN.map((o,i)=>{const M=brMonths(o).filter(m=>m.full);
+    if(!M.length){const A=brMonths(o).filter(m=>m.exp!=null);
+      return `<tr style="cursor:pointer" data-x="${i}"><td><b>${o}</b></td><td class="mut">자료 없음</td><td class="mut">자료 없음</td><td colspan="3" class="mut" style="text-align:center">사무실 지출 ${A.length}개월분만 있음</td><td class="mut">–</td><td class="mut">사무실 지출 월평균 ${won(A.length?sum(A.map(m=>m.exp))/A.length:null)}</td><td>${won(fixM(o))}</td></tr>`}
+    const t=sum(M.map(m=>m.total));
+    return `<tr style="cursor:pointer" data-x="${i}"><td><b>${o}</b></td><td>${won(sum(M.map(m=>m.mgr)))}</td><td>${won(sum(M.map(m=>m.staff)))}</td><td>${won(sum(M.map(m=>m.fix)))}</td><td>${won(sum(M.map(m=>m.vr)))}</td><td>${won(sum(M.map(m=>m.sj)))}</td><td><b>${won(t)}</b></td><td><b>${won(t/M.length)}</b></td><td>${won(fixM(o))}</td></tr>`}).join("")}
+  </tbody></table></div>
+  <div class="note">부평 지점장 급여 = 우혜림 수당 전체(부평 총원장에서 지급, 우혜림이 받는 가산 수수료 1~10월 ${won(sum(Object.values(D.pl._whr).map(v=>v.fee)))}원 포함). 가산 지점장 급여 = 김성윤 수당(김성윤 급여내역 당월수당). 가산 직원 급여 합계는 총원장 가산 인원 합계예요. 윤지환은 급여 자료가 없어 빠져 있어요.</div>`;
+  const o=BRN[curX], M=brMonths(o), F=FX[o], pay=M.some(m=>m.mgr!=null||m.staff!=null);
+  const lab=m=>{const k=+m.ym.slice(5);return `<b>${k}월</b>${pay?`<span class="sub" style="color:var(--accent);font-weight:600">급여 → ${k+1}월 15일</span>`:""}`};
+  const full=M.filter(m=>m.full);
+  h+=`<div class="sec-head"><h2>지점별 상세</h2></div><div class="chips">${BRN.map((q,i)=>`<button class="chip ${i===curX?"on":""}" data-x="${i}">${q}</button>`).join("")}</div>
+  <div class="phead"><div><div class="nm">${o}</div><div class="br">${F.addr} · 임대 ${F.term}</div></div></div>`;
+  if(pay){
+    const t=sum(full.map(m=>m.total));
+    h+=`<div class="stats">
+      <div class="stat acc"><div class="k">월평균 총 지출</div><div class="v num">${man(t/full.length)}</div><div class="s">1~10월 매출분 ${full.length}개월</div></div>
+      <div class="stat"><div class="k">지점장 급여 월평균</div><div class="v num">${man(sum(full.map(m=>m.mgr))/full.length)}</div><div class="s">${o==="가산연합센터"?"김성윤 · ":"우혜림 · "}총 지출의 ${pct(sum(full.map(m=>m.mgr))/t)}</div></div>
+      <div class="stat"><div class="k">직원 급여 합계 월평균</div><div class="v num">${man(sum(full.map(m=>m.staff))/full.length)}</div><div class="s">총 지출의 ${pct(sum(full.map(m=>m.staff))/t)}</div></div>
+      <div class="stat"><div class="k">고정비+변동비 월평균</div><div class="v num">${man(sum(full.map(m=>m.exp-m.sj))/full.length)}</div><div class="s">총 지출의 ${pct(sum(full.map(m=>m.exp-m.sj))/t)}</div></div>
+      <div class="stat"><div class="k">시제 월평균</div><div class="v num">${man(sum(full.map(m=>m.sj))/full.length)}</div><div class="s">회식·비품 등 · 총 지출의 ${pct(sum(full.map(m=>m.sj))/t)}</div></div></div>
+    <div class="card pad chart" style="margin-top:12px"><div class="ttl"><h3>월별 총 지출</h3><span>지점장 급여 + 직원 급여 합계 + 고정비 + 변동비</span></div>
+      ${vbar(full.map(m=>{const k=+m.ym.slice(5);return {l:k+"월",l2:(k+1)+"/15 급여",v:m.total,tip:`<b>${k}월 매출분 → ${k+1}월 15일 급여</b>${tr("지점장 급여",won(m.mgr))}${tr("직원 급여 합계",won(m.staff))}${tr("고정비",won(m.fix))}${tr("변동비",won(m.vr))}${tr("시제",won(m.sj))}${tr("총 지출",won(m.total))}`}}),{wide:true})}</div>
+    <div class="sec-head"><h3>월별 지출 내역</h3><span class="lead">좌우로 밀어서 보기</span></div>
+    <div class="tbl-wrap"><table><thead><tr><th>월</th><th>지점장 급여</th><th>직원 급여 합계</th><th>고정비</th><th>변동비</th><th>시제</th><th>총 지출</th><th>참고: 지점 매출</th></tr></thead><tbody>
+    ${M.map(m=>`<tr><td>${lab(m)}</td><td class="${m.mgr==null?"mut":""}">${won(m.mgr)}</td><td class="${m.staff==null?"mut":""}">${won(m.staff)}</td><td class="${m.fix==null?"mut":""}">${won(m.fix)}</td><td class="${m.vr==null?"mut":""}">${won(m.vr)}</td><td class="${m.sj?"":"mut"}">${won(m.sj||null)}</td><td>${m.full?`<b>${won(m.total)}</b>`:'<span class="dash">급여 자료 없음</span>'}</td><td class="mut">${won(m.sales)}</td></tr>`).join("")}
+    <tr class="tot"><td>합계 (1~10월)</td><td>${won(sum(full.map(m=>m.mgr)))}</td><td>${won(sum(full.map(m=>m.staff)))}</td><td>${won(sum(full.map(m=>m.fix)))}</td><td>${won(sum(full.map(m=>m.vr)))}</td><td>${won(sum(full.map(m=>m.sj)))}</td><td>${won(t)}</td><td>${won(sum(full.map(m=>m.sales)))}</td></tr>
+    </tbody></table></div>
+    <div class="note">급여는 총원장 당월수당(세전), 고정비·변동비는 총원장 월 지출표 기준이에요. 11월 매출분은 총원장이 아직 없어 급여 칸이 비어 있어요.${o==="가산연합센터"?" 가산 지점 매출 = 총원장 가산 매출 + 김성윤 본인 매출(윤지환 제외). 11월은 김성윤 수당과 메이킷위드 11월 정산서 지출만 있어요.":""}</div>`;
+  } else {
+    const A=M.filter(m=>m.exp!=null);
+    h+=`<div class="stats">
+      <div class="stat acc"><div class="k">월 고정비 (11월 기준)</div><div class="v num">${won(fixM(o))}</div><div class="s">임대료 + 렌탈·청소</div></div>
+      <div class="stat"><div class="k">사무실 지출 있는 달</div><div class="v num">${A.length}개월</div><div class="s">${A.length?ymL(A[0].ym)+" ~ "+ymL(A[A.length-1].ym):""}</div></div>
+      <div class="stat"><div class="k">사무실 지출 월평균</div><div class="v num">${man(A.length?sum(A.map(m=>m.exp))/A.length:null)}</div><div class="s">고정비+변동비</div></div>
+      <div class="stat"><div class="k">급여</div><div class="v num" style="color:var(--mute)">자료 없음</div><div class="s">지점 급여 총액 미수령</div></div></div>
+    <div class="sec-head"><h3>월 사무실 지출 총액</h3></div>
+    <div class="tbl-wrap"><table><thead><tr><th>월</th><th>고정비</th><th>변동비</th><th>시제</th><th>지출 총액</th></tr></thead><tbody>
+    ${A.map(m=>`<tr><td><b>${+m.ym.slice(5)}월</b></td><td>${won(m.fix)}</td><td>${won(m.vr)}</td><td class="${m.sj?"":"mut"}">${won(m.sj||null)}</td><td><b>${won(m.exp)}</b></td></tr>`).join("")}
+    ${A.length>1?`<tr class="tot"><td>합계</td><td>${won(sum(A.map(m=>m.fix)))}</td><td>${won(sum(A.map(m=>m.vr)))}</td><td>${won(sum(A.map(m=>m.sj)))}</td><td>${won(sum(A.map(m=>m.exp)))}</td></tr>`:""}</tbody></table></div>`;
+  }
+  // 고정비 상세
+  h+=`<div class="sec-head"><h3>고정비 상세 (26년 11월 기준 렌탈 현황)</h3></div>
+  <div class="fcard"><div class="fh"><div class="row"><div><div class="nm">${o}</div><div class="ad">${F.addr}</div>${F.expire?`<span class="badge warn">임대 의무기간 26.11.30 종료</span>`:`<span class="badge soft">임대 ${F.term}</span>`}</div>
+    <div class="big"><div class="k">월 고정비</div><div class="v num">${won(fixM(o))}</div></div></div></div>
+    <ul class="flist"><li class="rent"><span class="n">임대료${F.rentnote?` <span style="font-weight:500;color:var(--mute)">(${F.rentnote})</span>`:""}</span><span class="t">${F.pay} · 보증금 ${won(F.dep)}</span><span class="v num">${won(F.rent)}</span></li>
+    ${F.items.map(i=>`<li><span class="n">${esc(i.n)}</span><span class="t">${i.t?"의무기간 "+i.t:"&nbsp;"}</span><span class="v num">${won(i.v)}</span></li>`).join("")}</ul>
+    <div class="ff"><span class="k">오토콜 11월 청구 (첫 달 50%, 12월부터 정상요금)</span><span class="v num">${F.auto==null?"정산서 없음":won(F.auto)}</span></div>
+    ${F.memo?`<div class="memo" style="background:#FAFBFC;padding-top:2px">${esc(F.memo)}</div>`:""}</div>`;
+  const nov=M.find(m=>m.items&&m.ym==="2026-11"&&!pay)||(o==="가산연합센터"?M.find(m=>m.ym==="2026-11"):null);
+  const offNov=(D.offices.find(x=>x.name===o)||{months:[]}).months.find(m=>m.ym==="2026-11"&&m.items);
+  if(offNov) h+=`<details class="items"><summary>26년 11월 지출 내역 (${offNov.items.length}건)</summary><div class="tbl-wrap"><table><thead><tr><th class="l">항목</th><th>분류</th><th>금액</th><th class="l">메모</th></tr></thead><tbody>
+    ${offNov.items.map(i=>`<tr><td class="l">${esc(i.n)}</td><td class="mut">${i.c==="지출증빙"?"시제":i.c}</td><td>${won(i.v)}</td><td class="nt">${i.note?`<span class="pv" style="margin:0">${esc(i.note)}</span>`:""}</td></tr>`).join("")}
+    <tr class="tot"><td>합계</td><td></td><td>${won(offNov.total)}</td><td></td></tr></tbody></table></div>
+    <div class="note">인투에듀가 먼저 내고 각 회사에서 돌려받을 비용 내역이에요.</div></details>`;
+  if(o==="부평지점"||o==="가산연합센터") h+=`<details class="items"><summary>참고: 지점 수수료 기준별 차액 (44% · 40% · 37%)</summary>${scen(o)}</details>
+    <details class="items"><summary>참고: 우혜림 지점 수수료 계산</summary>${whrFee()}</details>`;
+  $("#p-br").innerHTML=h; bindTips($("#p-br"));
+  document.querySelectorAll("#p-br [data-x]").forEach(b=>b.onclick=()=>{curX=+b.dataset.x;renderBR();if(b.tagName==="TR")document.querySelector("#p-br .chips").scrollIntoView({behavior:"smooth"})});
+}
+
+/* ---------- 지점 손익 ---------- */
+let curB=0;
+const PLN=["부평지점","가산연합센터","파인더 마포(상암)","파인더 루원","메이킷위드 부천","메이킷위드 수원"];
+function renderPL(){
+  const P=D.pl; const FX=Object.fromEntries(D.fixed.map(f=>[f.o,f.rent+sum(f.items.map(i=>i.v))]));
+  const avg=a=>{const v=a.filter(x=>x!=null);return v.length?sum(v)/v.length:null};
+  // 비교표
+  let h=`<div class="howto"><b>읽는 법</b> 한 줄 = <b>그 달 매출</b>과 <b>그 매출로 다음 달 15일에 나간 급여</b>, 그리고 그 달 사무실 지출이에요. 총원·인당매출은 데일리 실적(대시보드와 같은 기준), 순매출·수당·지출은 총원장 기준이에요.</div>
+  <div class="sec-head"><div><h2>지점 비교 (26년 1~11월 매출)</h2><div class="lead">총원 = 그 달 데일리 실적에 이름이 있는 상담 인원 · 인당매출 = 지점 매출 ÷ 총원</div></div></div>
+  <div class="tbl-wrap"><table><thead><tr><th>지점</th><th>평균 총원</th><th>매출 합계</th><th>월평균 인당매출</th><th>월 고정비</th><th>순매출 합계</th><th>직원 급여 합계</th><th>지점장 급여</th><th>사무실 지출</th><th>급여+지출 ÷ 순매출</th></tr></thead><tbody>
+  ${PLN.map((o,i)=>{const M=Object.values(P[o]);const L=M.filter(r=>r.l_net!=null);
+    const cost=sum(L.map(r=>(r.indiv||0)+(r.mgr||0)+(r.exp||0)));
+    return `<tr style="cursor:pointer" data-b="${i}"><td><b>${o}</b></td><td>${avg(M.map(r=>r.hc))?.toFixed(1)}명</td><td>${won(sum(M.map(r=>r.sales)))}</td><td><b>${won(avg(M.map(r=>r.per)))}</b></td><td>${won(FX[o])}</td>
+    <td class="${L.length?"":"mut"}">${L.length?won(sum(L.map(r=>r.l_net))):"–"}</td><td class="${L.length?"":"mut"}">${L.length?won(sum(L.map(r=>r.indiv))):"–"}</td><td class="${L.length?"":"mut"}">${L.length?won(sum(L.map(r=>r.mgr))):"–"}</td>
+    <td class="${L.length?"":"mut"}">${L.length?won(sum(L.map(r=>r.exp))):"–"}</td><td class="${L.length?"":"mut"}">${L.length?pct(cost/sum(L.map(r=>r.l_net))):"–"}</td></tr>`}).join("")}
+  </tbody></table></div>
+  <div class="note">순매출·수당·사무실 지출 합계는 총원장이 있는 1~10월 매출분만 더했어요. 파인더·메이킷위드는 지점 급여 총액 자료가 없어서 수당 칸이 비어 있어요. 부평 지점장 급여 = 우혜림 수당에서 가산 수수료를 뺀 금액, 가산 지점장 급여 = 우혜림 가산 수수료라서 두 칸을 더하면 우혜림 수당 전체예요.</div>`;
+  // 지점별 상세
+  const o=PLN[curB], M=Object.entries(P[o]).sort(), led=M.some(([,r])=>r.l_net!=null);
+  h+=`<div class="sec-head"><h2>지점별 월 상세</h2></div><div class="chips">${PLN.map((q,i)=>`<button class="chip ${i===curB?"on":""}" data-b="${i}">${q}</button>`).join("")}</div>
+  <div class="phead"><div><div class="nm">${o}</div><div class="br">월 고정비 ${won(FX[o])}원 (임대+렌탈·청소, 11월 기준)${o==="가산연합센터"?" · 데일리 매출·총원엔 김성윤·윤지환 포함, 총원장 순매출·수당엔 제외":""}</div></div></div>
+  <div class="card pad chart"><div class="ttl"><h3>월별 인당매출</h3><span>지점 매출 ÷ 총원</span></div>
+    ${vbar(M.map(([ym,r])=>{const m=+ym.slice(5);return {l:m+"월",l2:(m+1)+"/15 급여",v:r.per==null?null:Math.round(r.per),tip:`<b>${m}월 매출</b>${tr("총원",(r.hc??"–")+"명")}${tr("지점 매출",won(r.sales)+"원")}${tr("인당매출",won(r.per)+"원")}`}}),{wide:true})}</div>
+  <div class="sec-head"><h3>월별 표</h3><span class="lead">좌우로 밀어서 보기</span></div>
+  <div class="tbl-wrap"><table><thead><tr><th>매출월 → 급여일</th><th>총원</th><th>지점 매출</th><th>인당매출</th>${led?"<th>순매출(총원장)</th><th>직원 급여 합계</th><th>지점장 급여</th><th>사무실 지출</th><th>급여+지출</th><th>÷ 순매출</th>":"<th>사무실 지출</th>"}</tr></thead><tbody>
+  ${M.map(([ym,r])=>{const m=+ym.slice(5);const c=(r.indiv||0)+(r.mgr||0)+(r.exp||0);
+    return `<tr><td><b>${m}월 매출</b><span class="sub" style="color:var(--accent);font-weight:600">→ ${m+1}월 15일 급여</span></td><td>${r.hc??"–"}</td><td>${won(r.sales)}</td><td><b>${won(r.per)}</b></td>
+    ${led?`<td class="${r.l_net==null?"mut":""}">${won(r.l_net)}</td><td class="${r.indiv==null?"mut":""}">${won(r.indiv)}</td><td class="${r.mgr==null?"mut":""}" ${r.mgr!=null?`data-tip="${esc(r.mgr_note)}"`:""}>${won(r.mgr)}</td><td class="${r.exp==null?"mut":""}">${won(r.exp)}</td><td>${r.l_net!=null?`<b>${won(c)}</b>`:"–"}</td><td class="mut">${r.l_net?pct(c/r.l_net):"–"}</td>`
+         :`<td class="${r.exp==null?"mut":""}">${won(r.exp)}</td>`}</tr>`}).join("")}
+  </tbody></table></div>
+  ${led?`<div class="note">${o==="부평지점"?"직원 급여 합계 = 부평 직원(우혜림 제외) 당월수당 합계. 지점장 급여 = 우혜림 수당 − 가산 수수료.":"직원 급여 합계 = 가산 직원 당월수당 합계(김성윤·윤지환 제외). 지점장 급여 = 우혜림 수수료(2.5% + 파견 인원 5%)."} 11월 매출분은 총원장이 아직 없어요.</div>`:`<div class="note">이 지점은 급여 총액 자료가 없어서 총원·매출·인당매출·사무실 지출만 있어요. 사무실 지출은 받은 자료가 있는 달만 표시했어요.</div>`}
+  ${led?simBox(o):""}
+  ${led?scen(o):""}
+  ${o==="가산연합센터"||o==="부평지점"?whrFee():""}`;
+  $("#p-pl").innerHTML=h; bindTips($("#p-pl"));
+  document.querySelectorAll("#p-pl [data-b]").forEach(b=>b.onclick=()=>{curB=+b.dataset.b;renderPL();if(b.tagName==="TR")document.querySelector("#p-pl .chips").scrollIntoView({behavior:"smooth"})});
+}
+
+/* ---------- 고정비 ---------- */
+function renderFix(){
+  const F=D.fixed.map(f=>({...f,monthly:f.rent+sum(f.items.map(i=>i.v))}));
+  const mx=Math.max(...F.map(f=>f.monthly));
+  let h=`<div class="sec-head"><div><h2>사무실별 월 고정비</h2><div class="lead">26년 11월 기준 렌탈 현황(경영지원 김사라) · 임대료 + 렌탈·청소 · 관리비·전기·통신·공고비는 매달 달라서 월지출 탭에 따로 있어요.</div></div></div>
+  <div class="card pad"><ul class="rank">${[...F].sort((a,b)=>b.monthly-a.monthly).map(f=>`<li style="grid-template-columns:118px 1fr 96px"><span class="n">${f.o}</span><span class="bar"><i style="width:${f.monthly/mx*100}%"></i></span><span class="val num">${won(f.monthly)}<small>보증금 ${man(f.dep)}</small></span></li>`).join("")}
+  <li style="grid-template-columns:118px 1fr 96px;border-top:1px solid var(--line);margin-top:4px;padding-top:11px"><span class="n" style="font-weight:800">6곳 합계</span><span></span><span class="val num">${won(sum(F.map(f=>f.monthly)))}<small>보증금 ${man(sum(F.map(f=>f.dep)))}</small></span></li></ul></div>
+  <div class="note warn" style="margin-top:12px">오토콜(네네텔레콤)이 26년 11월 5일부터 새로 붙었어요. 인투상담부 전체 정상요금은 월 2,772,000원이고, 11월은 첫 달이라 50%만 냈어요. 사무실별 11월 청구액은 각 카드 아래에 따로 적었고 고정비 합계에는 넣지 않았어요.</div>
+  <div class="fgrid" style="margin-top:12px">`;
+  F.forEach(f=>{
+    h+=`<div class="fcard"><div class="fh"><div class="row"><div><div class="nm">${f.o}</div><div class="ad">${f.addr}</div>
+      ${f.expire?`<span class="badge warn">임대 의무기간 26.11.30 종료</span>`:`<span class="badge soft">임대 ${f.term}</span>`}</div>
+      <div class="big"><div class="k">월 고정비</div><div class="v num">${won(f.monthly)}</div></div></div></div>
+      <ul class="flist">
+        <li class="rent"><span class="n">임대료${f.rentnote?` <span style="font-weight:500;color:var(--mute)">(${f.rentnote})</span>`:""}</span><span class="t">${f.pay} · 계약 ${f.term}</span><span class="v num">${won(f.rent)}</span></li>
+        ${f.items.map(i=>`<li><span class="n">${esc(i.n)}</span><span class="t">${i.t?"의무기간 "+i.t:"&nbsp;"}</span><span class="v num">${won(i.v)}</span></li>`).join("")}
+      </ul>
+      <div class="ff"><span class="k">보증금</span><span class="v num">${won(f.dep)}</span></div>
+      <div class="ff" style="border-top:0;padding-top:0"><span class="k">오토콜 11월 청구 (첫 달 50%)</span><span class="v num">${f.auto==null?"정산서 없음":won(f.auto)}</span></div>
+      <div class="memo" style="background:#FAFBFC;padding-top:2px">${esc(f.memo||"")}</div></div>`;});
+  h+=`</div>`;
+  $("#p-fix").innerHTML=h;
+}
+
+/* ---------- 월지출 ---------- */
+let curO=0;
+const ymL=ym=>{const [y,m]=ym.split("-");return `${y.slice(2)}.${+m}월`};
+function renderMon(){
+  const O=D.offices; const o=O[curO]; const C=D.cats; const M=o.months;
+  const hasPay=M.some(m=>m.pay!=null);
+  const tot=sum(M.map(m=>m.total)); const avg=M.length?tot/M.length:null;
+  const srcTxt={ "부평지점":"총원장 지점별 지출(26.1~26.10). 26년 11월분은 받은 자료 없음.",
+    "가산연합센터":"26.1~26.10은 총원장, 26.11은 메이킷위드 11월 인투 지출내역.",
+    "파인더 마포(상암)":"26.3~26.10은 총원장 '마포연합센터', 26.11은 파인더 11월 인투 지출내역. 3월분은 일부 항목 비어 있음.",
+    "파인더 루원":"파인더 11월 인투 지출내역 한 달만 있음.",
+    "메이킷위드 부천":"메이킷위드 11월 인투 지출내역 한 달만 있음.",
+    "메이킷위드 수원":"메이킷위드 11월 인투 지출내역 한 달만 있음."}[o.name];
+  let h=`<div class="chips">${O.map((q,i)=>`<button class="chip ${i===curO?"on":""}" data-o="${i}">${q.name}</button>`).join("")}</div>
+  <div class="phead"><div><div class="nm">${o.name}</div><div class="br">${srcTxt}</div></div></div>
+  <div class="stats">
+    <div class="stat"><div class="k">자료 있는 달</div><div class="v num">${M.length}개월</div><div class="s">${M.length?ymL(M[0].ym)+" ~ "+ymL(M[M.length-1].ym):""}</div></div>
+    <div class="stat acc"><div class="k">월평균 지출</div><div class="v num">${man(avg)}</div><div class="s">임대·렌탈·관리비·통신·공고·증빙</div></div>
+    <div class="stat"><div class="k">최근 달 지출</div><div class="v num">${won(M[M.length-1]?.total)}</div><div class="s">${M.length?ymL(M[M.length-1].ym):""}</div></div>
+    <div class="stat"><div class="k">${hasPay?"급여 월평균":"기간 합계"}</div><div class="v num">${hasPay?man(sum(M.filter(m=>m.pay!=null).map(m=>m.pay+(o.name==="가산연합센터"?(D.pl._whr[m.ym]?.fee||0):o.name==="부평지점"?-(D.pl._whr[m.ym]?.fee||0):0)))/M.filter(m=>m.pay!=null).length):man(tot)}</div><div class="s">${hasPay?"지점장+직원, 세전":"자료 있는 달 합계"}</div></div>
+  </div>`;
+  if(M.length>1) h+=`<div class="card pad chart" style="margin-top:12px"><div class="ttl"><h3>월별 사무실 지출</h3><span>급여 제외</span></div>
+    ${vbar(M.map(m=>({l:m.ym.startsWith("2025")?"25.12":String(+m.ym.slice(5)),v:m.total,tip:`<b>${ymL(m.ym)} 지출</b>${C.map(c=>tr(c,won(m.cats[c]))).join("")}${tr("합계",won(m.total))}`})),{wide:true,h:220})}</div>`;
+  const W=Object.fromEntries((D.people.find(q=>q.name==="우혜림")?.rows||[]).map(r=>["2026-"+String(parseInt(r.m)).padStart(2,"0"),r.pay]));
+  const FEE=Object.fromEntries(Object.entries(D.pl._whr).map(([k,v])=>[k,v.fee??null]));
+  const isB=o.name==="부평지점", isG=o.name==="가산연합센터";
+  // 지점장 급여: 부평 = 우혜림 수당 − 가산 수수료, 가산 = 우혜림 가산 수수료 / 개인 급여: 총원장 해당 지점 당월수당 − (부평은 우혜림)
+  const mgrOf=m=>m.pay==null?null:isB?(W[m.ym]!=null?W[m.ym]-(FEE[m.ym]||0):null):isG?(FEE[m.ym]??null):null;
+  const indOf=m=>m.pay==null?null:isB?m.pay-(W[m.ym]||0):m.pay;
+  const payOf=m=>m.pay==null?null:(indOf(m)||0)+(mgrOf(m)||0);
+  const lab=m=>{const k=+m.ym.slice(5);return `<b>${k}월</b>${hasPay?`<span class="sub" style="color:var(--accent);font-weight:600">급여 → ${k+1}월 15일</span>`:""}`};
+  if(hasPay){
+  h+=`<div class="sec-head"><h3>항목별 월 지출 · 급여</h3><span class="lead">좌우로 밀어서 보기</span></div>
+  <div class="tbl-wrap"><table><thead><tr><th>월</th>${C.map(c=>`<th>${c}</th>`).join("")}<th>지출 합계</th><th>지점장 급여</th><th>직원 급여 합계</th><th>급여 합계</th><th>급여+지출</th><th>지점 매출(총원장)</th></tr></thead><tbody>
+  ${M.map(m=>{const mg=mgrOf(m),ind=indOf(m),pt=payOf(m);
+    return `<tr><td>${lab(m)}</td>${C.map(c=>`<td class="${m.cats[c]?"":"mut"}">${won(m.cats[c]||null)}</td>`).join("")}<td><b>${won(m.total)}</b></td><td class="${mg==null?"mut":""}">${won(mg)}</td><td class="${ind==null?"mut":""}">${won(ind)}</td><td>${won(pt)}</td><td><b>${pt!=null?won(pt+m.total):"–"}</b></td><td class="mut">${won(m.sales)}</td></tr>`}).join("")}
+  <tr class="tot"><td>합계</td>${C.map(c=>`<td>${won(sum(M.map(m=>m.cats[c])))}</td>`).join("")}<td>${won(tot)}</td><td>${won(sum(M.map(mgrOf)))}</td><td>${won(sum(M.map(indOf)))}</td><td>${won(sum(M.map(payOf)))}</td><td>${won(sum(M.filter(m=>m.pay!=null).map(m=>payOf(m)+m.total)))}</td><td>${won(sum(M.map(m=>m.sales)))}</td></tr>
+  </tbody></table></div>
+  <div class="note">급여는 총원장 당월수당(세전)이고, 그 달 매출분이 다음 달 15일에 나가요. ${isB?"지점장 급여 = 우혜림 수당에서 가산연합센터 수수료를 뺀 금액, 직원 급여 합계 = 우혜림 외 부평 직원 당월수당 합계.":"지점장 급여 = 우혜림이 받는 가산 수수료(김성윤·윤지환 제외 순매출 2.5% + 부평 파견 인원 5%). 직원 급여 합계 = 가산 직원 당월수당 합계(김성윤·윤지환 제외)."} 부평·가산 지점장 급여를 더하면 우혜림 수당 전체예요. 지점 매출(총원장) = 총원장에 잡힌 그 지점 인투 소속 인원 매출 합계${isG?"(김성윤·윤지환 제외)":""}. 26년 11월분 총원장은 아직 없어요.</div>${scen(o.name)}`;
+  } else {
+  h+=`<div class="sec-head"><h3>월 지출 총액</h3></div>
+  <div class="tbl-wrap"><table><thead><tr><th>월</th><th>지출 총액</th></tr></thead><tbody>
+  ${M.map(m=>`<tr><td>${lab(m)}</td><td><b>${won(m.total)}</b></td></tr>`).join("")}
+  ${M.length>1?`<tr class="tot"><td>합계</td><td>${won(tot)}</td></tr>`:""}</tbody></table></div>`;
+  }
+  const nov=M.find(m=>m.items);
+  if(nov) h+=`<details class="items"><summary>26년 11월 지출 내역 (${nov.items.length}건)</summary><div class="tbl-wrap"><table><thead><tr><th class="l">항목</th><th>분류</th><th>금액</th><th class="l">메모</th></tr></thead><tbody>
+    ${nov.items.map(i=>`<tr><td class="l">${esc(i.n)}</td><td class="mut">${i.c==="지출증빙"?"시제":i.c}</td><td>${won(i.v)}</td><td class="nt">${i.note?`<span class="pv" style="margin:0">${esc(i.note)}</span>`:""}</td></tr>`).join("")}
+    <tr class="tot"><td>합계</td><td></td><td>${won(nov.total)}</td><td></td></tr></tbody></table></div>
+    <div class="note">파인더·메이킷위드 11월 자료는 '인투에듀가 먼저 내고 각 회사에서 돌려받을 비용' 내역이에요. 그 회사가 직접 낸 비용은 들어 있지 않아요.</div></details>`;
+  $("#p-mon").innerHTML=h; bindTips($("#p-mon"));
+  document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{curO=+b.dataset.o;renderMon()});
+}
+
+/* ---------- 자료 범위 ---------- */
+function renderCov(){
+  const yms=[...Array(11)].map((_,i)=>`2026-${String(i+1).padStart(2,"0")}`);
+  const cell=(ok)=>"<td>"+(ok==="p"?'<span class="p">△</span>':ok?'<span class="y">✓</span>':'<span class="n">–</span>')+"</td>";
+  let h=`<div class="ans"><h3>이 자료로 사무실별 총 지출을 다 알 수 있나?</h3>
+  <ul>
+    <li><b>고정비(임대료·렌탈·청소)는 6곳 모두 나와요.</b> 26년 11월 기준 렌탈 현황에 다 있어요.</li>
+    <li><b>매달 바뀌는 비용까지 포함한 실제 지출은 일부만 있어요.</b> 부평은 26.1~26.10, 가산은 26.1~26.11, 파인더 마포(상암)는 26.3~26.11까지예요. 루원·부천·수원은 26년 11월 한 달뿐이에요.</li>
+    <li><b>빠져 있는 것</b>
+      <ul>
+        <li>부평 26년 11월 지출</li>
+        <li>루원·부천·수원의 10월 이전 지출</li>
+        <li>파인더·메이킷위드가 직접 낸 비용 (받은 11월 파일은 인투가 대신 낸 비용만 있음)</li>
+        <li>파인더·메이킷위드 쪽 급여 총액</li>
+        <li>인투 5명의 12월 15일 급여 (11월 매출분)</li>
+      </ul></li>
+    <li>사무실별 총 지출을 1~11월로 맞추려면 <b>메이킷위드·파인더의 26.1~26.10 월별 지출내역(지금 받은 11월 양식과 같은 것)</b>과 <b>26년 11월 총원장</b>이 더 필요해요.</li>
+  </ul></div>
+  <div class="sec-head"><h3>사무실 월지출 자료</h3><span class="lead">✓ 있음 · △ 일부 항목 비어 있음 · – 없음</span></div>
+  <div class="tbl-wrap"><table class="cov"><thead><tr><th>사무실</th>${yms.map(y=>`<th style="text-align:center">${ymL(y).replace("월","")}</th>`).join("")}</tr></thead><tbody>
+  ${D.offices.map(o=>`<tr><td><b>${o.name}</b></td>${yms.map(y=>cell(o.name==="파인더 마포(상암)"&&y==="2026-03"?"p":o.months.some(m=>m.ym===y))).join("")}</tr>`).join("")}
+  </tbody></table></div>
+  <div class="sec-head"><h3>사람별 자료</h3><span class="lead">방문장 / 매출 / 수당 · △ = 잠정·대체 기준</span></div>
+  <div class="tbl-wrap"><table class="cov"><thead><tr><th>이름</th><th style="text-align:center">구분</th>${yms.map(y=>`<th style="text-align:center">${ymL(y).replace("월","")}</th>`).join("")}</tr></thead><tbody>
+  ${D.people.map(p=>[["방문장","v"],["매출","s"],["수당","pay"]].map(([lab,k],j)=>`<tr><td>${j?"":`<b>${p.name}</b>`}</td><td class="mut" style="text-align:center">${lab}</td>${p.rows.map(r=>cell(r[k]==null?false:(k==="s"&&r.prov?"p":true))).join("")}</tr>`).join("")).join("")}
+  </tbody></table></div>
+  <div class="sec-head"><h3>출처</h3></div>
+  <div class="card pad src">
+    · 방문장: 데일리_실적 '방문입력' 탭 (담당자·월별 방문장수)<br>
+    · 인투 5명 매출·순매출·수당, 부평·가산·마포 월지출: 26년 1월~10월 총원장기준 지점별 지출 및 급여 내역<br>
+    · 김성윤·박건휘 매출·수당·실지급: 각자 26년 1-12월 사업소득 급여내역 (상세 명세서 기준)<br>
+    · 김원득 순매출·수당·실지급: 김원득 2026년 1~11월 근무분 순매출·급여 내역 (파인더 명세서) · 총매출은 데일리_실적 월 요약<br>
+    · 인투 4명의 11월 잠정 매출: 데일리_실적 total_2026-11<br>
+    · 사무실 고정비: 26년 11월 기준 사무실별 렌탈 현황 (김사라)<br>
+    · 26년 11월 파인더·메이킷위드 지출: 파인더 26년 11월 인투 지출내역, 메이킷위드 26년 11월분 인투 지출내역
+  </div>`;
+  $("#p-cov").innerHTML=h;
+}
+
+/* ---------- tabs ---------- */
+const R={sum:renderSum,per:renderPer,br:renderBR,cov:renderCov};
+function go(t){document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  document.querySelectorAll(".pane").forEach(s=>s.classList.toggle("on",s.id==="p-"+t));R[t]();scrollTo({top:0,behavior:"instant"in window?"instant":"auto"});}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>go(b.dataset.t));
+renderSum();
+let rzT;addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>{const t=document.querySelector("#tabs button.on").dataset.t;R[t]()},200)});
+$("#foot").innerHTML="자료 기준일 2026.12.14 · 정리용 내부 보고자료";
+</script>
+</body>
+</html>
