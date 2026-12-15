@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>토스애즈 테스트 집행 제안 보고</title>
+<meta name="claude:search" content="토스애즈 미팅 팔로업을 경영진 보고용으로 정리한 한 페이지 보고서입니다. 무상 크레딧, 커스텀 세그먼트, 오늘의 딜 노출 등 제안받은 혜택을 앞에 두고 테스트 일정, 판단 지표, 결정할 사항, 확인이 필요한 사항을 차례로 읽습니다. 흰 바탕에 파란 강조색을 쓴 문서형 화면입니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* 문서형 한 단 보고서. 맨 위에 혜택 3칸, 아래로 근거 → 테스트 설계 → 결정 → 확인 필요 순 */
+:root{--bg:#F5F7FA;--card:#FFFFFF;--ink:#131A26;--sub:#56627A;--line:#DCE2EC;--acc:#1957D6;--acc-soft:#E8EFFD;--ok:#0B7A53;--ok-soft:#E3F4EC;--warn:#9A5B00;--warn-soft:#FCF1DC;
+ --f:"Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0E131C;--card:#171E2A;--ink:#E9EEF6;--sub:#9BA8BF;--line:#2A3445;--acc:#7EA6FF;--acc-soft:#1B2A4A;--ok:#5BD3A4;--ok-soft:#12362B;--warn:#F0B95A;--warn-soft:#3A2C10}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0E131C;--card:#171E2A;--ink:#E9EEF6;--sub:#9BA8BF;--line:#2A3445;--acc:#7EA6FF;--acc-soft:#1B2A4A;--ok:#5BD3A4;--ok-soft:#12362B;--warn:#F0B95A;--warn-soft:#3A2C10}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.65;word-break:keep-all}
+main{max-width:860px;margin:0 auto;padding:36px 20px 72px;display:flex;flex-direction:column;gap:22px}
+h1,h2,h3{margin:0;text-wrap:balance;line-height:1.3}h2{font-size:19px;font-weight:700}p{margin:0}
+a{color:var(--acc)}a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+.chip{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.c-ok{background:var(--ok-soft);color:var(--ok)}.c-warn{background:var(--warn-soft);color:var(--warn)}.c-acc{background:var(--acc-soft);color:var(--acc)}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<!--ssr-mobile--><meta name="robots" content="noindex,nofollow,noarchive"><style>@media(max-width:900px){html{-webkit-text-size-adjust:100%}
+img,video,svg{max-width:100%;height:auto}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+pre,code{white-space:pre-wrap;word-break:break-all}}</style></head>
+<body>
+<main>
+
+<style>
+.top .eyebrow{font-size:13px;font-weight:700;color:var(--acc);letter-spacing:.02em}
+.top h1{font-size:30px;font-weight:800;margin-top:6px}
+.top .meta{margin-top:10px;color:var(--sub);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 16px}
+.lead{margin-top:18px;font-size:17px;max-width:62ch}
+.lead b{color:var(--acc)}
+</style>
+<header class="top">
+  <div class="eyebrow">신규 광고 매체 검토 보고</div>
+  <h1>토스애즈 테스트 집행 제안</h1>
+  <div class="meta">
+    <span>미팅 2026년 12월 10일(목) 16시</span>
+    <span>회의록 수신 12월 14일(월)</span>
+    <span>상대 토스 Ads Biz팀 안재성 매니저</span>
+    <span>보고 신상준</span>
+  </div>
+  <p class="lead">토스가 신규 광고 상품의 테스트 광고주로 인투에듀를 제안했습니다. 핵심은 <b>광고비 크레딧 총 1,000만 원 이상을 무상으로 지원</b>받아, 초기 예산 부담 없이 리드 수집 성과를 확인할 수 있다는 점입니다.</p>
+</header>
+
+<style>
+.ben{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.ben .b{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.ben .b.main{border:2px solid var(--acc)}
+.ben .k{font-size:13.5px;font-weight:700;color:var(--sub)}
+.ben .v{font-size:27px;font-weight:800;line-height:1.2}
+.ben .b.main .v{color:var(--acc)}
+.ben .d{font-size:14.5px;color:var(--sub);flex:1}
+@media (max-width:720px){.ben{grid-template-columns:1fr}}
+</style>
+<section class="ben" aria-label="제안받은 혜택">
+  <div class="b main">
+    <div class="k">혜택 1 · 잠재고객 모으기 캠페인</div>
+    <div class="v num">1,000만 원 이상<br>무상 지원</div>
+    <div class="d">사업자별 500만 원씩 크레딧으로 지급합니다. 아라온스쿨과 쌤이다는 사업자가 달라 각각 받는 구조입니다.</div>
+    <div><span class="chip c-warn">사업자별 지급은 토스 내부 검토 중</span></div>
+  </div>
+  <div class="b">
+    <div class="k">혜택 2 · 트래픽 캠페인</div>
+    <div class="v">커스텀 세그먼트<br>제공</div>
+    <div class="d">우리가 원하는 상세 타깃 그룹에만 광고를 노출하는 기능입니다. 토스가 세그먼트를 만들어 계정에 연결합니다.</div>
+    <div><span class="chip c-acc">조건 · 월 1,000만 원 이상 집행</span></div>
+  </div>
+  <div class="b">
+    <div class="k">혜택 3 · 추가 제안</div>
+    <div class="v">오늘의 딜<br>무상 노출</div>
+    <div class="d">토스 홈 화면 「오늘의 딜」의 메가딜과 카테고리 딜에 무상으로 노출하는 방안입니다.</div>
+    <div><span class="chip c-warn">토스가 검토 가능하다고 한 단계</span></div>
+  </div>
+</section>
+
+<style>
+.cost{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0;overflow:hidden}
+.cost>div{padding:20px 24px}
+.cost>div+div{border-left:1px solid var(--line)}
+.cost .t{font-size:13.5px;font-weight:700;color:var(--sub)}
+.cost .big{font-size:22px;font-weight:800;margin:4px 0 6px}
+.cost .free .big{color:var(--ok)}
+.cost p{font-size:14.5px;color:var(--sub)}
+@media (max-width:720px){.cost{grid-template-columns:1fr}.cost>div+div{border-left:0;border-top:1px solid var(--line)}}
+</style>
+<section class="card cost" aria-label="우리 부담">
+  <div class="free">
+    <div class="t">잠재고객 모으기 캠페인</div>
+    <div class="big">크레딧 범위 안에서는 우리 부담 없음</div>
+    <p>지원받은 크레딧으로 집행합니다. 리드 수집 규모와 실제 전환 여부를 측정합니다.</p>
+  </div>
+  <div>
+    <div class="t">트래픽 캠페인</div>
+    <div class="big num">월 1,000만 원 이상 자비 집행</div>
+    <p>커스텀 세그먼트를 쓰려면 필요한 조건입니다. 무상 지원 대상이 아닙니다.</p>
+  </div>
+</section>
+
+<style>
+.why ul{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:12px}
+.why li{display:grid;grid-template-columns:132px 1fr;gap:14px;font-size:15.5px}
+.why li b{color:var(--sub);font-weight:700;font-size:14.5px}
+@media (max-width:560px){.why li{grid-template-columns:1fr;gap:2px}}
+</style>
+<section class="card why">
+  <h2>토스애즈가 우리 상품과 맞는 지점</h2>
+  <ul>
+    <li><b>사용자 연령</b><span>20~50대에 고르게 분포합니다. 우리 결제자인 학부모(30대 후반~50대 여성)가 이 범위에 들어갑니다.</span></li>
+    <li><b>타기팅</b><span>토스 자체 데이터, 마이데이터(결제·소비 기반), 토스 앱 기능 이용 이력의 세 축을 씁니다. 지금은 자동 타기팅인 「오토타겟팅」을 권장받았습니다.</span></li>
+    <li><b>소재</b><span>문구·이미지·영상 배너를 모두 쓸 수 있습니다. 메타에서 성과가 좋았던 직접 제작 영상을 그대로 중심에 둘 계획입니다.</span></li>
+    <li><b>공감대</b><span>교육 상품은 결제자(학부모)와 소비자(학생)가 달라, 결제자 대상 소재와 타깃 설정이 중요하다는 데 양측이 의견을 같이했습니다.</span></li>
+  </ul>
+</section>
+
+<style>
+.plan table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15.5px}
+.plan th,.plan td{text-align:left;padding:11px 0;border-top:1px solid var(--line);vertical-align:top}
+.plan th{width:132px;color:var(--sub);font-weight:700;font-size:14.5px;padding-right:14px}
+.plan tr:first-child th,.plan tr:first-child td{border-top:0}
+</style>
+<section class="card plan">
+  <h2>테스트 설계 (미팅 합의 내용)</h2>
+  <table>
+    <tr><th>시작 시점</th><td>12월 중순 이후, 늦어도 1월 초</td></tr>
+    <tr><th>관찰 기간</th><td>최소 2~3개월(한 분기)</td></tr>
+    <tr><th>판단 지표</th><td>잠재고객 캠페인은 DB 규모와 전환율, 트래픽 캠페인은 신규 유저 유입 규모와 성향</td></tr>
+    <tr><th>예산 범위</th><td class="num">효율에 따라 500만~5,000만 원 사이에서 조정</td></tr>
+    <tr><th>중단 조건</th><td>3개월 뒤 효율이 안 나오면 중단할 수 있다고 미리 전달했습니다.</td></tr>
+    <tr><th>마무리</th><td>12월~1월 테스트 뒤 양측이 성과 정리 미팅을 합니다.</td></tr>
+  </table>
+</section>
+
+<style>
+.dec ol{margin:14px 0 0;padding:0;list-style:none;counter-reset:d;display:grid;gap:14px}
+.dec li{counter-increment:d;display:grid;grid-template-columns:30px 1fr;gap:12px;font-size:15.5px}
+.dec li::before{content:counter(d);width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}
+.dec li b{display:block;font-size:16.5px}
+.dec .note{margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--acc-soft);font-size:14.5px}
+</style>
+<section class="card dec">
+  <h2>결정이 필요한 사항</h2>
+  <ol>
+    <li><div><b>잠재고객 모으기 캠페인(무상 크레딧) 집행 여부</b>승인되면 토스 애즈 회원가입과 광고 소재 준비를 시작합니다.</div></li>
+    <li><div><b>트래픽 캠페인(월 1,000만 원 이상) 집행 여부와 시점</b>커스텀 세그먼트가 필요한지, 무상 캠페인 결과를 본 뒤 정할지 판단이 필요합니다.</div></li>
+    <li><div><b>브랜드별 진행 범위</b>아라온스쿨과 쌤이다를 함께 시작할지, 한 브랜드부터 할지 정합니다. 예산과 사업자가 따로입니다.</div></li>
+  </ol>
+  <p class="note"><b>검토안</b> · 무상 크레딧 캠페인을 먼저 집행해 리드 단가와 전환율을 확인하고, 그 결과로 트래픽 캠페인 집행을 판단하는 순서가 비용 위험이 가장 작습니다.</p>
+</section>
+
+<style>
+.act .scroll{overflow-x:auto;margin-top:12px}
+.act table{width:100%;border-collapse:collapse;font-size:15.5px;min-width:460px}
+.act th,.act td{text-align:left;padding:11px 12px 11px 0;border-top:1px solid var(--line);vertical-align:top}
+.act thead th{border-top:0;color:var(--sub);font-size:13.5px}
+.act td:first-child{white-space:nowrap;font-weight:700}
+</style>
+<section class="card act">
+  <h2>다음 할 일</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>담당</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td>토스</td><td>미팅 내용을 반영한 팔로업 제안 전달 (트래픽·잠재고객 캠페인 두 갈래, 소재 가이드, 프로모션 리워드 포함)</td></tr>
+      <tr><td>인투에듀</td><td>제안 검토 후 회신, 집행 의사 결정</td></tr>
+      <tr><td>인투에듀</td><td>토스 애즈 회원가입, 광고 소재 준비</td></tr>
+      <tr><td>토스</td><td>커스텀 세그먼트 생성과 연결, 광고 계정에 크레딧 지급</td></tr>
+      <tr><td>양측</td><td>12월~1월 테스트 진행 후 성과 정리 미팅</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<style>
+.chk ul{margin:12px 0 0;padding-left:20px;display:grid;gap:8px;font-size:15.5px}
+.chk{border-color:var(--warn)}
+.chk h2{color:var(--warn)}
+</style>
+<section class="card chk">
+  <h2>집행 전에 토스에 확인할 것</h2>
+  <ul>
+    <li>크레딧을 사업자별로 각각 주는 방안이 확정됐는지. 회의록에는 「내부 검토 예정」으로 적혀 있습니다.</li>
+    <li>크레딧의 사용 기한과 소진 조건. 회의록에 없습니다.</li>
+    <li>「오늘의 딜」 무상 노출이 실제로 가능한지와 노출 조건. 지금은 검토 가능하다는 단계입니다.</li>
+    <li>크레딧을 다 쓴 뒤 자동으로 유료 과금으로 넘어가는지.</li>
+  </ul>
+</section>
+
+<style>
+.ref{font-size:14.5px;color:var(--sub)}
+.ref h2{font-size:16px;color:var(--ink)}
+.ref dl{margin:12px 0 0;display:grid;grid-template-columns:132px 1fr;gap:8px 14px}
+.ref dt{font-weight:700}.ref dd{margin:0}
+.ref .links{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 18px}
+.ref .foot{margin-top:14px;font-size:13.5px}
+@media (max-width:560px){.ref dl{grid-template-columns:1fr;gap:2px}.ref dd{margin-bottom:8px}}
+</style>
+<section class="card ref">
+  <h2>참고 · 미팅에서 공유한 당사 현황 (회의록 기재 그대로)</h2>
+  <dl>
+    <dt>메타</dt><dd>주력 채널. 월 약 5,000만 원 집행, 통합 ROAS 약 5, CPL 대략 3만 원 이하(일부 소재·캠페인은 5만 원 초과).</dd>
+    <dt>카카오 모먼트</dt><dd>소재 약 20종, 예산 약 4,000만 원으로 테스트. ROAS와 CAC가 메타의 절반에 못 미쳐 유의미한 효과가 없었음.</dd>
+    <dt>네이버·카카오</dt><dd>약 4개월 관찰 후 중단. 네이버는 혜택형 소재, 당근은 로컬 기반이라 상품과 맞지 않았다는 평가.</dd>
+    <dt>성과 요인</dt><dd>AI 느낌이 없는 직접 제작 영상. 교육 상품은 신뢰 형성이 중요해 영상이 잘 맞음.</dd>
+  </dl>
+  <p class="foot">위 수치는 미팅에서 구두로 전한 내용을 토스가 정리한 값입니다. 내부 확정 실적과 다를 수 있어 대외 자료에는 쓰지 않습니다.</p>
+  <div class="links">
+    <a href="https://toss-ads.gitbook.io/guide/a-d/lead-generation/banner-guide">잠재고객 모으기 소재 가이드</a>
+    <a href="https://toss-ads.gitbook.io/guide/a-d/lead-generation/url">잠재고객 모으기 URL 가이드</a>
+    <a href="https://toss-ads.gitbook.io/guide/a-d/website-visit/banner-guide">방문 유도(트래픽) 소재 가이드</a>
+  </div>
+</section>
+
+</main>
+</body>
+</html>
