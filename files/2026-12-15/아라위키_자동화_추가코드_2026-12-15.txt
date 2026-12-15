@@ -5,7 +5,7 @@
 1. 메타 시트 빈칸 정리 — 기간 확장 (적용 완료)
 ==================================================
 맨 아래에 붙임. 기본 reconcileMetaLeads 는 최근 14일만 보므로,
-그보다 오래된 빈칸(예: 10/28 김서빈)은 이 함수로 정리.
+그보다 오래된 빈칸(예: 10월 말 신청 건)은 이 함수로 정리.
 먼저 _DryRun 으로 '누락' / '이미 노션에 있음' 건수 확인 후 실행.
 '누락' 건은 실제 실행 시 원래 신청일로 노션에 들어가고 자동 배정·슬랙 알림까지 됨(알림톡은 안 나감).
 
@@ -30,7 +30,7 @@ reconcile 이 특정 리드를 못 잡을 때, 그 행이 왜 빠지는지
 (탭 목록 / 날짜 / 14일 범위 / DONE 칸 위치) 한 줄로 보여줌. TARGET 만 바꿔서 실행.
 
 function debugFindLead() {
-  var TARGET = '김서빈';
+  var TARGET = '찾을 이름';
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var cfgNames = SHEET_CONFIGS.map(function(c){ return c.name; });
   var since = new Date(); since.setDate(since.getDate() - META_RECON_DAYS);
