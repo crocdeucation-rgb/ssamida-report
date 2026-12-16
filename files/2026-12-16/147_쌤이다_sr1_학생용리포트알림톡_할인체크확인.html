@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>147. 쌤이다 12/16 sr1 · 할인 체크 확인</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"><style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#F4F5EF;color:#171A14;font:16px/1.75 Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:40px 22px 80px}
+h1{font-size:26px;line-height:1.35;letter-spacing:-.02em;margin:0 0 18px;font-weight:800}
+h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-top:1px solid #D9DCCF;font-weight:800}
+h3{font-size:17px;margin:26px 0 8px;font-weight:700}
+p,li{font-size:15.5px}
+a{color:#4E6A0A;word-break:break-all}
+code{background:#E8EADF;border-radius:4px;padding:1px 5px;font:13.5px/1.5 ui-monospace,Consolas,monospace}
+pre{background:#1D2118;color:#E9EDDC;border-radius:10px;padding:14px;overflow-x:auto}pre code{background:none;color:inherit;padding:0}
+.tw{overflow-x:auto;margin:12px 0;border:1px solid #D9DCCF;border-radius:10px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
+th,td{padding:9px 12px;border-bottom:1px solid #E6E8DD;text-align:left;vertical-align:top}
+th{background:#EEF0E6;font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid #9DB23A;background:#fff}
+li.todo{list-style:none;margin-left:-18px}
+hr{border:0;border-top:1px solid #D9DCCF;margin:28px 0}
+@media(max-width:560px){main{padding:24px 14px 60px}h1{font-size:21px}h2{font-size:18px}}
+</style><style>#nl1{position:fixed;right:10px;top:8px;z-index:99;font:800 12px/1 Pretendard,sans-serif;color:#fff;background:#D92D2D;border-radius:99px;padding:7px 12px}#nl2{position:fixed;right:10px;bottom:10px;z-index:99;font:800 11.5px/1 Pretendard,sans-serif;color:#E0261E;background:rgba(255,255,255,.97);border:1.5px solid #E0261E;border-radius:99px;padding:6px 12px;max-width:calc(100vw - 20px)}main{padding-top:52px!important}@media print{#nl1,#nl2{position:fixed}}</style><!--ssr-mobile--><style>@media(max-width:900px){html{-webkit-text-size-adjust:100%}
+img,video,svg{max-width:100%;height:auto}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+pre,code{white-space:pre-wrap;word-break:break-all}}</style></head><body><div id="nl1">외부유출 금지 · 사내용</div><div id="nl2">외부 유출 시 민·형사상 책임을 지게 됩니다.</div><main><h1>147. 쌤이다 12월 16일 — sr1(학생용 리포트 알림톡) · 할인 체크 확인 · 결제 안내 재발송</h1>
+<h2>1. 패치 sr1 — 학생용 리포트 알림톡이 학부모용 발송 직후 중단되던 것</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>항목</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>증상</td>
+<td>무료수업 215(12/16 20:30 수업) 「무료 수업 리포트(학생)」가 어드민에 「발송 실패·중단」. 학부모용은 도착</td>
+</tr>
+<tr>
+<td>서버 기록</td>
+<td>대기 51045(33번) <code>BLOCKED / APPROVED_REPORT_OR_CHECKOUT_CONTEXT_REQUIRED</code> (21:26:13). 리포트 기록: 51039·51041 REVIEWED(ADMIN) → 51050 SENT(SYSTEM) 21:26:13</td>
+</tr>
+<tr>
+<td>원인</td>
+<td>학부모용(25번)이 나가면 워커가 <code>FREE_TRIAL_REPORT_V2</code>에 SENT(SYSTEM)를 남긴다. 학생용(33번)은 발송 직전 원본을 다시 읽는데, 원본 조회가 「마지막 기록 = REVIEWED(ADMIN)」을 요구해 0건 → 중단</td>
+</tr>
+<tr>
+<td>왜 처음</td>
+<td>학생용 짝은 학생 번호가 있고 학부모 번호와 다를 때만 대기열에 들어간다. 12/10 이후 무료수업 208·209·214·210은 학생용이 대기열에 없었고, 215가 첫 시도</td>
+</tr>
+<tr>
+<td>수정</td>
+<td><code>staff/ssamida_bizgo/parent_report_sources.py</code>: <code>parent_report_source(..., student=False)</code> 추가. 학생용 확인일 때 SENT(SYSTEM) 기록을 건너뜀(무료 수업 리포트 + 성장 리포트 조회 둘 다). <code>bizgo_events.py</code> <code>source()</code>: 학생용 템플릿이면 <code>student=True</code>로 호출</td>
+</tr>
+<tr>
+<td>안 바꾼 것</td>
+<td>학부모용(25·7) 판단, 발송 순서, 대기열 규칙</td>
+</tr>
+<tr>
+<td>적용</td>
+<td>12/16 22:51 서버 적용. 부분 수정 5곳, 일치 5/5, py_compile 통과. sha <code>8b9e2d2f…</code>(parent_report_sources) · <code>4ade2bb9…</code>(bizgo_events) 로컬과 일치</td>
+</tr>
+<tr>
+<td>로컬</td>
+<td><code>ssamida_patch_sr1.zip</code>, <code>_build_sr1</code>, staff 깃 커밋 <code>6ca2044</code> (staging 깃은 변경 없음)</td>
+</tr>
+<tr>
+<td>재시작</td>
+<td>불필요. 알림톡 워커는 예약작업으로 1분마다 새로 뜬다</td>
+</tr>
+<tr>
+<td>재발송</td>
+<td>22:53 학생용(33번)만 수동으로 대기열에 넣음(대기 51112) → 22:54:13 <code>ACCEPTED</code>. 학부모에게는 재발송 없음</td>
+</tr>
+</tbody>
+</table></div>
+<p>확인 못 한 것
+- 51112의 최종 도착(DELIVERED) 여부 — 접수까지만 확인.
+- 성장 리포트 학생용(37번)은 같은 방식으로 고쳤으나 실제 발송으로 확인되지 않음.</p>
+<p>함정 기록
+- 이 두 파일은 모든 알림톡이 지나간다. 부분 수정(edits) 방식은 apply.ps1이 서버에서 py_compile을 하지 않으므로, 적용 명령 뒤에 py_compile을 붙여 확인한다.
+- 서버 <code>SELECT SYSDATETIME()</code>은 pyodbc에서 문자열로 온다. <code>enqueue_one</code>에 넘기기 전에 datetime으로 바꾼다(첫 재발송 명령이 이걸로 실패, 기록 전 중단이라 영향 없음).
+- 수동 재발송은 워커와 같은 잠금(<code>SSAMIDA_WEB_PUSH_WORKER</code>)을 잡고 <code>enqueue_one(cn,'33','TRIAL',&lt;free_class_id&gt;,'STUDENT',&lt;recipient_id&gt;,now,None,True)</code>.
+- 학생 카드에 학생용만 다시 보내는 버튼은 없다. 「리포트 검수」 재발송은 학부모에게도 다시 간다.</p>
+<h2>2. 할인 체크 — 코드 확인 결과 (패치 없음)</h2>
+<ul>
+<li>상담 확정 요약 카드는 저장된 사유를 그대로 보여 준다.</li>
+<li>「변경」으로 수정 화면을 열면 할인 체크박스는 저장 값을 읽지 않는다. 결제 이력이 없고 직접등록·사업부 방문이 아니면 항상 체크된 채 열린다(<code>free-regular.js</code> 101행 <code>data-rg-firstdc</code>).</li>
+<li>그 상태로 저장하면 할인 적용으로 바뀐다(결제 금액 2만원 차이).</li>
+<li>화면이 체크를 스스로 끄는 코드는 없다. 「첫 결제 할인 미적용 (운영자 해제)」로 저장된 건(12/15 대기 #208·#209·#214)은 사람이 체크를 끄고 저장한 것.</li>
+<li>실제 화면으로는 확인하지 않음(코드 기준). 저장 값대로 열리게 하는 패치는 미작성 — 운영팀이 3건을 일부러 껐는지 확인 후 결정.</li>
+</ul>
+<h2>3. 결제 안내 다시 보내기 — 코드 확인 결과</h2>
+<ul>
+<li>「결제 안내 다시 보내기」는 알림톡 26번을 새로 보내고, 결제 링크를 새로 발급한다. 만료는 발송 시각 + 24시간(<code>bizgo_events.py public_links</code>, kind=payment).</li>
+<li>알림톡의 결제기한 문구도 발송 시각 + 24시간.</li>
+<li>이전 링크는 만료 후 「결제 안내 시간이 지났어요」(410) 화면.</li>
+<li>금액은 저장된 상담 확정 내용 기준. 다시 보내도 바뀌지 않는다.</li>
+<li>주의: 수정 화면에서 「상담 확정 내용 확인」을 누르면 2번 문제로 금액이 바뀔 수 있다. 재발송만 할 때는 오른쪽 버튼만.</li>
+</ul>
+<h2>4. 12/15 총괄보고 (ssamida-report)</h2>
+<ul>
+<li>12/15 보고 게시. 제출 3명(신상준·김상현·안준섭), 미제출 4명.</li>
+<li>첨부 문서 5건 글꼴을 보고서와 같은 Pretendard로 통일. 숙제 점검 보고서는 개인정보를 가린 사본으로 첨부(깨졌던 화면 이미지 복구).</li>
+<li>리더보드 <code>Code.gs</code> 최종본(12/16 새벽 반영)으로 첨부 교체. 최종본은 형제·소개 건도 오더 건수에 포함 — 의도 여부 미확인.</li>
+</ul>
+<h2>5. 남은 일</h2>
+<ul>
+<li class="todo">☐ 51112 도착 확인, 성장 리포트 학생용 첫 발송 확인</li>
+<li class="todo">☐ 할인 체크: 운영팀에 3건 해제 의도 확인 → 저장 값대로 열리게 하는 패치 여부 결정</li>
+<li class="todo">☐ 학생 카드 「학생용만 다시 보내기」 버튼 필요 여부</li>
+<li class="todo">☐ 리더보드 오더 건수의 형제·소개 건 포함 여부</li>
+<li class="todo">☐ 12/15에서 넘어온 것: 「준비 완료」 버튼 이름, 수동 금액 결제 3종 결정 5건, 패치 틀 브리지 자동 재시작 실행 확인, 로컬 결제 폴더 서버본 동기화</li>
+</ul></main></body></html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>147. 통합 리더보드 12/16 작업</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"><style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#F4F5EF;color:#171A14;font:16px/1.75 Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:40px 22px 80px}
+h1{font-size:26px;line-height:1.35;letter-spacing:-.02em;margin:0 0 18px;font-weight:800}
+h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-top:1px solid #D9DCCF;font-weight:800}
+h3{font-size:17px;margin:26px 0 8px;font-weight:700}
+p,li{font-size:15.5px}
+a{color:#4E6A0A;word-break:break-all}
+code{background:#E8EADF;border-radius:4px;padding:1px 5px;font:13.5px/1.5 ui-monospace,Consolas,monospace}
+pre{background:#1D2118;color:#E9EDDC;border-radius:10px;padding:14px;overflow-x:auto}pre code{background:none;color:inherit;padding:0}
+.tw{overflow-x:auto;margin:12px 0;border:1px solid #D9DCCF;border-radius:10px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
+th,td{padding:9px 12px;border-bottom:1px solid #E6E8DD;text-align:left;vertical-align:top}
+th{background:#EEF0E6;font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid #9DB23A;background:#fff}
+li.todo{list-style:none;margin-left:-18px}
+hr{border:0;border-top:1px solid #D9DCCF;margin:28px 0}
+@media(max-width:560px){main{padding:24px 14px 60px}h1{font-size:21px}h2{font-size:18px}}
+</style><style>#nl1{position:fixed;right:10px;top:8px;z-index:99;font:800 12px/1 Pretendard,sans-serif;color:#fff;background:#D92D2D;border-radius:99px;padding:7px 12px}#nl2{position:fixed;right:10px;bottom:10px;z-index:99;font:800 11.5px/1 Pretendard,sans-serif;color:#E0261E;background:rgba(255,255,255,.97);border:1.5px solid #E0261E;border-radius:99px;padding:6px 12px;max-width:calc(100vw - 20px)}main{padding-top:52px!important}@media print{#nl1,#nl2{position:fixed}}</style><!--ssr-mobile--><style>@media(max-width:900px){html{-webkit-text-size-adjust:100%}
+img,video,svg{max-width:100%;height:auto}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+pre,code{white-space:pre-wrap;word-break:break-all}}</style></head><body><div id="nl1">외부유출 금지 · 사내용</div><div id="nl2">외부 유출 시 민·형사상 책임을 지게 됩니다.</div><main><h1>147. 통합 리더보드 — 서경윤 오더 수 · 강사 카드 담당 수 · 서버 sp8 (2026-12-16)</h1>
+<p>이 세션(대쉬보드 GAS·리더보드·쌤이다 서버) 12/16 작업만 정리. 다른 세션 작업 제외.</p>
+<h2>1. 한 일</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>작업</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>서경윤 오더 수 적게 잡힘 원인</td>
+<td><code>Code.gs</code> 기존 오더 = 노션 상태 「오더」 + 결제일 이번 달(683줄). 결제일 빈 건·상태 미변경 건이 빠짐. <code>team.html</code>도 요약 시트 「이번달 오더」 열을 그대로 읽고, 수수료 = 오더 × 등수별 건당이라 수수료도 적게 나옴</td>
+</tr>
+<tr>
+<td>2</td>
+<td>오더 수 원장 기준으로 변경</td>
+<td><code>Code.gs</code> 교체본(12/16 01:54 전달) — 원장 order 줄 수로 덮어씀(1046~1053줄). 요약 시트 열이 바뀌어 team.html·리더보드·대시보드 같이 맞춰짐. <strong>적용·확인은 사용자 몫(미확인)</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td>주예성 쌤 사진 등록</td>
+<td>image <code>fd7462a</code>, ssamida-report <code>3303fcb</code>. 사진 등록 20/20</td>
+</tr>
+<tr>
+<td>4</td>
+<td>리더보드 로컬 원본 동기화</td>
+<td>로컬 원본이 오래돼 다시 빌드하면 다른 세션 커밋(김원득 12월부터 표시 <code>OFF_ROSTER_SPAN</code>, 모바일 탭 스크롤)이 지워질 뻔함 → app2.js·mobile.js를 레포 최신으로 맞춤</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>ssamida_dash.gs</code> 교체본</td>
+<td>어드민 응답의 <code>teachers</code>를 넘김. 19:30 전체 수집 + 5분 갱신(<code>teachersJson</code>) 둘 다. 트리거 추가 없음</td>
+</tr>
+<tr>
+<td>6</td>
+<td>서버 sp8</td>
+<td><code>api/ssamida_dash.asp</code>에 <code>teachers</code> 추가. staging <code>3ecff59</code>, sha <code>c408b0cd…</code>. <strong>12:22 서버 적용 완료</strong>(부분 수정 3/3, 403 정상)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>리더보드 강사 카드 실데이터화</td>
+<td>image <code>0048ca5</code>, ssamida-report <code>ae47cf1</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>연결 확인</td>
+<td><code>ssamidaPushLeads</code> 로그 「쌤 담당 반영」 (12:24)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>2. sp8 <code>teachers</code> 정의</h2>
+<ul>
+<li>담당 n = 배정 ACTIVE 회원 수(회원 단위, 같은 쌤 과목 여럿이어도 1명). 삭제·테스트 회원 제외</li>
+<li>ara = 아라온 연계(<code>signup_source=ARAON</code>, 회원 목록 화면과 같은 기준), visit = 바로 등록(<code>VISIT</code>)</li>
+<li>강조: 강점 태그 · 전형 · 대학 · 학과 · 학번(운영진이 공개 끈 항목은 null) · 경력 첫 줄(쌤이 숨긴 줄 제외) · 성적 상승 사례 첫 줄 · 지도 학생 수</li>
+<li>이 조회가 실패해도 리드·일정·결제는 그대로. 그때는 teachers=null, teachersErr에 사유</li>
+</ul>
+<h2>3. 강사 카드 표시</h2>
+<ul>
+<li>「담당 N명」, 아라온 연계 있으면 「(쌤이다 a · 아라온 연계 b)」</li>
+<li>칩: 전형 · NN학번 · 지도 N명+ · 강점 최대 3개 / 한 줄: 경력 · 성적</li>
+<li>데이터 오기 전·이름 불일치면 「담당 —」 (전엔 「담당 0명」이 글자로 박혀 있었음 — 데이터 연결된 적 없음)</li>
+<li>이름 매칭: 카드 「○○○ 쌤」 ↔ 서버 teacher_name</li>
+</ul>
+<h2>4. 남은 것</h2>
+<ul>
+<li class="todo">☐ 리더보드 화면 확인: 조은하 2명, 이지원 4명(쌤이다 1 · 아라온 연계 3), 「담당 —」로 남은 쌤 여부 — <strong>미회신</strong></li>
+<li class="todo">☐ <code>Code.gs</code> 붙여넣기 → <code>getLeadStats</code> → <code>dashFirestorePush</code> → 서경윤 오더 수 확인</li>
+<li class="todo">☐ ssamida-web git push (sp8, 사용자 수동)</li>
+<li class="todo">☐ 쌤 데이터를 하루 1회로만 받을지 결정 (지금은 5분 갱신에도 포함, GAS 실행 횟수는 그대로)</li>
+</ul>
+<h2>5. 작업 메모</h2>
+<ul>
+<li>리더보드 빌드 전 반드시 image 레포 pull 후 로컬 원본과 대조. 원본이 뒤처지면 다른 세션 커밋을 되돌림</li>
+<li>서버 적용 명령은 단계별로(zip 확인 → 압축 해제 → apply) 따로 준다. 한 줄로 이으면 어디서 막혔는지 안 보임</li>
+<li>패치 zip은 서버 <code>C:\Users\Administrator\Desktop</code>에 있어야 함</li>
+</ul></main></body></html>

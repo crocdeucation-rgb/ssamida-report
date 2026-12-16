@@ -1,0 +1,583 @@
+<!-- =====================================================
+     아라온스쿨 — 실제 회원의 목소리 (리뷰 페이지) v3
+===================================================== -->
+<style>
+.rv * { box-sizing: border-box; margin: 0; padding: 0; }
+.rv { font-family: 'Spoqa Han Sans Neo', var(--fn); background: var(--bg-dark, #060810); overflow: hidden; position: relative; }
+.rv::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(0,229,200,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,200,0.04) 1px, transparent 1px); background-size: 80px 80px; pointer-events: none; z-index: 0; }
+.rv-wrap { position: relative; z-index: 1; width: 100%; max-width: 1500px; margin: 0 auto; }
+.rv-hero { text-align: center; padding: 120px 24px 60px; position: relative; }
+.rv-hero-back { position: absolute; top: 28px; left: 28px; display: inline-flex; align-items: center; gap: 6px; font-family: 'Spoqa Han Sans Neo', var(--fn); font-size: 13px; color: rgba(255,255,255,0.55); text-decoration: none; padding: 8px 14px; border: 1px solid rgba(255,255,255,0.15); border-radius: 50px; transition: all 0.3s; }
+.rv-hero-back:hover { color: var(--teal, #00e5c8); border-color: rgba(0,229,200,0.4); }
+.rv-hero-eyebrow { display: inline-block; font-family: 'Spoqa Han Sans Neo', var(--fn); font-size: 13px; color: var(--teal, #00e5c8); margin-bottom: 18px; letter-spacing: 2px; padding: 6px 14px; border: 1px solid rgba(0,229,200,0.3); border-radius: 20px; background: rgba(0,229,200,0.05); }
+h1.rv-hero-title, .rv-hero-title { font-family: 'Spoqa Han Sans Neo', var(--fn) !important; font-size: clamp(32px, 5vw, 72px) !important; font-weight: 900 !important; color: #fff !important; line-height: 1.15 !important; letter-spacing: -3.5px !important; word-break: keep-all; margin-bottom: 18px; }
+.rv-hero-title em { font-style: normal; color: var(--teal, #00e5c8); text-shadow: 0 0 32px rgba(0,229,200,0.5); }
+.rv-hero-title span { white-space: nowrap; display: inline-block; }
+.rv-hero-sub { font-family: 'Spoqa Han Sans Neo', var(--fn); font-size: clamp(14px, 1.3vw, 18px); color: rgba(255,255,255,0.65); line-height: 1.6; letter-spacing: -0.5px; word-break: keep-all; max-width: 680px; margin: 0 auto 28px; }
+.rv-hero-sub strong { color: var(--teal, #00e5c8); font-weight: 900; }
+.rv-hero-stats { display: inline-flex; align-items: center; gap: 32px; padding: 16px 32px; background: rgba(0,229,200,0.05); border: 1px solid rgba(0,229,200,0.25); border-radius: 60px; flex-wrap: wrap; justify-content: center; }
+.rv-hero-stat { font-family: 'Spoqa Han Sans Neo', var(--fn); display: flex; flex-direction: column; align-items: center; }
+.rv-hero-stat-num { font-size: clamp(20px, 1.8vw, 28px); font-weight: 900; color: var(--teal, #00e5c8); letter-spacing: -1px; line-height: 1; }
+.rv-hero-stat-num span { font-size: 0.6em; }
+.rv-hero-stat-label { font-size: clamp(10px, 0.85vw, 12px); color: rgba(255,255,255,0.6); margin-top: 4px; letter-spacing: -0.2px; font-weight: 700; }
+.rv-sec { padding: 60px 24px; }
+.rv-sec-head { text-align: center; margin-bottom: 36px; }
+.rv-sec-label { display: inline-block; font-family: 'Spoqa Han Sans Neo', var(--fn); font-size: 11.5px; font-weight: 900; color: var(--teal, #00e5c8); letter-spacing: 2.5px; margin-bottom: 12px; }
+h2.rv-sec-title, .rv-sec-title { font-family: 'Spoqa Han Sans Neo', var(--fn) !important; font-size: clamp(24px, 3vw, 44px) !important; font-weight: 900 !important; color: #fff !important; letter-spacing: -2px !important; line-height: 1.2 !important; word-break: keep-all; margin-bottom: 12px; }
+.rv-sec-title em { font-style: normal; color: var(--teal, #00e5c8); }
+.rv-sec-sub { font-family: 'Spoqa Han Sans Neo', var(--fn); font-size: clamp(13px, 1.05vw, 15px); color: rgba(255,255,255,0.55); line-height: 1.6; letter-spacing: -0.3px; word-break: keep-all; max-width: 600px; margin: 0 auto; }
+.rv-dual-video { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; max-width: 1300px; margin: 0 auto; align-items: stretch; }
+.rv-dual-video-col { display: flex; flex-direction: column; gap: 16px; }
+.rv-dual-video-col .rv-vid-box { flex: 1; display: flex; flex-direction: column; }
+.rv-dual-video-col .rv-vid-frame--tall { flex: 1; aspect-ratio: unset !important; min-height: 300px; }
+.rv-dual-eyebrow { display: inline-block; font-family: 'Spoqa Han Sans Neo', var(--fn); font-size: 11.5px; font-weight: 900; color: var(--teal, #00e5c8); letter-spacing: 2.5px; margin-bottom: 12px; }
+h2.rv-dual-main, .rv-dual-main { font-family: 'Spoqa Han Sans Neo', var(--fn) !important; font-size: clamp(22px, 2.5vw, 38px) !important; font-weight: 900 !important; color: #fff !important; letter-spacing: -2px !important; line-height: 1.2 !important; word-break: keep-all; margin-bottom: 10px; }
+.rv-dual-main em { font-style: normal; color: var(--teal, #00e5c8); }
+.rv-dual-sub { font-family: 'Spoqa Han Sans Neo', var(--fn); font-size: clamp(12px, 1vw, 14px); color: rgba(255,255,255,0.55); line-height: 1.6; letter-spacing: -0.3px; word-break: keep-all; }
+.rv-vid-box { background: linear-gradient(180deg, rgba(0,229,200,0.05), rgba(255,255,255,0.01)); border: 1.5px solid rgba(0,229,200,0.3); border-radius: 20px; padding: 10px; overflow: hidden; }
+.rv-vid-frame { position: relative; border-radius: 12px; overflow: hidden; background: #000; cursor: pointer; }
+.rv-vid-frame--wide { aspect-ratio: 16/9; }
+.rv-vid-frame--tall { aspect-ratio: 9/16; }
+.rv-vid-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+.rv-vid-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.55) 100%); display: flex; align-items: center; justify-content: center; z-index: 2; pointer-events: none; }
+.rv-vid-frame--tall .rv-vid-overlay { pointer-events: auto; cursor: pointer; }
+.rv-vid-frame--wide .rv-vid-overlay { pointer-events: auto; cursor: pointer; }
+.rv-vid-play { width: 64px; height: 64px; border-radius: 50%; background: rgba(0,229,200,0.95); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 32px rgba(0,229,200,0.6); transition: transform 0.3s; }
+.rv-vid-frame:hover .rv-vid-play { transform: scale(1.1); }
+.rv-vid-play svg { width: 26px; height: 26px; fill: #060810; margin-left: 4px; }
+.rv-vid-badge { position: absolute; top: 10px; left: 10px; font-family: 'Spoqa Han Sans Neo', var(--fn); font-size: 10px; font-weight: 900; color: #fff; padding: 4px 10px; border-radius: 14px; letter-spacing: 0.5px; z-index: 3; pointer-events: none; display: flex; align-items: center; gap: 5px; }
+.rv-vid-badge--live { background: rgba(220,38,38,0.95); box-shadow: 0 2px 10px rgba(220,38,38,0.5); }
+.rv-vid-badge--live::before { content: ''; width: 5px; height: 5px; background: #fff; border-radius: 50%; animation: rv-blink 1.2s infinite; flex-shrink: 0; }
+.rv-vid-badge--teal { background: var(--teal, #00e5c8); color: #060810; box-shadow: 0 2px 10px rgba(0,229,200,0.5); }
+.rv-vid-cap { position: absolute; bottom: 10px; left: 10px; right: 10px; text-align: center; font-family: 'Spoqa Han Sans Neo', var(--fn); font-size: 12px; color: #fff; font-weight: 700; text-shadow: 0 2px 8px rgba(0,0,0,0.8); z-index: 3; pointer-events: none; }
+.rv-vid-frame.rv-playing .rv-vid-overlay, .rv-vid-frame.rv-playing .rv-vid-badge, .rv-vid-frame.rv-playing .rv-vid-cap { opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+.rv-vid-frame.rv-playing { cursor: default; }
+.rv-vid-students { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.rv-vid-student { font-family: 'Spoqa Han Sans Neo', var(--fn); font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.75); background: rgba(0,229,200,0.08); border: 1px solid rgba(0,229,200,0.25); padding: 5px 12px; border-radius: 20px; }
+@keyframes rv-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+.rv-ba-students { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; max-width: 1300px; margin: 0 auto; }
+.rv-ba-card { background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01)); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 24px 22px; display: flex; flex-direction: column; gap: 16px; }
+.rv-ba-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.rv-ba-name { font-family: 'Spoqa Han Sans Neo', var(--fn); font-size: clamp(18px, 1.6vw, 22px); font-weight: 900; color: #fff; letter-spacing: -0.7px; }
+.rv-ba-name span { font-size: 0.65em; color: rgba(255,255,255,0.5); font-weight: 700; margin-left: 6px; }
+.rv-ba-tag { font-family: 'Spoqa Han Sans Neo', var(--fn); font-size: 10.5px; font-weight: 900; color: #ffd250; background: rgba(255,210,80,0.1); border: 1px solid rgba(255,210,80,0.3); border-radius: 20px; padding: 4px 10px; letter-spacing: 0.5px; }
+.rv-ba-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rv-ba-img { position: relative; aspect-ratio: 3/4; border-radius: 10px; overflow: hidden; background: #fff; border: 1px solid rgba(255,255,255,0.1); cursor: pointer; transition: all 0.3s; }
+.rv-ba-img:hover { transform: translateY(-3px); border-color: rgba(0,229,200,0.5); box-shadow: 0 10px 24px rgba(0,229,200,0.15); }
+.rv-ba-img img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.rv-ba-label { position: absolute; top: 8px; left: 8px; font-family: 'Spoqa Han Sans Neo', var(--fn); font-size: 10px; font-weight: 900; padding: 3px 9px; border-radius: 12px; letter-spacing: 0.5px; z-index: 2; }
+.rv-ba-label.before { background: rgba(255,255,255,0.95); color: #444; }
+.rv-ba-label.after { background: var(--teal, #00e5c8); color: #060810; box-shadow: 0 0 12px rgba(0,229,200,0.5); }
+.rv-ba-subj { position: absolute; bottom: 6px; left: 6px; right: 6px; text-align: center; font-family: 'Spoqa Han Sans Neo', var(--fn); font-size: 9.5px; font-weight: 800; color: #fff; background: rgba(0,0,0,0.6); padding: 3px 6px; border-radius: 6px; z-index: 2; }
+.rv-ba-pair.four { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.rv-ba-note { font-family: 'Spoqa Han Sans Neo', var(--fn); font-size: clamp(11px, 0.85vw, 12.5px); color: rgba(255,255,255,0.5); text-align: center; letter-spacing: -0.2px; font-style: italic; }
+.rv-katalk { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; max-width: 1300px; margin: 0 auto; }
+.rv-katalk-item { position: relative; background: #fff; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); cursor: pointer; transition: all 0.3s; aspect-ratio: 9/13; }
+.rv-katalk-item:hover { transform: translateY(-4px); border-color: rgba(0,229,200,0.4); box-shadow: 0 16px 32px rgba(0,229,200,0.18); }
+.rv-katalk-item img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.rv-katalk-name { position: absolute; bottom: 0; left: 0; right: 0; padding: 18px 14px 12px; background: linear-gradient(to top, rgba(0,0,0,0.85), transparent); font-family: 'Spoqa Han Sans Neo', var(--fn); font-size: 12px; font-weight: 800; color: #fff; text-align: center; letter-spacing: -0.3px; }
+.rv-katalk-name span { display: block; color: var(--teal, #00e5c8); font-size: 10px; margin-top: 2px; font-weight: 700; }
+.rv-exam-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; max-width: 1300px; margin: 0 auto; }
+.rv-exam-item { position: relative; background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid rgba(124,92,191,0.3); cursor: pointer; transition: all 0.3s; aspect-ratio: 9/14; }
+.rv-exam-item:hover { transform: translateY(-3px); border-color: rgba(124,92,191,0.6); box-shadow: 0 12px 26px rgba(124,92,191,0.2); }
+.rv-exam-item img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.rv-exam-tag { position: absolute; top: 8px; left: 8px; font-family: 'Spoqa Han Sans Neo', var(--fn); font-size: 10px; font-weight: 900; color: #fff; background: linear-gradient(135deg, #b794f6, #7C5CBF); padding: 3px 9px; border-radius: 12px; letter-spacing: 0.3px; z-index: 2; box-shadow: 0 2px 8px rgba(124,92,191,0.4); }
+.rv-exam-name { position: absolute; bottom: 0; left: 0; right: 0; padding: 16px 10px 10px; background: linear-gradient(to top, rgba(0,0,0,0.85), transparent); font-family: 'Spoqa Han Sans Neo', var(--fn); font-size: 11px; font-weight: 800; color: #fff; text-align: center; letter-spacing: -0.3px; z-index: 2; }
+.rv-exam-highlight { margin-top: 24px; background: linear-gradient(135deg, rgba(124,92,191,0.1), rgba(45,122,255,0.06)); border: 1px dashed rgba(124,92,191,0.4); border-radius: 14px; padding: 18px 24px; display: flex; align-items: center; gap: 14px; max-width: 800px; margin-left: auto; margin-right: auto; }
+.rv-exam-highlight-icon { font-size: 24px; flex-shrink: 0; }
+.rv-exam-highlight-txt { font-family: 'Spoqa Han Sans Neo', var(--fn); font-size: clamp(12px, 1vw, 14px); color: rgba(255,255,255,0.85); font-weight: 700; line-height: 1.5; word-break: keep-all; letter-spacing: -0.3px; }
+.rv-exam-highlight-txt strong { color: #b794f6; }
+.rv-parent-wrap { max-width: 1500px; margin: 0 auto; }
+.rv-parent-grid { column-count: 4; column-gap: 14px; }
+.rv-parent-item { break-inside: avoid; margin-bottom: 14px; background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); transition: all 0.3s; cursor: pointer; }
+.rv-parent-item:hover { transform: translateY(-3px); border-color: rgba(0,229,200,0.4); box-shadow: 0 10px 22px rgba(0,229,200,0.15); }
+.rv-parent-item img { width: 100%; display: block; object-fit: contain; }
+.rv-parent-more { text-align: center; margin-top: 32px; font-family: 'Spoqa Han Sans Neo', var(--fn); font-size: clamp(13px, 1vw, 15px); color: rgba(255,255,255,0.55); letter-spacing: -0.3px; padding: 14px; background: rgba(0,229,200,0.04); border: 1px dashed rgba(0,229,200,0.25); border-radius: 12px; max-width: 500px; margin-left: auto; margin-right: auto; }
+.rv-parent-more strong { color: var(--teal, #00e5c8); font-weight: 900; }
+
+/* ── 중간 CTA — 수정: max-width 860px + justify-content center ── */
+.rv-mid-cta {
+  margin: 48px auto 0;
+  max-width: 860px;
+  padding: 32px 40px;
+  background: linear-gradient(135deg, rgba(0,229,200,0.08), rgba(45,122,255,0.05));
+  border: 1.5px solid rgba(0,229,200,0.35);
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  box-shadow: 0 0 40px rgba(0,229,200,0.08);
+}
+.rv-mid-cta-txt { font-family: 'Spoqa Han Sans Neo', var(--fn); }
+.rv-mid-cta-label { font-size: 12px; font-weight: 700; color: var(--teal, #00e5c8); letter-spacing: 1px; margin-bottom: 6px; }
+.rv-mid-cta-title { font-size: clamp(16px, 1.6vw, 20px); font-weight: 900; color: #fff; letter-spacing: -1px; line-height: 1.3; word-break: keep-all; }
+.rv-mid-cta-title em { font-style: normal; color: var(--teal, #00e5c8); }
+.rv-mid-cta-btn { flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px; padding: 14px 28px; background: linear-gradient(135deg, var(--teal, #00e5c8), #00b89c); color: #060810; font-family: 'Spoqa Han Sans Neo', var(--fn); font-size: clamp(13px, 1.1vw, 15px); font-weight: 900; border: none; border-radius: 50px; cursor: pointer; text-decoration: none; letter-spacing: -0.3px; box-shadow: 0 6px 20px rgba(0,229,200,0.35); transition: all 0.3s; white-space: nowrap; }
+.rv-mid-cta-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,229,200,0.5); }
+
+.rv-cta { padding: 80px 24px 100px; text-align: center; background: radial-gradient(ellipse at center, rgba(0,229,200,0.08) 0%, transparent 70%); }
+h2.rv-cta-title, .rv-cta-title { font-family: 'Spoqa Han Sans Neo', var(--fn) !important; font-size: clamp(24px, 3.2vw, 48px) !important; font-weight: 900 !important; color: #fff !important; letter-spacing: -2px !important; line-height: 1.2 !important; word-break: keep-all; margin-bottom: 16px; }
+.rv-cta-title em { font-style: normal; color: var(--teal, #00e5c8); text-shadow: 0 0 24px rgba(0,229,200,0.5); }
+.rv-cta-sub { font-family: 'Spoqa Han Sans Neo', var(--fn); font-size: clamp(14px, 1.2vw, 17px); color: rgba(255,255,255,0.65); line-height: 1.6; margin-bottom: 32px; word-break: keep-all; max-width: 600px; margin-left: auto; margin-right: auto; }
+.rv-cta-btn { display: inline-flex; align-items: center; gap: 12px; font-family: 'Spoqa Han Sans Neo', var(--fn); font-size: clamp(16px, 1.4vw, 20px); font-weight: 900; color: #060810; background: linear-gradient(135deg, var(--teal, #00e5c8), #00b89c); letter-spacing: -0.5px; padding: 20px 48px; border: none; border-radius: 60px; cursor: pointer; text-decoration: none; box-shadow: 0 8px 28px rgba(0,229,200,0.4), 0 0 40px rgba(0,229,200,0.2); transition: all 0.3s; animation: rv-cta-pulse 2.4s infinite; }
+.rv-cta-btn:hover { transform: translateY(-4px) scale(1.03); }
+@keyframes rv-cta-pulse { 0%, 100% { box-shadow: 0 8px 28px rgba(0,229,200,0.4), 0 0 40px rgba(0,229,200,0.2); } 50% { box-shadow: 0 12px 36px rgba(0,229,200,0.55), 0 0 50px rgba(0,229,200,0.3); } }
+
+@media (max-width: 768px) {
+  .rv-hero { padding: 70px 18px 36px; }
+  .rv-hero-back { top: 16px; left: 16px; font-size: 11px; padding: 6px 11px; }
+  .rv-hero-eyebrow { font-size: 11px; padding: 4px 11px; margin-bottom: 12px; letter-spacing: 1.5px; }
+  h1.rv-hero-title, .rv-hero-title { font-size: clamp(24px, 7vw, 36px) !important; letter-spacing: -2px !important; }
+  .rv-hero-sub { font-size: 12.5px; line-height: 1.55; margin-bottom: 22px; }
+  .rv-hero-stats { gap: 18px; padding: 12px 22px; }
+  .rv-hero-stat-num { font-size: 18px; }
+  .rv-hero-stat-label { font-size: 10px; margin-top: 3px; }
+  .rv-sec { padding: 36px 16px; }
+  .rv-sec:last-of-type { padding-bottom: 100px; }
+  .rv-mid-cta:last-of-type { margin-bottom: 80px; }
+  .rv-sec-head { margin-bottom: 22px; }
+  .rv-sec-label { font-size: 10px; letter-spacing: 1.8px; margin-bottom: 8px; }
+  h2.rv-sec-title, .rv-sec-title { font-size: clamp(20px, 5.5vw, 28px) !important; letter-spacing: -1.5px !important; }
+  .rv-sec-sub { font-size: 12px; line-height: 1.55; }
+  .rv-dual-video { grid-template-columns: 1fr; gap: 24px; }
+  .rv-dual-main { font-size: clamp(20px, 5.5vw, 28px) !important; }
+  .rv-vid-frame--tall { aspect-ratio: 16/9; }
+  .rv-ba-students { grid-template-columns: 1fr; gap: 14px; }
+  .rv-ba-card { padding: 16px 14px; border-radius: 14px; gap: 12px; }
+  .rv-ba-head { padding-bottom: 10px; }
+  .rv-ba-name { font-size: 16px; }
+  .rv-ba-tag { font-size: 9.5px; padding: 3px 9px; }
+  .rv-ba-pair { gap: 6px; }
+  .rv-ba-label { font-size: 9px; padding: 2px 7px; }
+  .rv-ba-subj { font-size: 8.5px; }
+  .rv-ba-note { font-size: 10.5px; }
+  .rv-katalk { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .rv-katalk-name { font-size: 10.5px; padding: 12px 8px 8px; }
+  .rv-katalk-name span { font-size: 9px; }
+  .rv-exam-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .rv-exam-tag { font-size: 9px; padding: 2px 7px; }
+  .rv-exam-name { font-size: 10px; padding: 12px 8px 6px; }
+  .rv-exam-highlight { padding: 14px 16px; gap: 10px; margin-top: 18px; border-radius: 10px; }
+  .rv-exam-highlight-icon { font-size: 20px; }
+  .rv-exam-highlight-txt { font-size: 11.5px; line-height: 1.5; }
+  .rv-parent-grid { column-count: 2; column-gap: 8px; }
+  .rv-parent-item { margin-bottom: 8px; border-radius: 8px; }
+  .rv-parent-more { font-size: 12px; padding: 12px; margin-top: 22px; border-radius: 10px; }
+  .rv-mid-cta { flex-direction: column; text-align: center; padding: 24px 20px; gap: 16px; border-radius: 16px; margin-bottom: 0; }
+  .rv-mid-cta-title { font-size: clamp(15px, 4vw, 18px); }
+  .rv-mid-cta-btn { display: none; }
+  .rv-cta { padding: 50px 18px 120px; }
+  h2.rv-cta-title, .rv-cta-title { font-size: clamp(20px, 5.5vw, 30px) !important; letter-spacing: -1.5px !important; }
+  .rv-cta-sub { font-size: 12.5px; margin-bottom: 22px; }
+  .rv-cta-btn { padding: 16px 32px; font-size: 14.5px; }
+}
+</style>
+
+<div class="rv">
+  <div class="rv-wrap">
+    <div class="rv-hero">
+      <a class="rv-hero-back" href="https://arawiki.kr/inbody">← 무료 학습상담 신청 페이지로</a>
+      <span class="rv-hero-eyebrow">REAL MEMBERS</span>
+      <h1 class="rv-hero-title"><span>이게 바로 <em>아라온스쿨</em>의</span><br><span><em>진짜 증거</em>입니다</span></h1>
+      <p class="rv-hero-sub">실제 회원들이 보낸 <strong>카톡, 필기, 후기</strong> — 모두 진짜입니다.<br>매주 사람이 직접 챙긴 흔적, 직접 확인해보세요.</p>
+      <div class="rv-hero-stats">
+        <div class="rv-hero-stat"><div class="rv-hero-stat-num">3<span>명</span></div><div class="rv-hero-stat-label">학생 인터뷰</div></div>
+        <div class="rv-hero-stat"><div class="rv-hero-stat-num">8<span>장</span></div><div class="rv-hero-stat-label">필기 비포·애프터</div></div>
+        <div class="rv-hero-stat"><div class="rv-hero-stat-num">100<span>+</span></div><div class="rv-hero-stat-label">카톡·후기</div></div>
+      </div>
+    </div>
+
+    <div class="rv-sec">
+      <div class="rv-dual-video">
+        <div class="rv-dual-video-col">
+          <div>
+            <span class="rv-dual-eyebrow">STUDENT INTERVIEW</span>
+            <h2 class="rv-dual-main"><em>학생 3명</em>에게 직접 물었습니다</h2>
+            <p class="rv-dual-sub">OX 퀴즈로 풀어낸 솔직한 인터뷰. 광고 멘트 없이, 학생이 직접 답했습니다.</p>
+          </div>
+          <div class="rv-vid-box">
+            <div class="rv-vid-frame rv-vid-frame--wide" data-video="rv-yt" data-yt="jtgos3_J-OE">
+              <iframe src="https://www.youtube.com/embed/jtgos3_J-OE?autoplay=1&mute=1&loop=1&playlist=jtgos3_J-OE&start=330&end=390&controls=0&modestbranding=1&rel=0&playsinline=1" allow="autoplay; encrypted-media" loading="eager"></iframe>
+              <div class="rv-vid-badge rv-vid-badge--live">REAL INTERVIEW</div>
+              <div class="rv-vid-overlay"><div class="rv-vid-play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
+              <div class="rv-vid-cap">▶ 클릭하면 풀 영상이 재생됩니다 (15분)</div>
+            </div>
+            <div class="rv-vid-students">
+              <span class="rv-vid-student">박정호 · 중3</span>
+              <span class="rv-vid-student">조시은 · 초5</span>
+              <span class="rv-vid-student">유채리 · 중2</span>
+            </div>
+          </div>
+        </div>
+        <div class="rv-dual-video-col">
+          <div>
+            <span class="rv-dual-eyebrow">COACHING LIVE</span>
+            <h2 class="rv-dual-main">주간 계획표방은 어떻게 <em>운영</em>하냐구요?</h2>
+            <p class="rv-dual-sub">말로만 하지 않습니다. 실제 필기코칭 현장 30초.</p>
+          </div>
+          <div class="rv-vid-box">
+            <div class="rv-vid-frame rv-vid-frame--tall" data-video="rv-yt" data-yt="wtluGxsFT_w">
+              <span class="rv-vid-badge rv-vid-badge--teal">▶ LIVE 필기코칭</span>
+              <iframe src="https://www.youtube.com/embed/wtluGxsFT_w?autoplay=1&mute=1&loop=1&playlist=wtluGxsFT_w&controls=0&modestbranding=1&rel=0&playsinline=1&showinfo=0&iv_load_policy=3" allow="autoplay; encrypted-media" loading="eager"></iframe>
+              <div class="rv-vid-overlay"><div class="rv-vid-play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
+              <div class="rv-vid-cap">▶ 클릭하면 소리와 함께 재생됩니다</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rv-sec">
+      <div class="rv-sec-head">
+        <span class="rv-sec-label">BEFORE → AFTER</span>
+        <h2 class="rv-sec-title">필기가 <em>이렇게 변합니다</em></h2>
+        <p class="rv-sec-sub">3명의 학생, 같은 시기 입학 · 같은 시스템(GT PRO) · 다른 결과. 누구나 변합니다.</p>
+      </div>
+      <div class="rv-ba-students">
+        <div class="rv-ba-card">
+          <div class="rv-ba-head"><div class="rv-ba-name">김규은 <span>초6</span></div><span class="rv-ba-tag">GT PRO</span></div>
+          <div class="rv-ba-pair">
+            <div class="rv-ba-img"><span class="rv-ba-label before">BEFORE</span><img src="https://cdn.imweb.me/thumbnail/20260501/0844b1c4aec74.jpg" alt="김규은 before"></div>
+            <div class="rv-ba-img"><span class="rv-ba-label after">AFTER</span><img src="https://cdn.imweb.me/thumbnail/20260501/cff9d35c14a49.jpg" alt="김규은 after"></div>
+          </div>
+          <div class="rv-ba-note">"체계적인 필기 습관이 자리잡았습니다"</div>
+        </div>
+        <div class="rv-ba-card">
+          <div class="rv-ba-head"><div class="rv-ba-name">김소은 <span>초5</span></div><span class="rv-ba-tag">GT PRO</span></div>
+          <div class="rv-ba-pair four">
+            <div class="rv-ba-img"><span class="rv-ba-label before">BEFORE</span><span class="rv-ba-subj">국어</span><img src="https://cdn.imweb.me/thumbnail/20260501/4f4bf10f8ec53.jpg" alt="김소은 국어 before"></div>
+            <div class="rv-ba-img"><span class="rv-ba-label after">AFTER</span><span class="rv-ba-subj">영어</span><img src="https://cdn.imweb.me/thumbnail/20260501/96c696d2038ad.jpg" alt="김소은 영어 after"></div>
+            <div class="rv-ba-img"><span class="rv-ba-label before">BEFORE</span><span class="rv-ba-subj">수학</span><img src="https://cdn.imweb.me/thumbnail/20260501/da27de2d84b5e.jpg" alt="김소은 수학 before"></div>
+            <div class="rv-ba-img"><span class="rv-ba-label after">AFTER</span><span class="rv-ba-subj">수학</span><img src="https://cdn.imweb.me/thumbnail/20260501/8a4c5ec15d39e.jpg" alt="김소은 수학 after"></div>
+          </div>
+          <div class="rv-ba-note">"전 과목 필기 퀄리티 점프"</div>
+        </div>
+        <div class="rv-ba-card">
+          <div class="rv-ba-head"><div class="rv-ba-name">허성훈 <span>초5</span></div><span class="rv-ba-tag">GT PRO</span></div>
+          <div class="rv-ba-pair">
+            <div class="rv-ba-img"><span class="rv-ba-label before">BEFORE</span><img src="https://cdn.imweb.me/thumbnail/20260501/7fcc3ef6e6a2e.jpg" alt="허성훈 before"></div>
+            <div class="rv-ba-img"><span class="rv-ba-label after">AFTER</span><img src="https://cdn.imweb.me/thumbnail/20260501/9a0433105fc86.jpg" alt="허성훈 after"></div>
+          </div>
+          <div class="rv-ba-note">"꼼꼼한 필기로 이해도 향상"</div>
+        </div>
+      </div>
+      <div class="rv-mid-cta">
+        <div class="rv-mid-cta-txt">
+          <div class="rv-mid-cta-label">우리 아이도 가능합니다</div>
+          <div class="rv-mid-cta-title">루틴이 바뀌면 <em>성적이 바뀝니다</em><br>지금 무료 학습상담으로 학습상태를 진단하세요</div>
+        </div>
+        <a class="rv-mid-cta-btn" href="#" onclick="if(typeof araOpenPopup==='function'){araOpenPopup();return false;}else{window.location.href='https://arawiki.kr/inbody';return false;}">✦ 무료 학습상담 신청</a>
+      </div>
+    </div>
+
+    <div class="rv-sec">
+      <div class="rv-sec-head">
+        <span class="rv-sec-label">COACH FEEDBACK</span>
+        <h2 class="rv-sec-title">이게 <em>매주</em> 가는 카톡입니다</h2>
+        <p class="rv-sec-sub">"잘했어"가 아닌 구체적 첨삭. 코치가 학생 한 명 한 명에게 보낸 진짜 피드백.</p>
+      </div>
+      <div class="rv-katalk">
+        <div class="rv-katalk-item"><img src="https://cdn.imweb.me/thumbnail/20260501/8ec9306f0d77a.png" alt="채승민"><div class="rv-katalk-name">필기 인증 → 첨삭<span>채승민 학생</span></div></div>
+        <div class="rv-katalk-item"><img src="https://cdn.imweb.me/thumbnail/20260501/ed6236fd91d4e.png" alt="채승민2"><div class="rv-katalk-name">코치의 구체 피드백<span>채승민 학생</span></div></div>
+        <div class="rv-katalk-item"><img src="https://cdn.imweb.me/thumbnail/20260501/92b2ff5d6bf0d.jpg" alt="송예지1"><div class="rv-katalk-name">송예지 학생 #1</div></div>
+        <div class="rv-katalk-item"><img src="https://cdn.imweb.me/thumbnail/20260501/9bedcf5b6d2a0.jpg" alt="송예지2"><div class="rv-katalk-name">송예지 학생 #2</div></div>
+        <div class="rv-katalk-item"><img src="https://cdn.imweb.me/thumbnail/20260501/f930562481917.jpg" alt="송예지3"><div class="rv-katalk-name">송예지 학생 #3</div></div>
+        <div class="rv-katalk-item"><img src="https://cdn.imweb.me/thumbnail/20260501/6bc4593a83fdd.jpg" alt="송예지4"><div class="rv-katalk-name">송예지 학생 #4</div></div>
+        <div class="rv-katalk-item"><img src="https://cdn.imweb.me/thumbnail/20260501/06a0de74a51a0.jpg" alt="송예지5"><div class="rv-katalk-name">송예지 학생 #5</div></div>
+        <div class="rv-katalk-item"><img src="https://cdn.imweb.me/thumbnail/20260501/07535cec941fa.jpg" alt="권도진"><div class="rv-katalk-name">"성적이 올랐어요"<span>권도진 학생</span></div></div>
+      </div>
+    </div>
+
+    <div class="rv-sec">
+      <div class="rv-sec-head">
+        <span class="rv-sec-label">EXAM PREPARATION</span>
+        <h2 class="rv-sec-title">시험기간엔 <em>더 챙깁니다</em></h2>
+        <p class="rv-sec-sub">시험계획표부터 예상문제 요약노트까지 — 시험 직전 1:1 카톡 코칭의 실제.</p>
+      </div>
+      <div class="rv-exam-grid">
+        <div class="rv-exam-item"><span class="rv-exam-tag">📅 시험계획표</span><img src="https://cdn.imweb.me/thumbnail/20260501/39839372fbed1.png" alt="시험계획표"><div class="rv-exam-name">시험 D-day 계획</div></div>
+        <div class="rv-exam-item"><span class="rv-exam-tag">📧 예상문제</span><img src="https://cdn.imweb.me/thumbnail/20260501/3135d73309a48.jpg" alt="예상문제 요약노트"><div class="rv-exam-name">요약노트 메일발송</div></div>
+        <div class="rv-exam-item"><span class="rv-exam-tag">시험대비</span><img src="https://cdn.imweb.me/thumbnail/20260501/82dba6330c3de.jpg" alt="김선우"><div class="rv-exam-name">김선우 학생 #1</div></div>
+        <div class="rv-exam-item"><span class="rv-exam-tag">시험대비</span><img src="https://cdn.imweb.me/thumbnail/20260501/c9a5544269b09.jpg" alt="김선우2"><div class="rv-exam-name">김선우 학생 #2</div></div>
+        <div class="rv-exam-item"><span class="rv-exam-tag">시험대비</span><img src="https://cdn.imweb.me/thumbnail/20260501/d22090d51f70e.jpg" alt="박채희"><div class="rv-exam-name">박채희 학생</div></div>
+        <div class="rv-exam-item"><span class="rv-exam-tag">시험대비</span><img src="https://cdn.imweb.me/thumbnail/20260501/b9c149a7a5477.jpg" alt="시험직전"><div class="rv-exam-name">시험 직전 코칭</div></div>
+        <div class="rv-exam-item"><span class="rv-exam-tag">시험대비</span><img src="https://cdn.imweb.me/thumbnail/20260501/4aac99046e314.jpg" alt="원이삭"><div class="rv-exam-name">원이삭 학생 #1</div></div>
+        <div class="rv-exam-item"><span class="rv-exam-tag">시험대비</span><img src="https://cdn.imweb.me/thumbnail/20260501/dfe306b7f4a52.jpg" alt="원이삭2"><div class="rv-exam-name">원이삭 학생 #2</div></div>
+      </div>
+      <div class="rv-exam-highlight">
+        <div class="rv-exam-highlight-icon">📧</div>
+        <p class="rv-exam-highlight-txt">시험 직전엔 <strong>예상문제 요약노트를 메일로 직접 발송</strong>합니다.<br>학원도 1:1로 못 보는 시험 시즌 — 아라온은 카톡으로 끝까지 챙깁니다.</p>
+      </div>
+      <div class="rv-mid-cta">
+        <div class="rv-mid-cta-txt">
+          <div class="rv-mid-cta-label">시험이 걱정되신다면</div>
+          <div class="rv-mid-cta-title">시험 전날까지 <em>1:1로 챙깁니다</em><br>무료 학습상담으로 우리 아이 진단해보세요</div>
+        </div>
+        <a class="rv-mid-cta-btn" href="#" onclick="if(typeof araOpenPopup==='function'){araOpenPopup();return false;}else{window.location.href='https://arawiki.kr/inbody';return false;}">✦ 무료 학습상담 신청</a>
+      </div>
+    </div>
+
+    <div class="rv-sec">
+      <div class="rv-sec-head">
+        <span class="rv-sec-label">PARENT REVIEWS</span>
+        <h2 class="rv-sec-title">학부모님들의 <em>실제 카톡</em></h2>
+        <p class="rv-sec-sub">광고 후기 아닙니다. 실제 학부모님이 보내주신 카톡 메시지 그대로.</p>
+      </div>
+      <div class="rv-parent-wrap">
+        <div class="rv-parent-grid">
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/ea761371e2891.png" alt="1"></div>
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/f60a29ee4204c.png" alt="2"></div>
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/79d7ec39e6bc7.png" alt="3"></div>
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/1acaa27ea4086.png" alt="4"></div>
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/a15b67eee0c53.png" alt="5"></div>
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/05922f3e81a31.png" alt="6"></div>
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/40551324df65f.png" alt="7"></div>
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/2abe95dbbe3aa.png" alt="8"></div>
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/2d3fdb108da42.png" alt="9"></div>
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/52f81066f8665.png" alt="10"></div>
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/7ff96f67c71e0.png" alt="11"></div>
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/2b5278cff0b54.png" alt="12"></div>
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/737d8b291d99f.png" alt="13"></div>
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/a21413bb89830.png" alt="14"></div>
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/e6083031a3fe1.png" alt="15"></div>
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/67608379c31c9.png" alt="16"></div>
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/12754f4a23e73.png" alt="17"></div>
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/7d3da6a452ca7.png" alt="18"></div>
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/53a8e844d3396.png" alt="19"></div>
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/5bad5b9bdef2f.png" alt="20"></div>
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/fd16d7cca5d55.png" alt="21"></div>
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/46b5efc4be684.png" alt="22"></div>
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/9268561753d83.png" alt="23"></div>
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/482faa00dd95f.png" alt="24"></div>
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/cd22169a8c482.png" alt="25"></div>
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/0f6cdbfcc579c.png" alt="26"></div>
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/2836e2d6c95d5.png" alt="27"></div>
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/5042985e7b044.png" alt="28"></div>
+          <div class="rv-parent-item"><img src="https://cdn.imweb.me/thumbnail/20260501/ac47f0a927959.png" alt="29"></div>
+        </div>
+        <p class="rv-parent-more">이 외에도 <strong>매월 새로운 후기</strong>가 쌓이고 있습니다.</p>
+      </div>
+      <div class="rv-mid-cta">
+        <div class="rv-mid-cta-txt">
+          <div class="rv-mid-cta-label">100+개의 후기가 증명합니다</div>
+          <div class="rv-mid-cta-title">다음 후기의 주인공은<br><em>우리 아이</em>가 될 수 있습니다</div>
+        </div>
+        <a class="rv-mid-cta-btn" href="#" onclick="if(typeof araOpenPopup==='function'){araOpenPopup();return false;}else{window.location.href='https://arawiki.kr/inbody';return false;}">✦ 무료 학습상담 신청</a>
+      </div>
+    </div>
+
+    <div class="rv-cta">
+      <h2 class="rv-cta-title">그래서 <em>우리 아이</em>도<br>이렇게 변할 수 있을까요?</h2>
+      <p class="rv-cta-sub">먼저 우리 아이의 공부 상태부터 정확히 진단합니다.<br>전문 학습 트레이너가 1:1로 상담해드립니다.</p>
+      <a class="rv-cta-btn" href="#" onclick="if(typeof araOpenPopup==='function'){araOpenPopup();return false;}else{window.location.href='https://arawiki.kr/inbody';return false;}">✦ 무료 학습상담 신청하기 →</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var mobArrow = document.getElementById('ara-mob-arrow');
+  if (mobArrow) {
+    window.addEventListener('scroll', function() {
+      var scrollBottom = window.innerHeight + window.scrollY;
+      var pageHeight = document.documentElement.scrollHeight;
+      if (scrollBottom >= pageHeight - 100) { mobArrow.classList.add('visible'); } else { mobArrow.classList.remove('visible'); }
+    });
+  }
+  document.querySelectorAll('.rv [data-video="rv-yt"]').forEach(function(el){
+    var overlay = el.querySelector('.rv-vid-overlay');
+    if (overlay) {
+      overlay.addEventListener('click', function(e){
+        e.preventDefault(); e.stopPropagation();
+        if (el.classList.contains('rv-playing')) return;
+        var ytId = el.getAttribute('data-yt');
+        var iframe = el.querySelector('iframe');
+        if (iframe) { iframe.src = 'https://www.youtube.com/embed/'+ytId+'?autoplay=1&start=330&controls=1&modestbranding=1&rel=0'; iframe.style.pointerEvents = 'auto'; }
+        el.classList.add('rv-playing');
+      });
+    }
+  });
+  document.querySelectorAll('.rv [data-video="rv-vimeo"]').forEach(function(el){
+    var overlay = el.querySelector('.rv-vid-overlay');
+    if (overlay) {
+      overlay.addEventListener('click', function(e){
+        e.preventDefault(); e.stopPropagation();
+        if (el.classList.contains('rv-playing')) return;
+        var vimeoId = el.getAttribute('data-vimeo');
+        var iframe = el.querySelector('iframe');
+        if (iframe) { iframe.src = 'https://player.vimeo.com/video/'+vimeoId+'?autoplay=1&muted=0&loop=0&title=0&byline=0&portrait=0&controls=1'; iframe.style.pointerEvents = 'auto'; }
+        el.classList.add('rv-playing');
+      });
+    }
+  });
+})();
+</script>
+
+<!-- ===== 학습상담 신청 팝업 + Floating CTA ===== -->
+<style>
+#ara-sticky { position: fixed; top: 50%; right: 0; transform: translateY(-50%); z-index: 9000; width: 230px; background: linear-gradient(160deg, #0d1a3a 0%, #060810 100%); border: 1.5px solid rgba(0,229,200,0.55); border-right: none; border-radius: 20px 0 0 20px; padding: 20px 18px 18px; box-shadow: -4px 0 32px rgba(0,229,200,0.35), -8px 0 60px rgba(0,229,200,0.15), 0 0 0 1px rgba(0,229,200,0.12); display: flex; flex-direction: column; gap: 10px; transition: transform 0.4s cubic-bezier(.4,0,.2,1), opacity 0.4s; animation: ara-sticky-glow 2.8s ease-in-out infinite; }
+@keyframes ara-sticky-glow { 0%, 100% { box-shadow: -4px 0 32px rgba(0,229,200,0.35), -8px 0 60px rgba(0,229,200,0.15); } 50% { box-shadow: -4px 0 44px rgba(0,229,200,0.55), -8px 0 80px rgba(0,229,200,0.25); } }
+#ara-sticky.hidden { transform: translateY(-50%) translateX(110%); opacity: 0; pointer-events: none; }
+#ara-sticky-label { font-size: 11px; font-weight: 900; color: #060810; letter-spacing: 1.2px; text-transform: uppercase; text-align: center; background: var(--teal, #00e5c8); border-radius: 20px; padding: 4px 10px; margin-bottom: 2px; box-shadow: 0 0 12px rgba(0,229,200,0.5); animation: ara-badge-pulse 1.8s ease-in-out infinite; }
+@keyframes ara-badge-pulse { 0%, 100% { box-shadow: 0 0 12px rgba(0,229,200,0.5); } 50% { box-shadow: 0 0 22px rgba(0,229,200,0.85); } }
+#ara-sticky-title { font-size: 15px; font-weight: 900; color: #fff; text-align: center; line-height: 1.4; word-break: keep-all; }
+#ara-sticky-title em { font-style: normal; color: var(--teal, #00e5c8); }
+.ara-sticky-input { width: 100%; padding: 9px 12px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; font-size: 12px; color: #fff; outline: none; transition: border-color 0.2s; font-family: var(--fn, 'Noto Sans KR', sans-serif); }
+.ara-sticky-input::placeholder { color: rgba(255,255,255,0.35); }
+.ara-sticky-input:focus { border-color: var(--teal, #00e5c8); }
+#ara-sticky-btn { width: 100%; padding: 13px; background: linear-gradient(135deg, var(--teal, #00e5c8), #00b89c); color: #060810; font-size: 13px; font-weight: 900; border: none; border-radius: 10px; cursor: pointer; letter-spacing: -0.3px; font-family: var(--fn, 'Noto Sans KR', sans-serif); box-shadow: 0 4px 24px rgba(0,229,200,0.5); transition: opacity 0.2s, transform 0.1s; margin-top: 2px; position: relative; overflow: hidden; }
+#ara-sticky-btn::after { content: ''; position: absolute; top: 0; left: -75%; width: 50%; height: 100%; background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,0) 30%, rgba(255,255,255,0.45) 50%, rgba(255,255,255,0) 70%, transparent 100%); transform: skewX(-20deg); animation: ara-btn-shine 2.4s ease-in-out infinite; }
+@keyframes ara-btn-shine { 0% { left: -75%; } 60% { left: 125%; } 100% { left: 125%; } }
+#ara-sticky-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+#ara-sticky-success { display: none; text-align: center; padding: 12px 0; color: var(--teal, #00e5c8); font-size: 13px; font-weight: 700; line-height: 1.6; }
+#ara-sticky-close { position: absolute; top: -10px; left: -10px; width: 22px; height: 22px; background: rgba(6,8,16,0.9); border: 1px solid rgba(255,255,255,0.15); border-radius: 50%; color: rgba(255,255,255,0.5); font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1; }
+#ara-sticky-reopen { display: none; position: fixed; top: 50%; right: 0; transform: translateY(-50%); z-index: 9000; background: linear-gradient(135deg, var(--teal, #00e5c8), #00b89c); color: #060810; font-size: 12px; font-weight: 900; writing-mode: vertical-rl; text-orientation: mixed; padding: 16px 8px; border-radius: 10px 0 0 10px; cursor: pointer; letter-spacing: 1px; box-shadow: -4px 0 20px rgba(0,229,200,0.3); font-family: var(--fn, 'Noto Sans KR', sans-serif); }
+#ara-mob-bar { display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 9000; padding: 12px 16px; background: linear-gradient(0deg, rgba(6,8,16,0.98) 0%, rgba(6,8,16,0.92) 100%); border-top: 1px solid rgba(0,229,200,0.25); backdrop-filter: blur(8px); }
+#ara-mob-btn { position: relative; width: 100%; padding: 15px; background: linear-gradient(135deg, var(--teal, #00e5c8), #00b89c); color: #060810; font-size: 15px; font-weight: 900; border: none; border-radius: 12px; cursor: pointer; letter-spacing: -0.3px; font-family: var(--fn, 'Noto Sans KR', sans-serif); box-shadow: 0 4px 24px rgba(0,229,200,0.35); display: flex; align-items: center; justify-content: center; gap: 8px; overflow: hidden; animation: ara-mob-pulse 1.6s ease-in-out infinite; }
+#ara-mob-btn::before { content: '✦'; font-size: 12px; opacity: 0.7; position: static; }
+#ara-mob-btn::after { content: ''; position: absolute; top: 0; left: -75%; width: 50%; height: 100%; background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,0) 30%, rgba(255,255,255,0.55) 50%, rgba(255,255,255,0) 70%, transparent 100%); transform: skewX(-20deg); animation: ara-mob-shine 2.6s ease-in-out infinite; pointer-events: none; }
+@keyframes ara-mob-pulse { 0%, 100% { box-shadow: 0 4px 24px rgba(0,229,200,0.35); } 50% { box-shadow: 0 6px 32px rgba(0,229,200,0.65), 0 0 50px rgba(0,229,200,0.3); } }
+@keyframes ara-mob-shine { 0% { left: -75%; } 60% { left: 125%; } 100% { left: 125%; } }
+#ara-popup-hero { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 99999; align-items: center; justify-content: center; padding: 20px; }
+#ara-popup-hero.open { display: flex; }
+.ara-popup-inner { background: #fff; border-radius: 28px; padding: 36px 28px 28px; width: 100%; max-width: 460px; position: relative; font-family: var(--fn, 'Noto Sans KR', sans-serif); box-shadow: 0 24px 60px rgba(0,0,0,0.45); max-height: 92vh; overflow-y: auto; }
+.ara-popup-close { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 50%; background: #f1f2f4; border: none; font-size: 18px; line-height: 1; cursor: pointer; color: #222; display: flex; align-items: center; justify-content: center; }
+.ara-popup-close:hover { background: #e6e8eb; }
+.ara-popup-title { font-size: 23px; font-weight: 900; color: #111; margin: 0 0 8px; text-align: center; letter-spacing: -0.8px; }
+.ara-popup-sub { font-size: 13.5px; color: #777; text-align: center; margin: 0 0 22px; letter-spacing: -0.3px; }
+.ara-popup-form { display: flex; flex-direction: column; gap: 18px; }
+.ara-field label { font-size: 13px; font-weight: 700; color: #333; display: block; margin-bottom: 8px; text-align: center; }
+.ara-field label span.opt { font-weight: 700; color: #333; }
+.ara-field input, .ara-field textarea { width: 100%; padding: 17px 16px; border: 1.5px solid #dcdfe4; border-radius: 16px; font-size: 16px; font-weight: 600; color: #111; background: #fff; font-family: var(--fn, 'Noto Sans KR', sans-serif); box-sizing: border-box; outline: none; transition: border-color 0.2s; }
+.ara-field input::placeholder, .ara-field textarea::placeholder { color: #8a8f98; font-weight: 600; }
+.ara-field input:focus, .ara-field textarea:focus { border-color: #2248c8; }
+.ara-field textarea { resize: none; line-height: 1.6; }
+.ars-privacy-box { background: #f3f4f6; border-radius: 14px; padding: 14px 14px 12px; }
+.ars-privacy-toggle { display: flex; align-items: center; gap: 9px; }
+.ara-privacy-toggle { display: block; text-align: center; color: #2248c8; font-weight: 500; font-size: 12px; margin-top: 10px; text-decoration: underline; cursor: pointer; }
+.ars-privacy-detail { display: none; margin-top: 10px; background: #fff; border-radius: 8px; padding: 14px; font-size: 11px; color: #666; line-height: 1.7; }
+.ars-privacy-detail.open { display: block; }
+.ars-privacy-detail p { margin: 0 0 10px; }
+.ars-privacy-detail p:last-child { margin: 0; }
+.ara-submit-btn { background: #2248c8; color: #fff; font-family: var(--fn, 'Noto Sans KR', sans-serif); font-size: 18px; font-weight: 800; letter-spacing: -0.4px; border: none; border-radius: 18px; padding: 22px; cursor: pointer; margin-top: -4px; box-shadow: 0 10px 28px rgba(34,72,200,0.35); transition: opacity 0.2s; }
+.ara-submit-btn:hover { opacity: 0.9; }
+#ara-success-hero { display: none; text-align: center; padding: 40px 0; }
+#ara-success-hero .icon { font-size: 40px; margin-bottom: 14px; }
+#ara-success-hero .ttl { font-size: 18px; font-weight: 900; color: #111; margin: 0 0 8px; }
+#ara-success-hero .sub { font-size: 14px; color: #777; margin: 0; }
+@media (max-width: 768px) { #ara-sticky, #ara-sticky-reopen { display: none !important; } #ara-mob-bar { display: block; } .ara-popup-inner { padding: 30px 20px 22px; border-radius: 22px; } .ara-popup-title { font-size: 20px; } .ara-popup-form { gap: 14px; } .ara-field input, .ara-field textarea { padding: 14px; font-size: 15px; } .ara-submit-btn { padding: 18px; font-size: 16px; } }
+@media (min-width: 769px) { #ara-mob-bar { display: none !important; } }
+@media (max-width: 768px) {
+  .rv-cta { display: none; }
+  #ara-mob-arrow { display: none; position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%); z-index: 8999; flex-direction: column; align-items: center; pointer-events: none; }
+  #ara-mob-arrow.visible { display: flex; }
+  #ara-mob-arrow span { display: block; color: var(--teal, #00e5c8); animation: ara-arrow-bounce 0.9s ease-in-out infinite; filter: drop-shadow(0 0 6px rgba(0,229,200,0.7)); line-height: 0; }
+  #ara-mob-arrow span svg { width: 22px; height: 22px; display: block; }
+  @keyframes ara-arrow-bounce { 0%, 100% { transform: translateY(0); opacity: 0.6; } 50% { transform: translateY(6px); opacity: 1; } }
+}
+@media (min-width: 769px) { #ara-mob-arrow { display: none !important; } }
+</style>
+
+<div id="ara-sticky">
+  <button id="ara-sticky-close" onclick="araCloseSticky()" title="닫기">✕</button>
+  <div id="ara-sticky-title">무료 <em>학습상담</em><br>신청하기</div>
+  <div id="ara-sticky-form-wrap">
+    <input class="ara-sticky-input" id="sticky-name" type="text" placeholder="학생 이름">
+    <input class="ara-sticky-input" id="sticky-phone" type="tel" placeholder="연락처 (-없이)">
+    <input class="ara-sticky-input" id="sticky-grade" type="text" placeholder="학년 (예: 중1)">
+    <button id="ara-sticky-btn" onclick="submitSticky()">✦ 무료 학습상담 신청</button>
+    <div style="display:flex;align-items:flex-start;gap:7px;">
+      <input type="checkbox" id="sticky-privacy-check" style="accent-color:#00e5c8;width:15px;height:15px;margin-top:2px;flex-shrink:0;cursor:pointer;">
+      <label for="sticky-privacy-check" style="font-size:10px;color:rgba(255,255,255,0.6);line-height:1.5;cursor:pointer;">[필수] 개인정보 수집 및 이용 동의<span onclick="araOpenPrivacyPopup(event)" style="color:var(--teal,#00e5c8);text-decoration:underline;font-size:10px;cursor:pointer;display:block;margin-top:2px;">자세히 보기 ▾</span></label>
+    </div>
+  </div>
+  <div id="ara-sticky-success">✅ 신청 완료!<br>빠르게 연락드릴게요 😊</div>
+</div>
+<div id="ara-sticky-reopen" onclick="araOpenSticky()">무료 학습상담 신청</div>
+<div id="ara-mob-arrow"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span></div>
+<div id="ara-mob-bar"><button id="ara-mob-btn" onclick="araOpenPopup()">무료 학습상담 신청하기</button></div>
+
+<div id="ara-popup-hero">
+  <div class="ara-popup-inner">
+    <button class="ara-popup-close" onclick="araClosePopup()">✕</button>
+    <p class="ara-popup-title">무료 학습상담 신청</p>
+    <p class="ara-popup-sub">남겨주신 번호로 학습매니저가 전화드립니다.</p>
+    <form id="ara-form-hero" class="ara-popup-form" onsubmit="submitFormHero(event)">
+      <div class="ara-field"><label>학생 이름 *</label><input type="text" name="name" placeholder="자녀 이름" required></div>
+      <div class="ara-field"><label>휴대폰 번호 *</label><input type="tel" name="phone" placeholder="- 없이 입력" required></div>
+      <div class="ara-field"><label>학년 *</label><input type="text" name="grade" placeholder="예) 초6, 중1" required></div>
+      <div class="ara-field"><label>더 남기고 싶은 말 (선택)</label><textarea name="concern" placeholder="궁금한 점이나 걱정되는 점" rows="2"></textarea></div>
+      <div class="ars-privacy-box">
+        <div class="ars-privacy-toggle">
+          <input type="checkbox" name="privacy" id="ars-privacy-check" required style="accent-color:#2248c8;width:18px;height:18px;flex-shrink:0;">
+          <label for="ars-privacy-check" style="font-size:12.5px;color:#1a1a1a;font-weight:700;cursor:pointer;flex:1;">[필수] 개인정보 수집 및 이용 동의</label>
+        </div>
+        <span onclick="arsTogglePrivacy(event)" class="ara-privacy-toggle">자세히 보기</span>
+        <div id="ars-privacy-detail" class="ars-privacy-detail">
+          <p><strong>제1조 (개인정보의 처리 주체 및 목적)</strong><br>(주)익스온플러스(아라온스쿨 운영사, 이하 "회사")는 다음의 목적을 위하여 개인정보를 처리합니다. 처리하고 있는 개인정보는 다음의 목적 이외의 용도로는 이용되지 않으며, 이용 목적이 변경되는 경우에는 개인정보보호법 제18조에 따라 별도의 동의를 받는 등 필요한 조치를 이행할 예정입니다.<br>1. 공부습관 상담 및 학습 안내 &nbsp; 2. 학습 유형 진단 및 분석 &nbsp; 3. 상담 및 관리, 서비스 개선</p>
+          <p><strong>제2조 (처리하는 개인정보 항목)</strong><br>필수 항목 : 학생 정보(이름, 연락처, 학년, 성별), 학부모 정보(이름, 연락처)</p>
+          <p><strong>제3조 (개인정보의 보유 및 이용 기간)</strong><br>수집된 개인정보는 수집·이용 목적 달성 후 5년간 보유·이용한 후 지체 없이 파기합니다.<br>- 보유 기간 : 5년<br>- 보유 근거 : 재상담 및 재문의 대응, 학습 이력 관리, 「전자상거래 등에서의 소비자보호에 관한 법률」에 따른 계약·청약 철회 등 기록 보관(5년), 관련 법령상 거래·분쟁 기록 보관 의무</p>
+          <p><strong>제4조 (개인정보의 제3자 제공)</strong><br>회사는 정보주체의 동의, 법률의 특별한 규정 등에 해당하는 경우에만 개인정보를 제3자에게 제공합니다.<br>- 제공받는 자 : (주)인투에듀, (주)아이스캔<br>- 제공 목적 : 계열사 학습 상담 안내 및 연계 서비스 제공<br>- 제공 항목 : 학생 정보(이름, 연락처, 학년, 성별), 학부모 정보(이름, 연락처)<br>- 보유 기간 : 제공일로부터 5년<br>- 동의 거부 권리 : 정보주체는 제3자 제공에 대해 별도로 동의를 거부할 수 있으며, 거부 시에도 (주)익스온플러스의 상담 서비스는 정상적으로 이용하실 수 있습니다.</p>
+          <p><strong>제5조 (동의 거부 권리 및 불이익)</strong><br>학부모는 개인정보 수집 및 이용에 대한 동의를 거부할 권리가 있습니다. 다만, 필수 항목에 대한 동의를 거부할 경우 공부습관 상담 및 학습 안내 서비스 이용이 제한될 수 있습니다.</p>
+          <p><strong>제6조 (정보주체의 권리)</strong><br>정보주체는 언제든지 다음의 권리를 행사할 수 있습니다.<br>1. 개인정보 열람 요구 &nbsp; 2. 정정·삭제 요구 &nbsp; 3. 처리 정지 요구 &nbsp; 4. 동의 철회<br>권리 행사는 회사에 서면, 전화, 전자우편 등을 통해 하실 수 있으며, 회사는 지체 없이 조치합니다.</p>
+          <p><strong>제7조 (권익침해 구제 방법)</strong><br>· 개인정보 침해신고센터 : (국번없이) 118 / privacy.kisa.or.kr<br>· 개인정보 분쟁조정위원회 : (국번없이) 1833-6972 / www.kopico.go.kr<br>· 대검찰청 사이버범죄수사단 : 02-3480-3573<br>· 경찰청 사이버안전국 : 182</p>
+          <p style="color:#aaa;">본 방침은 2026. 3. 16부터 적용됩니다.</p>
+        </div>
+      </div>
+      <button type="submit" class="ara-submit-btn">무료 학습상담 신청하기</button>
+    </form>
+    <div id="ara-success-hero"><div class="icon">✅</div><p class="ttl">신청이 완료되었습니다!</p><p class="sub">빠른 시일 내에 연락드리겠습니다.</p></div>
+  </div>
+</div>
+
+<script>
+var GOOGLE_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeYs19kwrsbgIhMTItn9QdE2Jb8nRXnf_flRRH1iuyX5Rwwjw/formResponse';
+function araOpenPopup() { document.getElementById('ara-popup-hero').classList.add('open'); }
+function araClosePopup() { document.getElementById('ara-popup-hero').classList.remove('open'); }
+document.getElementById('ara-popup-hero').addEventListener('click', function(e) { if (e.target === this) araClosePopup(); });
+function araCloseSticky() { document.getElementById('ara-sticky').classList.add('hidden'); document.getElementById('ara-sticky-reopen').style.display = 'block'; }
+function araOpenSticky() { document.getElementById('ara-sticky').classList.remove('hidden'); document.getElementById('ara-sticky-reopen').style.display = 'none'; }
+function submitSticky() {
+  var name = document.getElementById('sticky-name').value.trim();
+  var phone = document.getElementById('sticky-phone').value.trim();
+  var grade = document.getElementById('sticky-grade').value.trim();
+  if (!name || !phone || !grade) { alert('이름, 연락처, 학년을 모두 입력해주세요.'); return; }
+  if (!document.getElementById('sticky-privacy-check').checked) { alert('개인정보 수집 및 이용에 동의해주세요.'); return; }
+  var params = new URLSearchParams();
+  params.append('entry.1233276013', name); params.append('entry.1555829677', phone); params.append('entry.1586487334', grade); params.append('entry.1616209785', ''); var utmSource = new URLSearchParams(window.location.search).get('utm_source') || 'reviews';
+  params.append('entry.872243997', utmSource);
+  fetch(GOOGLE_FORM_URL, { method: 'POST', mode: 'no-cors', body: params }).catch(function(){});
+  if (window.karrotPixel) karrotPixel.track('Lead');
+  if (typeof fbq !== 'undefined') { fbq('track', 'Lead'); }
+  document.getElementById('ara-sticky-form-wrap').style.display = 'none';
+  document.getElementById('ara-sticky-success').style.display = 'block';
+  setTimeout(function() { document.getElementById('ara-sticky-form-wrap').style.display = 'flex'; document.getElementById('ara-sticky-success').style.display = 'none'; document.getElementById('sticky-name').value = ''; document.getElementById('sticky-phone').value = ''; document.getElementById('sticky-grade').value = ''; }, 3500);
+}
+function submitFormHero(e) {
+  e.preventDefault();
+  var form = e.target;
+  var params = new URLSearchParams();
+  params.append('entry.1233276013', form.querySelector('[name="name"]').value); params.append('entry.1555829677', form.querySelector('[name="phone"]').value); params.append('entry.1586487334', form.querySelector('[name="grade"]').value); params.append('entry.1616209785', form.querySelector('[name="concern"]').value); var utmSource = new URLSearchParams(window.location.search).get('utm_source') || 'reviews';
+  params.append('entry.872243997', utmSource);
+  fetch(GOOGLE_FORM_URL, { method: 'POST', mode: 'no-cors', body: params }).catch(function(){});
+  if (window.karrotPixel) karrotPixel.track('Lead');
+  if (typeof fbq !== 'undefined') { fbq('track', 'Lead'); }
+  document.getElementById('ara-form-hero').style.display = 'none';
+  document.getElementById('ara-success-hero').style.display = 'block';
+  setTimeout(function() { araClosePopup(); document.getElementById('ara-form-hero').style.display = 'flex'; document.getElementById('ara-success-hero').style.display = 'none'; document.getElementById('ara-form-hero').reset(); }, 3000);
+}
+function arsTogglePrivacy(e) {
+  e.preventDefault(); e.stopPropagation();
+  var detail = document.getElementById('ars-privacy-detail');
+  var btn = e.target;
+  if (detail.classList.contains('open')) { detail.classList.remove('open'); btn.innerText = '자세히 보기'; } else { detail.classList.add('open'); btn.innerText = '접기'; }
+}
+document.getElementById('ara-sticky-form-wrap').style.display = 'flex';
+document.getElementById('ara-sticky-form-wrap').style.flexDirection = 'column';
+document.getElementById('ara-sticky-form-wrap').style.gap = '8px';
+function araOpenPrivacyPopup(e) {
+  e.preventDefault(); e.stopPropagation(); araOpenPopup();
+  setTimeout(function() { var detail = document.getElementById('ars-privacy-detail'); var btn = document.querySelector('.ara-privacy-toggle'); if (detail && !detail.classList.contains('open')) { detail.classList.add('open'); if (btn) btn.innerText = '접기'; } if (detail) detail.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 100);
+}
+</script>
