@@ -1,0 +1,107 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>154. 쌤이다 12/17 밤 — 1회 결제 · 위트 인계</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"><style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#F4F5EF;color:#171A14;font:16px/1.75 Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:40px 22px 80px}
+h1{font-size:26px;line-height:1.35;letter-spacing:-.02em;margin:0 0 18px;font-weight:800}
+h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-top:1px solid #D9DCCF;font-weight:800}
+h3{font-size:17px;margin:26px 0 8px;font-weight:700}
+p,li{font-size:15.5px}
+a{color:#4E6A0A;word-break:break-all}
+code{background:#E8EADF;border-radius:4px;padding:1px 5px;font:13.5px/1.5 ui-monospace,Consolas,monospace}
+pre{background:#1D2118;color:#E9EDDC;border-radius:10px;padding:14px;overflow-x:auto}pre code{background:none;color:inherit;padding:0}
+.tw{overflow-x:auto;margin:12px 0;border:1px solid #D9DCCF;border-radius:10px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
+th,td{padding:9px 12px;border-bottom:1px solid #E6E8DD;text-align:left;vertical-align:top}
+th{background:#EEF0E6;font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid #9DB23A;background:#fff}
+li.todo{list-style:none;margin-left:-18px}
+hr{border:0;border-top:1px solid #D9DCCF;margin:28px 0}
+@media(max-width:560px){main{padding:24px 14px 60px}h1{font-size:21px}h2{font-size:18px}}
+</style><style>#nl1{position:fixed;right:10px;top:8px;z-index:99;font:800 12px/1 Pretendard,sans-serif;color:#fff;background:#D92D2D;border-radius:99px;padding:7px 12px}#nl2{position:fixed;right:10px;bottom:10px;z-index:99;font:800 11.5px/1 Pretendard,sans-serif;color:#E0261E;background:rgba(255,255,255,.97);border:1.5px solid #E0261E;border-radius:99px;padding:6px 12px;max-width:calc(100vw - 20px)}main{padding-top:52px!important}@media print{#nl1,#nl2{position:fixed}}</style><!--ssr-mobile--><style>@media(max-width:900px){html{-webkit-text-size-adjust:100%}
+img,video,svg{max-width:100%;height:auto}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+pre,code{white-space:pre-wrap;word-break:break-all}}</style></head><body><div id="nl1">외부유출 금지 · 사내용</div><div id="nl2">외부 유출 시 민·형사상 책임을 지게 됩니다.</div><main><h1>154. 쌤이다 12/17 밤~12/18 새벽 — 과목 추가 1회 결제(일반 결제창 · 할부) · 실패 카드 결제 키 자동 삭제 · 여러 달 1회 결제 · 위트 인계</h1>
+<p>작성 2026-12-18. 앞 문서 153(평일 오전 · 과목 추가 결제 ad1~ad7 · 등록 카드 결제 ad4).</p>
+<h2>0. 상태 한 줄</h2>
+<ul>
+<li>서버 적용 확인: ad8, og1(24/24 일치), bk1(2/2 일치). 결제 키 1건(첫 결제 실패 카드) 직접 삭제 완료.</li>
+<li>로컬 커밋: staging <code>22216f6</code>(ad8) · <code>f78542d</code>(og1), staff <code>ff2e09c</code>(og1) — push 완료. staff <code>fe25343</code>(bk1) — <strong>push 안 함</strong>.</li>
+<li>mo1(여러 달 1회 결제)은 작업 환경에서 만들고 시험까지 끝냄. 회사 PC 연결이 끊겨 로컬 폴더 반영·서버 적용 안 함.</li>
+<li>일반 결제창(1회 결제)은 아직 실제 결제가 한 번도 없음.</li>
+</ul>
+<h2>1. 패치</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>패치</th>
+<th>내용</th>
+<th>확인</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ad8</td>
+<td>1회 결제 화면 문구: 동의 안 했을 때 안내, 새 카드 버튼 이름</td>
+<td>적용</td>
+</tr>
+<tr>
+<td>og1</td>
+<td>과목 추가 1회 결제를 <strong>일반 결제창</strong>으로 — 학부모가 할부·무이자(상점 분담) 선택 가능. 새 화면 <code>payment/once_window.asp</code> → 브리지 <code>/checkout/once</code> → KISPG 일반 결제창 → 결제 완료 시 결제 반영 기록(GENERAL_ONCE) → 결제 완료 알림톡. 새 결제창을 열면 이전 대기 결제창은 닫힘, 1시간 5회 제한, 결제 중·결과 불명·완료 건이 있으면 열지 않음. 영수증 「다음 결제일」은 「없음 (1회 결제)」</td>
+<td>18:52 적용 24/24, 브리지 재시작. 화면 28/28 · 브리지 모의 20/20 · 알림톡 2/2</td>
+</tr>
+<tr>
+<td>og1 부수</td>
+<td>결제 결과 확인 작업이 10월 테스트 결제 2건을 계속 재조회해 「결과 미확인」이 231건 쌓이던 것 — 7일 지난 테스트 결제는 건너뜀</td>
+<td>적용</td>
+</tr>
+<tr>
+<td>bk1</td>
+<td>첫 결제가 거절로 끝난 카드의 결제 키(KISPG 빌키) 자동 삭제. 조건: 계약에 연결 안 됨 · 그 카드의 첫 결제가 모두 확정 실패(또는 같은 과목을 다른 결제로 완료) · 승인·반영 기록 없음 · 운영 검토 열린 것 없음. 12/17 21:00 이후 끝난 건만 자동, 10분 지난 뒤, 한 번에 최대 5건. 실패하면 삭제 검토로 남김</td>
+<td>20:08 적용 2/2. 모의 15/15</td>
+</tr>
+<tr>
+<td>수동 삭제</td>
+<td>12/17 03:00에 등록 후 첫 결제 거절(F006)된 카드 1건 — 새 카드로 결제 완료된 회원. 목록 확인 후 삭제</td>
+<td>「DELETED」 응답 확인</td>
+</tr>
+</tbody>
+</table></div>
+<h2>2. mo1 — 여러 달 1회 결제 (적용 전)</h2>
+<ul>
+<li>운영팀 요청: 과목 추가를 2달·3달치(회차 더 많이) 한 번에 결제.</li>
+<li>학생 카드 「과목 추가 결제 안내」에서 1회 결제를 고르면 <strong>기간 1~6개월</strong>과 <strong>할인 금액(선택 입력, 없으면 0)</strong> 칸이 열림. 미리보기 금액 표시.</li>
+<li>금액 = 한 달 금액 × 개월 − 할인. 회차도 개월만큼 늘어남. 보내기 전 배정 엔진 검사도 늘어난 회차로 함.</li>
+<li>알림톡·결제 화면에 기간·할인 줄 표시(예: 「기본과정 8회 × 3개월」, 「1,100,000원 (1회 결제 · 3개월 · 매달 자동결제 없음)」).</li>
+<li>환불은 이미 정한 대로 남은 회차 기준.</li>
+<li>시험: 금액 계산(38만 × 3 − 4만 = 110만, 24회), 잘못된 값 거절, 결제 건 금액 재검증, 화면 10/11(1건은 시험 도구 자체 오류).</li>
+<li>남은 것: 회사 PC 재연결 → 로컬 반영 → 패치 → 서버 적용.</li>
+</ul>
+<h2>3. 확인한 것 (코드·기록 기준)</h2>
+<ul>
+<li>「할인가로 보내기」는 할인가만, 「정가로 보내기」는 정가만 학부모에게 나간다. 할인가는 결제 화면에 정가를 줄 그어 함께 표시.</li>
+<li>주의: 결제 화면은 <strong>같은 회원·같은 과목의 가장 최근 안내</strong> 설정을 쓴다. 같은 과목을 다르게 두 번 보내면 마지막 것 기준.</li>
+<li>류OO: 첫 결제 190,000원(210,000 − 첫 결제 할인 20,000). 이후 매달 210,000원, 대기 회차 7개(12/30~6/30).</li>
+<li>서OO 과학 8회 정가 = 420,000원(쌤이다 가격 380,000 + 회당 5,000 × 8). 기본과정 8회 · 1회 결제로 보내면 됨. 등록 카드가 없어 일반 결제창으로 결제 — 실제 첫 사용 건. 보내기 전 왕소희 쌤 평일 08:30 가능 시간 등록 필요.</li>
+<li>무료수업 뒤 단건 결제(pay=once)도 일반 결제창이지만 실사용 이력 없음.</li>
+</ul>
+<h2>4. 유지보수 이관 (위트)</h2>
+<ul>
+<li>위트가 유지보수를 이어받음. GitHub 저장소 초대는 완료, 설계도·패치 전 구성도는 구글 드라이브 「수령자료/쌤이다」로 이미 전달.</li>
+<li>11/26 구성도 이후 ~ 12/17 변경을 정리한 인계서 작성(저장소 기준, 영역별 변경, 결제 흐름, 새 기록 종류·DB, 깃에 없는 서버 설정, 남은 일).</li>
+<li>GitHub push: 오래된 잠금 파일(main.lock) 정리 후 push 완료.</li>
+</ul>
+<h2>5. 운영팀 안내</h2>
+<ul>
+<li>과목 추가 결제 안내 사용법(할인가/정가, 정기/1회 결제) 화면 캡처와 함께 작성.</li>
+</ul>
+<h2>6. 남은 일</h2>
+<ul>
+<li class="todo">☐ mo1 로컬 반영 · 서버 적용</li>
+<li class="todo">☐ 일반 결제창 1회 결제 첫 실결제 확인(서OO 건 또는 테스트 회원 후 취소)</li>
+<li class="todo">☐ 왕소희 쌤 평일 08:30 가능 시간 등록</li>
+<li class="todo">☐ staff bk1 커밋 push</li>
+<li class="todo">☐ 결제 화면이 클릭한 안내가 아니라 최근 안내를 쓰는 것 — 안내 번호로 묶을지 결정</li>
+<li class="todo">☐ 앞에서 넘어온 것: 정산 단가 단계표(<code>pick_class_contracts</code> 0건), 테스트 계약 대기 회차 정리, 알림톡 26번 관리자 역할 제한, 소OOB 운영 조치(12/23 수업 전)</li>
+</ul></main></body></html>

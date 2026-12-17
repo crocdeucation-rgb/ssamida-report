@@ -1,0 +1,229 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>152. 쌤이다 12/17 전체 인수인계</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"><style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#F4F5EF;color:#171A14;font:16px/1.75 Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:40px 22px 80px}
+h1{font-size:26px;line-height:1.35;letter-spacing:-.02em;margin:0 0 18px;font-weight:800}
+h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-top:1px solid #D9DCCF;font-weight:800}
+h3{font-size:17px;margin:26px 0 8px;font-weight:700}
+p,li{font-size:15.5px}
+a{color:#4E6A0A;word-break:break-all}
+code{background:#E8EADF;border-radius:4px;padding:1px 5px;font:13.5px/1.5 ui-monospace,Consolas,monospace}
+pre{background:#1D2118;color:#E9EDDC;border-radius:10px;padding:14px;overflow-x:auto}pre code{background:none;color:inherit;padding:0}
+.tw{overflow-x:auto;margin:12px 0;border:1px solid #D9DCCF;border-radius:10px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
+th,td{padding:9px 12px;border-bottom:1px solid #E6E8DD;text-align:left;vertical-align:top}
+th{background:#EEF0E6;font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid #9DB23A;background:#fff}
+li.todo{list-style:none;margin-left:-18px}
+hr{border:0;border-top:1px solid #D9DCCF;margin:28px 0}
+@media(max-width:560px){main{padding:24px 14px 60px}h1{font-size:21px}h2{font-size:18px}}
+</style><style>#nl1{position:fixed;right:10px;top:8px;z-index:99;font:800 12px/1 Pretendard,sans-serif;color:#fff;background:#D92D2D;border-radius:99px;padding:7px 12px}#nl2{position:fixed;right:10px;bottom:10px;z-index:99;font:800 11.5px/1 Pretendard,sans-serif;color:#E0261E;background:rgba(255,255,255,.97);border:1.5px solid #E0261E;border-radius:99px;padding:6px 12px;max-width:calc(100vw - 20px)}main{padding-top:52px!important}@media print{#nl1,#nl2{position:fixed}}</style><!--ssr-mobile--><style>@media(max-width:900px){html{-webkit-text-size-adjust:100%}
+img,video,svg{max-width:100%;height:auto}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+pre,code{white-space:pre-wrap;word-break:break-all}}</style></head><body><div id="nl1">외부유출 금지 · 사내용</div><div id="nl2">외부 유출 시 민·형사상 책임을 지게 됩니다.</div><main><h1>152. 쌤이다 12/17 전체 인수인계 — 결제 보정 · 규칙 점검 · 입장 실패 추적 · bj7</h1>
+<p>작성 2026-12-17 15:20. 앞 문서: 149(결제 구간 전수점검·kf1), 150(막힘 해소 eb1·kf2·kc1·kd1·kd2 + 전수점검 + 결제 금액 오류).</p>
+<h2>0. 상태 한 줄</h2>
+<ul>
+<li>서버 적용 확인: eb1, 오류 화면 문구(IIS), kf1, kf2, kc1, kd1, kd2, kx1, kx2, kp1, kr1 + 회원 231 자동결제 금액 복구.</li>
+<li>bj7: 15:17 서버 적용 확인(1/1 일치, 열어보기 302, sha <code>6b9f7207…</code> = 커밋). 실제 브라우저 동작은 미실측.</li>
+<li>로컬 커밋: staging <code>8e045cb</code>(bj7). push 안 함.</li>
+</ul>
+<h2>1. 오늘 패치 (적용 순)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>패치</th>
+<th>시각</th>
+<th>내용</th>
+<th>확인</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>eb1</td>
+<td>오전</td>
+<td>공통 오류 화면</td>
+<td>적용</td>
+</tr>
+<tr>
+<td>IIS 오류 문구</td>
+<td>13:06</td>
+<td>500 화면을 「일시적인 문제가 생겼어요…이전 화면으로·채널 문의」로</td>
+<td>서버 응답 해독 확인</td>
+</tr>
+<tr>
+<td>kf1·kf2</td>
+<td>13:17</td>
+<td>첫 결제 실패 뒤 다시 결제 가능(확정 실패면 열림), 「다른 카드로 다시 결제하기」, 사유 문구</td>
+<td>모의 16종 + 실제 회원 238 재결제 성공</td>
+</tr>
+<tr>
+<td>kc1</td>
+<td>13:19</td>
+<td>학부모 홈 「인증 해제」 무반응, 미등록 번호 빨간 안내</td>
+<td>실제 화면 확인</td>
+</tr>
+<tr>
+<td>kd1</td>
+<td>13:22</td>
+<td>정규수업 화면 회원 상태 경고, 할인 체크가 저장값을 덮던 것</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>kd2</td>
+<td>13:26</td>
+<td>무료수업 리포트 「학생에게만 다시 보내기」, 결제 링크 만료 안내</td>
+<td>요청 형식 확인</td>
+</tr>
+<tr>
+<td>kx1·kx2</td>
+<td>13:30</td>
+<td>만료된 결제 링크에서 학부모가 「결제 시간 24시간 연장하기」 (링크당 1회, 만료 7일 이내, 할인 유지 — 값은 Claude 가 정함, 미확정)</td>
+<td>테스트 링크로 실제 연장 확인</td>
+</tr>
+<tr>
+<td>kp1</td>
+<td>14:43</td>
+<td>학생 카드가 옛 표만 읽어 「결제 수단 미설정」으로 나오던 것 → 실제 카드·다음 결제 표시</td>
+<td>황OO 화면 확인</td>
+</tr>
+<tr>
+<td>kr1</td>
+<td>14:54</td>
+<td>결제 끝난 건의 수강권을 바꿀 때 경고, 결제된 첫 결제 금액·사유 유지</td>
+<td>4/4</td>
+</tr>
+<tr>
+<td>bj7</td>
+<td>15:17</td>
+<td>학생 입장 화면: <code>APP_CALL_ERROR</code> 도 「열리지 않았어요」 대신 「열리는 중일 수 있어요」</td>
+<td>적용(sha 일치) · 브라우저 실측 못 함</td>
+</tr>
+</tbody>
+</table></div>
+<h2>2. 사용자 확정 사항</h2>
+<ul>
+<li>첫 결제만 2만원 할인. 이후 자동결제는 정가.</li>
+<li>류OO(회원 231): 첫 결제 19만 → 이후 <strong>21만</strong>.</li>
+<li>황OO(회원 238): 할인 없이 46만 결제 → 이후 <strong>46만</strong>.</li>
+<li>황OO도 자동결제 회원(오늘 카드 등록·첫 결제). 자동결제 회원은 2명.</li>
+<li>최OOB(221): 아라온 연계, 수업 2회 정상 차감, 종료.</li>
+<li>송O(227): 개발용 테스트 계정. 무시.</li>
+<li>이지원 쌤 11월 그룹수업 14강: 실제 입력.</li>
+</ul>
+<h2>3. 결제 보정</h2>
+<ul>
+<li>회원 231: 12/1 상담 확정이 수강권 68(19만)로 다시 저장되면서 계약 금액이 19만으로 내려가 있었음(12/30 결제부터 2만원 덜 받을 뻔). 14:51 복구 — 상담 확정 40031 수강권 63, 계약 40108 21만, 대기 회차 7개(12/30~6/30) 21만, <code>BILLING_PLAN_SYNC/RESTORED</code> 기록.</li>
+<li>회원 238: 03:00 카드 등록 → 결제 거절(F006) → 13:24 새 카드 46만 승인. 키스에 빌키 2개(03:00 것은 우리 쪽 보류라 청구 안 됨, 13:24 것이 실사용 — 지우면 안 됨). <strong>운영팀 「정규 수업 확정」 대기.</strong> 확정 뒤 다음 결제 2027-01-17 · 46만.</li>
+</ul>
+<h2>4. 규칙 점검 (규칙 → 기록 → 화면)</h2>
+<p>스크립트: <code>Desktop\ssamida\rule_check_20261217.py</code>(결제 11항목), <code>rule_check2_…</code>(수강권·수업·리포트·무료수업), <code>rule_check3_…</code>(취소·보류·일정·정산).</p>
+<h3>결제 (231 복구 뒤)</h3>
+<ul>
+<li>이상 없음: 항목 1·2·3·4·6·8·11.</li>
+<li>남은 것: 테스트 계약 5개(삭제 회원)의 대기 회차 35개 — 청구는 안 되지만 정리 필요.</li>
+<li>알림톡 확정 실패 4건(12/9 템플릿3 수신번호 오류 2, 12/16 템플릿33 1 → sr1 로 해결, 12/4 템플릿22 1). <code>RESULT_RECEIVED</code> 16건은 결과 코드 미확인.</li>
+</ul>
+<h3>수강권·수업</h3>
+<ul>
+<li>유효 회원 남은 횟수 = 앞으로 일정 수: 서OO 7, 엄OO 40, 류OO 3, 서OO 46 일치.</li>
+<li>삭제·종료 회원에 살아 있는 수강권 30개(612회) — 정리 대상.</li>
+</ul>
+<h3>정산 — 계산은 돈다</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>달</th>
+<th>쌤</th>
+<th>60분</th>
+<th>30분</th>
+<th>자동 계산</th>
+<th>그룹</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>11월</td>
+<td>이지원</td>
+<td>4</td>
+<td>2</td>
+<td>90,000</td>
+<td>14강 238,000 → 합 328,000</td>
+</tr>
+<tr>
+<td>12월</td>
+<td>이지원</td>
+<td>4</td>
+<td>4</td>
+<td>108,000</td>
+<td>0</td>
+</tr>
+<tr>
+<td>12월</td>
+<td>조은하</td>
+<td>3</td>
+<td>0</td>
+<td>54,000</td>
+<td>0</td>
+</tr>
+<tr>
+<td>- 17건 = DB 완료 수업 17건. 60분 18,000 / 30분 9,000.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>- 정산 기록 0건인 이유: 「지급 완료 처리」를 누른 적이 없음. 그 버튼과 엑셀은 테스트 안 함(실제 기록이 남음).</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>- <strong>미확인</strong>: 결제 회차별 단가 단계(3·6·12회차)가 읽는 표(<code>pick_class_contracts</code>)가 0건 → 전원 1단계로 계산. 4번째 결제부터 틀릴 수 있음.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h3>정정 (Claude 가 틀렸던 것)</h3>
+<ul>
+<li>「쌤 취소로 표시됨」 → 틀림. 화면은 「보강 대상」「학생 입장 실패」로 정확히 나옴. 패치 없음.</li>
+<li>「안 열린 수업은 판정 없이 남음」 → 틀림. 출결·보강 확인 화면 아래 「수업방을 안 연 채 지나간 수업」에 올라옴.</li>
+<li>「취소 수업인데 차감」 → <code>deduct_units</code> 는 예정 차감값.</li>
+</ul>
+<h2>5. 소OOB(회원 222) 입장 실패 — 추적 결과</h2>
+<ul>
+<li>4회(11/25, 12/2, 12/9, 12/16) 모두 보류. 학생이 보다에 들어온 기록 0건. 남은 횟수 5/5. <strong>다음 수업 12/23 16:00.</strong></li>
+<li>오류 코드: 12/2 <code>NOT_INSTALLED_SCHEME</code>, 12/9·12/16 <code>APP_CALL_ERROR</code>(보다 화면이 앱을 띄우려다 브라우저에 막힘 — 보다가 12/8 앱 바로 실행 방식으로 바꾼 뒤 생김, 윈도우 크롬·엣지 학생 전원에게 찍힘).</li>
+<li><strong><code>APP_CALL_ERROR</code> 는 가짜 경보.</strong> 다른 학생은 같은 오류 16~29초 뒤 입장. 단 일부는 2~4번 눌러야 했음.</li>
+<li>우리 화면은 그 순간 「보다라이브가 열리지 않았어요」라고 단정 → bj7 로 수정.</li>
+<li>소OOB 는 쌤이 먼저 나감: 학생 마지막 시도 뒤 35~60초에 쌤 퇴장. 쌤이 나가면 방이 닫힘.</li>
+<li>쌤이 리포트를 수업 내용과 함께 임시 저장 → 다른 프로그램으로 수업한 것으로 보임(<strong>쌤 확인 필요</strong>).</li>
+<li>출결·보강 확인 화면에 4건이 11/26 부터 미처리.</li>
+</ul>
+<h3>운영 조치 (패치로 안 됨)</h3>
+<ol>
+<li>12/23 전 소OOB PC 에 보다 프로그램 설치·「항상 허용」.</li>
+<li>이지원 쌤: 학생이 입장을 누르면 최소 3분은 방에서 기다리기.</li>
+<li>출결 확인 4건: 실제 수업했으면 「진행됨」(차감 + 쌤 정산).</li>
+</ol>
+<h2>6. 다음에 할 일</h2>
+<ol>
+<li>bj7 실제 동작 확인.</li>
+<li>쌤 화면에 가짜 경보가 「학생 입장 실패」로 뜨는지 확인.</li>
+<li>첫 클릭에 앱이 안 뜨는 경우를 줄일 수 있는지, 보다에 문의할지.</li>
+<li>규칙 점검 이어서: 일정·출결, 리포트·알림톡, 정산 단가 단계.</li>
+<li>정리 작업: 테스트 계약 대기 회차 35개, 삭제 회원 수강권 30개.</li>
+<li>황OO 정규 수업 확정 뒤 규칙 점검 재실행.</li>
+<li>화면 점검 남은 것: 빈 화면으로 끝나는 곳 130군데, 숨은 버튼 약 4,611개, 로그인 자료가 필요한 화면 10개.</li>
+<li>사용자 결정 대기: 새 카드 등록 시 옛 빌키 자동 삭제, 만료 시 결제 안내 자동 재발송, kx1 값(1회·7일·할인 유지), 결제 뒤 수강권 변경을 운영 검토로 돌릴지.</li>
+</ol></main></body></html>
