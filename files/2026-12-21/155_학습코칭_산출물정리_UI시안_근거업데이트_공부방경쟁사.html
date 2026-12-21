@@ -1,0 +1,286 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>학습코칭 12/21 산출물 정리</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"><style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#F4F5EF;color:#171A14;font:16px/1.75 Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:40px 22px 80px}
+h1{font-size:26px;line-height:1.35;letter-spacing:-.02em;margin:0 0 18px;font-weight:800}
+h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-top:1px solid #D9DCCF;font-weight:800}
+h3{font-size:17px;margin:26px 0 8px;font-weight:700}
+p,li{font-size:15.5px}
+a{color:#4E6A0A;word-break:break-all}
+code{background:#E8EADF;border-radius:4px;padding:1px 5px;font:13.5px/1.5 ui-monospace,Consolas,monospace}
+pre{background:#1D2118;color:#E9EDDC;border-radius:10px;padding:14px;overflow-x:auto}pre code{background:none;color:inherit;padding:0}
+.tw{overflow-x:auto;margin:12px 0;border:1px solid #D9DCCF;border-radius:10px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
+th,td{padding:9px 12px;border-bottom:1px solid #E6E8DD;text-align:left;vertical-align:top}
+th{background:#EEF0E6;font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid #9DB23A;background:#fff}
+li.todo{list-style:none;margin-left:-18px}
+hr{border:0;border-top:1px solid #D9DCCF;margin:28px 0}
+@media(max-width:560px){main{padding:24px 14px 60px}h1{font-size:21px}h2{font-size:18px}}
+</style><!--ssr-mobile--><style>@media(max-width:900px){html{-webkit-text-size-adjust:100%}
+img,video,svg{max-width:100%;height:auto}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+pre,code{white-space:pre-wrap;word-break:break-all}}</style></head><body><main><h1>155. 학습코칭 시스템 — 12월 21일 산출물 정리 (2026-12-21)</h1>
+<blockquote>
+<p>오늘 한 일: 학습코칭 리서치 전체를 문서·UI로 묶고, 근거를 2020년 이후·초중고 연구로 갈아끼움. 공부방 경쟁사 비교 추가.
+이전 단계 기록: 136(리서치 누적로그) · 137(공개데이터 분석 A·D) · 138(오픈소스 해부 C) · 139(논문 체계적 검토 B) · 140(교차검증)</p>
+</blockquote>
+<hr />
+<h2>1. 산출물 목록</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>산출물</th>
+<th>위치</th>
+<th>상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>학습코칭 시스템 종합 정리</strong> (HTML 문서)</td>
+<td>https://claude.ai/artifact/LHbQWdaEjPjZVjh7x3JNqe (최신 버전 1797850774-807f)</td>
+<td>완료, 오늘 10회 수정</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>학습코칭 UI 시안</strong> (디자인 캔버스)</td>
+<td>https://claude.ai/artifact/2Xv8QjDEyRz3A9NNZgtRtq (최신 1797848386-8ae7)</td>
+<td>완료</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>학습코칭_UI_전체시안.html</strong> (단일 파일)</td>
+<td>채팅 첨부 파일</td>
+<td>완료</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>기획 근거 카톡 공유문</strong></td>
+<td>채팅 메시지 카드</td>
+<td>초안 완료 (0.70 수치 수정 필요 → §5)</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>인강 5분 분할 실증</strong></td>
+<td>종합 정리 3부 #video</td>
+<td>완료 (화면 기준)</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>2. 종합 정리 문서 구성 (최종)</h2>
+<ul>
+<li><strong>목적과 대원칙: 논문 근거</strong> — 목적 4개 + 대원칙 3개마다 주장 → 논문(연도·규모·숫자) → 설계 반영 → 강도(확립/방향/가정)</li>
+<li><strong>0부</strong> 조사 채널 지도 (국내·일본·중국·미국)</li>
+<li><strong>1부 근거</strong></li>
+<li>1-1 공개 데이터 직접 분석 + <strong>데이터 한계 박스</strong> (2009 미국·2020~21 중국 데이터 → "처음 설정값", 파일럿 4~8주 재측정, EdNet 교차 확인)</li>
+<li>1-2 질문별 논문 (Q1 코칭 근거 <strong>초중고 연구로 교체</strong>)</li>
+<li><strong>1-2a 2020년 이후 연구 업데이트</strong> (신규)</li>
+<li>1-3 교차검증 · 학습이론 · 근거→결정 추적표</li>
+<li><strong>2부</strong> 핵심 루프 · 등급 · 30문항 재검토 · 학령별 루틴 · 문항 형식 · 문제 매칭</li>
+<li><strong>3부 모델별</strong>: 1:1 / 송출 라이브(온리원식) / 인강 / 영상 자동 분할 / 공부방 + <strong>공부방 경쟁사 비교(타사만)</strong> / 모델별 체크 / 자체개발 사례 / 비교</li>
+<li><strong>4부</strong> 시험 · 단어 · 학교 · 코칭 · 학부모 · 운영 · AI · 구조</li>
+<li>출처 (목적·대원칙 / 공부방 경쟁사 / 2020년 이후 업데이트 묶음 추가)</li>
+</ul>
+<hr />
+<h2>3. 오늘 바뀐 근거 (핵심)</h2>
+<h3>3-1. 숫자 수정</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>항목</th>
+<th>이전</th>
+<th>수정</th>
+<th>출처</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>인출 연습</td>
+<td>g=0.70</td>
+<td>교실 메타 <strong>g=0.50</strong> (222편, 48,478명)</td>
+<td>Yang 외 2021, Psychological Bulletin</td>
+</tr>
+<tr>
+<td>수학 인출</td>
+<td>—</td>
+<td>재학습 대비 g=0.18, <strong>신뢰구간 0 걸침(불확실)</strong></td>
+<td>Murray 외 2025, Educ Psych Review</td>
+</tr>
+<tr>
+<td>간격 연습</td>
+<td>원리만</td>
+<td>수학 g=0.28(견고), 교실 d=0.54</td>
+<td>Murray 외 2025 / Mawson·Kang 2025</td>
+</tr>
+<tr>
+<td>풀이 예제</td>
+<td>g=0.48</td>
+<td>재확인. 단 <strong>자기설명 질문 붙이면 성적 ↓</strong>, 맞는 예제만이 효과 큼</td>
+<td>Barbieri 외 2023</td>
+</tr>
+<tr>
+<td>영상 길이</td>
+<td>6분 넘으면 참여 ↓</td>
+<td><strong>보편 적정 길이 없음, 의미 단위로 자르기</strong></td>
+<td>2023~2026 연구</td>
+</tr>
+<tr>
+<td>튜터링</td>
+<td>0.37 SD</td>
+<td>워킹페이퍼 0.37 / 게재본 0.288. 265개 RCT 메타: 규모 커지면 효과 1/3~1/2로 감소</td>
+<td>Nickow 외 / Kraft·Schueler·Falken 2024</td>
+</tr>
+<tr>
+<td>피드백</td>
+<td>—</td>
+<td>d=0.48 (435편), 정보량이 효과 좌우</td>
+<td>Wisniewski·Zierer·Hattie 2020</td>
+</tr>
+</tbody>
+</table></div>
+<h3>3-2. AI 판정 업데이트</h3>
+<ul>
+<li>답을 주는 AI: 독립 시험 <strong>−17%</strong> (Bastani 외 2025 PNAS, 튀르키예 고교)</li>
+<li><strong>AI가 사람 튜터를 도움</strong>: 숙달 +4%p, 약한 튜터 +9%p (Tutor CoPilot RCT)</li>
+<li>AI 개인화 자체 추가 이득 없음 (중국 농촌 대규모 실험, IZA 2026 인용)</li>
+<li>→ AI 투자 순서: 학생용 챗봇보다 <strong>쌤·담임 보조</strong> 먼저</li>
+</ul>
+<h3>3-3. 코칭 근거: 대학 → 초중고로 교체</h3>
+<ul>
+<li>제외: InsideTrack, 토론토대 코칭, Stay the Course (대학생)</li>
+<li>대학생 연구 남은 3건(하버드 물리 AI, 메릴랜드대 AI, 과잉학습)은 "참고용" 표시</li>
+<li>새 근거 (모두 K-12 RCT):</li>
+<li>Check &amp; Connect 시카고 (Guryan 외 2021): 5~7학년 결석 22.9% ↓, <strong>1~4학년 효과 없음, 성적 효과 없음</strong></li>
+<li>Bergman &amp; Chan 2021: 학부모 주간 자동 알림 → 과목 낙제 27% ↓, 출석 12% ↑, 주 시험 효과 없음</li>
+<li>Kraft &amp; Rogers 2015: 교사 주 1문장 → 학점 미취득 41% ↓, "고칠 점" 메시지가 가장 효과</li>
+<li>Rogers &amp; Feller 2018: 결석 정보 우편 → 만성결석 10% ↓ (K-12 2.8만 명)</li>
+<li>Saga 고강도 튜터링 (Guryan 외 2023 AER): 수학 0.16~0.37 SD, 효과는 "멘토링"이 아니라 개별화 수업에서</li>
+<li>멘토링 메타 (Raposa 외 2019): 학업성취 SMD 0.08</li>
+<li><strong>설계 결론 변경</strong>:
+  1. 관리만 하는 사람은 출석만 올림 → 담임·쌤은 막힌 지점에서 <strong>가르치는 역할</strong>까지
+  2. 초중고는 <strong>학부모가 핵심 채널</strong>, 알림은 "무엇이 빠졌고 무엇을 고칠지" 구체적으로
+  3. 초저(1~4학년)는 멘토링보다 학부모 중심</li>
+</ul>
+<hr />
+<h2>4. UI 시안 (디자인 캔버스)</h2>
+<h3>페이지 구성</h3>
+<p>전체 구성도 / 인강 / 송출 라이브 / 1:1 / 공부방 / 영상 클립 / 공통·운영 / 컬러 시안</p>
+<h3>오늘 추가한 화면 14개 (미설계 → 설계)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>역할</th>
+<th>화면</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>학생</td>
+<td>S-01 가입·학교 입력, S-02 배치 진단, S-03 알림·설정</td>
+</tr>
+<tr>
+<td>학부모</td>
+<td>P-02 결제·수강 관리, P-03 자녀 전환</td>
+</tr>
+<tr>
+<td>쌤</td>
+<td>O-08 서술형 채점함 (AI 초안 → 쌤 확정)</td>
+</tr>
+<tr>
+<td>담임</td>
+<td>L-10 리포트 승인, L-11 보충 라이브 예약</td>
+</tr>
+<tr>
+<td>강사</td>
+<td>L-12 퀴즈 등록·수업 준비</td>
+</tr>
+<tr>
+<td>공부방 관리자</td>
+<td>G-00 처음 세팅 (반→학생→교재→진도표)</td>
+</tr>
+<tr>
+<td>운영</td>
+<td>A-03 쌤 배정·반 편성, A-04 결제·이탈 관리</td>
+</tr>
+<tr>
+<td>콘텐츠</td>
+<td>Q-01 문항 은행·오개념 태깅, Q-02 단어 목록·예문</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>흐름도 추가: <strong>시작 흐름</strong> (결제 → 가입 → 진단 → 모델 분기 → 배정 → 매일 루프 → 이탈 신호)</li>
+<li>구성도 칸 클릭 → 해당 화면설계서 / 컬러 시안으로 이동</li>
+<li>합계: 화면 60개 · 흐름도 8개 · 컬러 시안 13장</li>
+<li>새 14개 화면은 캔버스에서 눈으로 확인 안 함 (단일 HTML에서는 일부 확인)</li>
+</ul>
+<h3>단일 HTML (학습코칭_UI_전체시안.html)</h3>
+<ul>
+<li>모델별 섹션, 화면마다 <strong>왼쪽 컬러 시안 / 오른쪽 화면설계서</strong></li>
+<li>손으로 디자인한 컬러 시안 13장 외 47개는 모델별 색 테마만 입힌 자동 컬러 → 우선순위 화면 지정 시 13장 수준으로 재작업 필요</li>
+</ul>
+<hr />
+<h2>5. 공부방 경쟁사 비교 (타사만)</h2>
+<ul>
+<li>우리 사업모델(월 이용료 등)은 <strong>문서에서 제외</strong> — 사용자 지시</li>
+<li>프랜차이즈: 딱풀리는수학(정보공개서 원문: 공부방 최초 가맹금 178만, 교재 권당 월 3.1만, 로열티 명시 없음, 700호점), 푸르넷(가맹비 없음, 보증금 무이자 대출 3천만, 수당 11종), 스마트올클래스, 아소비, 큐미르(수수료·로열티 없음 표방), 한솔 노피곰, 홈런 스마트학습센터, 윤선생</li>
+<li>관리 프로그램: 클래스업(무료/2.9만/8.9만), 원아워(학생당 5,900~9,900원, 학부모 직접결제 시 수수료 10%), 랠리즈(무료), 결제선생(카드사 수수료만, 영세 0.4%)</li>
+<li>과외 앱: 과외노트, 과릿, 쌤잇, 오늘 수업 등 (대부분 무료), 설탭(선생님 시급 2만)</li>
+<li>미확인: 스마트올·아소비·노피곰 운영 중 비용, 김과외 수수료, 결제선생 청구서 발송비</li>
+</ul>
+<hr />
+<h2>6. 대화 중 정리된 판단 (참고)</h2>
+<ul>
+<li><strong>결제선생 구조</strong>: 원장이 자기 사업자로 카드사 직가맹, 결제선생은 승인 중개만, 정산은 카드사→원장. 파트너 API 연동비 22만원(1회). 원장 판매 구조일 때만 영세 우대 적용. 인투에듀 판매 상품을 원장 가맹점 명의로 받는 건 불가.</li>
+<li><strong>2.3% 수수료</strong>: 인투에듀가 직접 판매하는 상품 기준. 공부방 영세 가맹(0.4%)과 결제 수수료끼리 비교하면 불리 — 프랜차이즈 본사 몫과 비교해야 의미 있음.</li>
+<li><strong>2009 데이터 신뢰도</strong>: 절대값은 쓰지 말고 방향만. 파일럿 4~8주 자체 데이터로 재측정.</li>
+</ul>
+<hr />
+<h2>7. 남은 일</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>항목</th>
+<th>필요 조건</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>카톡 공유문의 "효과크기 약 0.70" → "교실 메타 0.50, 수학은 간격이 더 확실"로 수정</td>
+<td>사용자가 발송 전 수정</td>
+</tr>
+<tr>
+<td>컬러 시안 고도화 (13장 수준)</td>
+<td>우선순위 화면 지정</td>
+</tr>
+<tr>
+<td>새 14개 화면 캔버스 시각 점검</td>
+<td>—</td>
+</tr>
+<tr>
+<td>공부방 경쟁사 빈칸 채우기</td>
+<td>공정위 정보공개서 조회</td>
+</tr>
+<tr>
+<td>결제선생 청구서 발송비 확인</td>
+<td>결제선생 문의</td>
+</tr>
+<tr>
+<td>인강 대량 분할 파일럿 20~30개</td>
+<td>영상 위치·용량 공유 또는 PC 폴더 연결</td>
+</tr>
+<tr>
+<td>음성 인식(Whisper) 활성화</td>
+<td>Settings &gt; Capabilities에서 huggingface.co 허용</td>
+</tr>
+<tr>
+<td>EdNet으로 피로·망각 교차 분석</td>
+<td>착수 지시</td>
+</tr>
+</tbody>
+</table></div></main></body></html>

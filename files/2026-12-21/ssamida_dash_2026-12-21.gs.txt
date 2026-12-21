@@ -1,0 +1,350 @@
+// ============================================
+// 쌤이다 대시보드 수집 — ssamida_dash.gs
+// 작성: 2026-11-23 / 수정: 2026-11-24 (메타 토큰 연결 → 광고비 수동입력 제거) / 2026-12-07 (5분 갱신에 어드민 일정 추가)
+//       2026-12-16 (어드민 teachers = 쌤별 담당 학생 수·프로필 강조 → 리더보드 강사 카드. 5분 갱신에도 포함)
+// ⚠️ "데일리 실적" 프로젝트에 둔다 (datastore 스코프·GCP 연결 있는 곳). 쌤이다 자동화 프로젝트 X.
+//
+// 하는 일:
+//   1) 쌤이다 리드 시트(F1~F4 메타폼 탭 + 메인랜딩 설문 탭) 전부 읽기 → 리드 행 (이름·번호 안 담음)
+//   2) 메타 쌤이다 광고계정(act_1841543493568221) 소재별·일별 광고비 + 소재 ON/OFF + 캠페인 일예산
+//   3) 쌤이다 어드민(리드 진행·일정·결제) — SSAM_ADMIN_URL 넣으면
+//   4) Firestore execData/dash-ssamida 저장 → dashboard.html '쌤이다 퍼널' 섹션이 읽음
+//
+// 쌤이다 시트에 붙은 스크립트 2개(Code.gs·메타 동기화)는 건드리지 않음 (이 파일은 읽기만).
+//   ssamida_sync 칸의 어드민 문의번호를 bid 로 저장 = 어드민 전환과 1:1 매칭 키
+//
+// 리드 집계 규칙 (신상준 확정 2026-11-23):
+//   - 폼으로 들어온 리드는 전부 카운트 (결번·이름 이상·번호 불량 포함)
+//   - 메타 test lead / 이름에 test·테스트 들어간 QA 행만 제외
+//   - 같은 리드ID가 여러 탭에 있으면 1건 · 날짜는 한국시간(KST)
+//
+// 스크립트 속성:
+//   SSAM_META_TOKEN  (필수) 쌤이다 광고계정 ads_read 시스템 사용자 토큰
+//   SSAM_ADMIN_URL / SSAM_ADMIN_KEY  (선택) 어드민 조회 주소·키
+// 트리거: installSsamidaTrigger 1회 → 매일 19:30 전체(광고비·어드민·리드)
+//         installSsamidaLeadsTrigger 1회 → 5분마다 리드 + 어드민 일정 (ssamidaPushLeads)
+// ============================================
+
+var SSAM_SHEET_ID   = '1dznw1HAqciLAhbi2AiJwCxJsGixk4qCC51QW3cMJmqY';
+var SSAM_AD_ACCOUNT = '1841543493568221';
+var SSAM_FS_PROJECT = 'dashboard-88ba4';
+var SSAM_FS_DOC     = 'execData/dash-ssamida';
+var SSAM_SPEND_DAYS = 120;          // 광고비 수집 범위(일)
+var SSAM_GRAPH      = 'https://graph.facebook.com/v21.0/';
+
+function ssamidaPush() {
+  var t0 = Date.now();
+  var leads = ssamReadLeads_();
+  var meta  = ssamReadMeta_();
+  var adm   = ssamReadAdmin_();
+  var out = {
+    asof: Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm'),
+    account: SSAM_AD_ACCOUNT,
+    leads: leads,               // [{d,t,src,form,adset,ad,grade,plat,org,ph,utm}]
+    spend: meta.spend,          // [{d,ad,adset,sp,imp,clk}]
+    ads: meta.ads,              // [{ad,adset,st}]
+    camps: meta.camps,          // [{name,st,budget}]
+    spendErr: meta.err || '',
+    spendManual: meta.manual ? 1 : 0,
+    admin: adm.data,            // 어드민 연결 전엔 null → 화면은 '어드민 연결 대기'
+    adminErr: adm.err || ''
+  };
+  ssamFsWrite_(out);
+  Logger.log('ssamidaPush 완료 — 리드 ' + leads.length + '건 · 광고비행 ' + meta.spend.length
+    + ' · 소재 ' + meta.ads.length + (meta.err ? ' · ⚠️광고비 오류: ' + meta.err : '')
+    + (adm.data ? ' · 어드민 리드 ' + (adm.data.leads || []).length + ' / 이력 ' + (adm.data.events || []).length
+        + ' / 일정 ' + (adm.data.schedule || []).length + ' / 결제 ' + (adm.data.payments || []).length
+        + ' / 쌤 ' + (adm.data.teachers ? adm.data.teachers.length : '미제공')
+        : (adm.err ? ' · 어드민: ' + adm.err : ' · 어드민 미연결'))
+    + ' · ' + Math.round((Date.now() - t0) / 1000) + '초');
+}
+
+// ---------- 1) 리드 시트 ----------
+function ssamReadLeads_() {
+  var ss = SpreadsheetApp.openById(SSAM_SHEET_ID);
+  var seen = {}, out = [];
+  ss.getSheets().forEach(function (sh) {
+    var lr = sh.getLastRow(), lc = sh.getLastColumn();
+    if (lr < 2 || lc < 2) return;
+    var vals = sh.getRange(1, 1, lr, lc).getValues();
+    var H = vals[0].map(function (h) { return String(h || '').trim(); });
+    var col = function (name) { return H.indexOf(name); };
+
+    // (a) 메타 리드폼 탭 — 헤더에 created_time
+    if (col('created_time') !== -1) {
+      var iT = col('created_time'), iAd = col('ad_name'), iSet = col('adset_name'),
+          iForm = col('form_name'), iOrg = col('is_organic'), iPl = col('platform'),
+          iG = col('자녀_학년'), iN = col('자녀_이름'), iP = col('phone_number'),
+          iB = col('ssamida_sync');   // 리드보드(어드민) 접수 결과 예: OK 155 (dup)
+      for (var r = 1; r < vals.length; r++) {
+        var v = vals[r];
+        var id = String(v[0] || '').trim();
+        if (!id) continue;
+        var nm = String(iN >= 0 ? v[iN] : ''), gr = String(iG >= 0 ? v[iG] : '');
+        if (/test lead|<test|dummy/i.test(nm + gr)) continue;          // 메타 테스트 리드
+        if (/test|테스트/i.test(nm)) continue;                          // 내부 QA
+        if (seen[id]) continue; seen[id] = 1;
+        var dt = ssamParseDate_(v[iT]);
+        if (!dt) continue;
+        out.push({
+          d: Utilities.formatDate(dt, 'Asia/Seoul', 'yyyy-MM-dd'),
+          t: Utilities.formatDate(dt, 'Asia/Seoul', 'HH:mm'),
+          src: 'meta',
+          form: String(iForm >= 0 ? v[iForm] : '').trim() || sh.getName(),
+          adset: String(iSet >= 0 ? v[iSet] : '').trim(),
+          ad: String(iAd >= 0 ? v[iAd] : '').trim(),
+          grade: gr.trim(),
+          plat: String(iPl >= 0 ? v[iPl] : '').trim(),
+          org: String(iOrg >= 0 ? v[iOrg] : '').toLowerCase() === 'true' ? 1 : 0,
+          ph: ssamPhoneOk_(iP >= 0 ? v[iP] : '') ? 1 : 0,
+          bid: ssamBoardId_(iB >= 0 ? v[iB] : ''),   // 어드민 문의번호 — 전환 매칭 키
+          bdup: /\(dup\)/.test(String(iB >= 0 ? v[iB] : '')) ? 1 : 0
+        });
+      }
+      return;
+    }
+
+    // (b) 메인랜딩 설문 탭 — 헤더에 타임스탬프
+    if (col('타임스탬프') !== -1) {
+      var jT = col('타임스탬프'), jN = col('이름'), jP = col('연락처'), jG = col('학년'), jF = col('유입폼');
+      var jU = -1; H.forEach(function (h, i) { if (/유입채널|UTM/i.test(h)) jU = i; });
+      for (var r2 = 1; r2 < vals.length; r2++) {
+        var w = vals[r2];
+        var nm2 = String(jN >= 0 ? w[jN] : '');
+        if (!nm2 && !(jP >= 0 && w[jP])) continue;
+        if (/test|테스트/i.test(nm2)) continue;                         // 내부 QA
+        var dt2 = ssamParseDate_(w[jT]);
+        if (!dt2) continue;
+        var utm = String(jU >= 0 ? w[jU] : '');
+        var src = (utm.match(/source=([^|\s]+)/) || [])[1] || '';
+        var med = (utm.match(/medium=([^|\s]+)/) || [])[1] || '';
+        var page = (utm.match(/page=([^|\s]+)/) || [])[1] || '';
+        out.push({
+          d: Utilities.formatDate(dt2, 'Asia/Seoul', 'yyyy-MM-dd'),
+          t: Utilities.formatDate(dt2, 'Asia/Seoul', 'HH:mm'),
+          src: 'landing',
+          form: String(jF >= 0 ? w[jF] : '').trim() || '메인랜딩',
+          adset: '', ad: '',
+          grade: String(jG >= 0 ? w[jG] : '').trim(),
+          plat: '', org: 1,
+          ph: ssamPhoneOk_(jP >= 0 ? w[jP] : '') ? 1 : 0,
+          utm: (src || '직접') + (med ? '/' + med : ''),
+          page: page
+        });
+      }
+    }
+  });
+  out.sort(function (a, b) { return (a.d + a.t) < (b.d + b.t) ? -1 : 1; });
+  return out;
+}
+
+function ssamParseDate_(v) {
+  if (v instanceof Date && !isNaN(v.getTime())) return v;
+  var s = String(v || '').trim();
+  if (!s) return null;
+  var d = new Date(s);                                   // ISO (2026-11-22T10:06:18-05:00)
+  if (!isNaN(d.getTime())) return d;
+  // "2026. 10. 30 오후 7:03:05"
+  var m = s.match(/(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\s*(오전|오후)?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  if (m) {
+    var h = parseInt(m[5], 10);
+    if (m[4] === '오후' && h < 12) h += 12;
+    if (m[4] === '오전' && h === 12) h = 0;
+    var iso = m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2) + 'T' +
+              ('0' + h).slice(-2) + ':' + m[6] + ':' + (m[7] || '00') + '+09:00';
+    d = new Date(iso);
+    if (!isNaN(d.getTime())) return d;
+  }
+  return null;
+}
+
+// 리드보드(어드민) 문의번호 — ssamida_sync 칸 'OK 155' / 'OK 155 (dup)' → '155'. 미접수·오류면 ''
+function ssamBoardId_(v) {
+  var m = String(v || '').match(/^OK\s+(\d+)/);
+  return m ? m[1] : '';
+}
+
+// 번호 형식 정상 여부 (집계엔 안 씀 — 표시용 플래그)
+function ssamPhoneOk_(raw) {
+  var p = String(raw || '').replace('p:', '').replace(/[^0-9]/g, '');
+  if (p.indexOf('82') === 0) p = '0' + p.substring(2);
+  return /^010\d{8}$/.test(p);
+}
+
+// ---------- 2) 메타 광고비 ----------
+function ssamToken_() {
+  var P = PropertiesService.getScriptProperties();
+  return P.getProperty('SSAM_META_TOKEN') || P.getProperty('META_ADS_TOKEN') || P.getProperty('META_ACCESS_TOKEN') || '';
+}
+
+function ssamReadMeta_() {
+  var res = { spend: [], ads: [], camps: [], err: '' };
+  var tok = ssamToken_();
+  if (!tok) { res.err = 'SSAM_META_TOKEN 스크립트 속성 없음'; return res; }
+  try {
+    // [2026-12-21] 아라(saveMetaSpendToSheet)와 같은 기준 — 어제까지 확정분만. 오늘 쓰는 중인 광고비는 빼서 두 대시보드 광고비·CPL을 같은 날짜까지로 맞춤
+    var until = Utilities.formatDate(new Date(Date.now() - 86400000), 'Asia/Seoul', 'yyyy-MM-dd');
+    var sinceD = new Date(); sinceD.setDate(sinceD.getDate() - SSAM_SPEND_DAYS);
+    var since = Utilities.formatDate(sinceD, 'Asia/Seoul', 'yyyy-MM-dd');
+
+    // 소재×일별 인사이트
+    var url = SSAM_GRAPH + 'act_' + SSAM_AD_ACCOUNT + '/insights'
+      + '?level=ad&time_increment=1&limit=500'
+      + '&fields=' + encodeURIComponent('ad_name,adset_name,spend,impressions,clicks')
+      + '&time_range=' + encodeURIComponent(JSON.stringify({ since: since, until: until }))
+      + '&access_token=' + tok;
+    ssamGraphPages_(url).forEach(function (x) {
+      var sp = Math.round(parseFloat(x.spend || 0));
+      var imp = parseInt(x.impressions || 0, 10);
+      if (!sp && !imp) return;
+      res.spend.push({ d: x.date_start, ad: x.ad_name || '', adset: x.adset_name || '',
+                       sp: sp, imp: imp, clk: parseInt(x.clicks || 0, 10) });
+    });
+
+    // 소재 ON/OFF (effective_status 실측)
+    var u2 = SSAM_GRAPH + 'act_' + SSAM_AD_ACCOUNT + '/ads?limit=500'
+      + '&fields=' + encodeURIComponent('name,effective_status,adset{name}')
+      + '&access_token=' + tok;
+    ssamGraphPages_(u2).forEach(function (a) {
+      res.ads.push({ ad: a.name || '', adset: (a.adset && a.adset.name) || '', st: a.effective_status || '' });
+    });
+
+    // 캠페인 (일예산·상태)
+    var u3 = SSAM_GRAPH + 'act_' + SSAM_AD_ACCOUNT + '/campaigns?limit=200'
+      + '&fields=' + encodeURIComponent('name,effective_status,daily_budget')
+      + '&access_token=' + tok;
+    ssamGraphPages_(u3).forEach(function (c) {
+      res.camps.push({ name: c.name || '', st: c.effective_status || '', budget: parseInt(c.daily_budget || 0, 10) });
+    });
+  } catch (e) {
+    res.err = String(e).substring(0, 200);
+  }
+  return res;
+}
+
+function ssamGraphPages_(url) {
+  var all = [], guard = 0;
+  while (url && guard < 40) {
+    guard++;
+    var r = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+    var j = JSON.parse(r.getContentText());
+    if (j.error) throw new Error('Graph ' + (j.error.code || '') + ': ' + (j.error.message || ''));
+    all = all.concat(j.data || []);
+    url = (j.paging && j.paging.next) ? j.paging.next : null;
+  }
+  return all;
+}
+
+// ---------- 2-b) 쌤이다 어드민 (리드 진행·일정·결제) ----------
+// 스크립트 속성: SSAM_ADMIN_URL (조회 주소), SSAM_ADMIN_KEY (조회 전용 키). 없으면 건너뜀.
+// 요청: GET {SSAM_ADMIN_URL}?key={KEY}&since=yyyy-MM-dd
+// 응답 JSON (전화번호 X, 이름은 가린 형태):
+// {
+//   "asof": "2026-11-23 19:30",
+//   "leads":    [ { "id":"155", "at":"2026-11-23 15:51", "owner":"담당자명", "status":"신규", "grade":"고2", "test":0 } ],
+//   "events":   [ { "id":"155", "at":"2026-11-23 16:02", "from":"신규", "to":"연락중", "by":"담당자명" } ],
+//                 // to 값 = 어드민 상태 그대로(신규·연락중·부재/홀딩·우선연락·대입지도·방문·방문취소·시강·오더·전환됨·중결)
+//                 //        + 단계 이벤트도 같은 형식(예: "대입지도1단계발송", "시강등록", "리포트발송")
+//   "schedule": [ { "id":"155", "kind":"방문|시강", "at":"2026-11-25 19:00", "name":"김*원", "grade":"고2",
+//                   "subject":"수학", "who":"담당자 또는 쌤", "result":"|완료|취소|노쇼" } ],
+//   "payments": [ { "id":"155", "member_id":"223", "at":"2026-11-26", "amount":1200000, "kind":"첫결제|정기|환불" } ],
+//   "teachers": [ { "name":"조은하", "n":2, "src":{"VISIT":1,"":1}, ...프로필 강조 칸 } ]   // 2026-12-16 서버 sp8 부터. 없으면 null
+// }
+// id = 리드보드 문의번호 (= 리드 시트 ssamida_sync 의 OK 번호). 테스트 건은 test:1 로.
+function ssamReadAdmin_() {
+  var P = PropertiesService.getScriptProperties();
+  var url = P.getProperty('SSAM_ADMIN_URL'), key = P.getProperty('SSAM_ADMIN_KEY');
+  if (!url) return { data: null, err: '' };
+  try {
+    var sinceD = new Date(); sinceD.setDate(sinceD.getDate() - SSAM_SPEND_DAYS);
+    var q = (url.indexOf('?') >= 0 ? '&' : '?') + 'key=' + encodeURIComponent(key || '')
+          + '&since=' + Utilities.formatDate(sinceD, 'Asia/Seoul', 'yyyy-MM-dd');
+    var r = UrlFetchApp.fetch(url + q, { muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) return { data: null, err: 'HTTP ' + r.getResponseCode() };
+    var j = JSON.parse(r.getContentText());
+    var keep = function (arr) { return (arr || []).filter(function (x) { return !(x && (x.test === 1 || x.test === '1' || x.test === true)); }); };
+    var testIds = {};
+    (j.leads || []).forEach(function (x) { if (x.test === 1 || x.test === '1' || x.test === true) testIds[String(x.id)] = 1; });
+    var noTest = function (arr) { return keep(arr).filter(function (x) { return !testIds[String(x.id)]; }); };
+    return { data: { asof: j.asof || '', leads: keep(j.leads), events: noTest(j.events),
+                     schedule: noTest(j.schedule), payments: noTest(j.payments),
+                     teachers: Array.isArray(j.teachers) ? j.teachers : null }, err: '' };
+  } catch (e) {
+    return { data: null, err: String(e).substring(0, 120) };
+  }
+}
+
+// ---------- 3) Firestore 저장 ----------
+function ssamFsWrite_(obj) {
+  var url = 'https://firestore.googleapis.com/v1/projects/' + SSAM_FS_PROJECT
+          + '/databases/(default)/documents/' + SSAM_FS_DOC;
+  var body = { fields: {
+    json: { stringValue: JSON.stringify(obj) },
+    asof: { stringValue: obj.asof }
+  } };
+  var r = UrlFetchApp.fetch(url, {
+    method: 'patch', contentType: 'application/json',
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
+    payload: JSON.stringify(body), muteHttpExceptions: true
+  });
+  if (r.getResponseCode() !== 200) throw new Error('Firestore 저장 실패 ' + r.getResponseCode() + ': ' + r.getContentText().substring(0, 200));
+}
+
+// ---------- 3-b) 리드 + 어드민 일정 자주 갱신 (5분) ----------
+// 같은 문서의 leadsJson·leadsAsof·schedJson·schedAsof 칸만 덮어씀(updateMask) → 광고비·어드민 전체(json 칸)는 그대로.
+// ★ [2026-12-07] 어드민 일정(방문·시강)도 5분마다 — 통합 리더보드 일정표용. 시강은 당일 잡히는 게 많아서.
+//   어드민 조회가 실패해도 리드 저장은 그대로 진행(일정 칸만 이전 값 유지).
+function ssamidaPushLeads() {
+  var leads = ssamReadLeads_();
+  var asof = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
+  var fields = { leadsJson: { stringValue: JSON.stringify(leads) }, leadsAsof: { stringValue: asof } };
+  var mask = ['leadsJson', 'leadsAsof'];
+  var schedN = -1, admErr = '';
+  try {
+    var adm = ssamReadAdmin_();
+    if (adm.data) {
+      var today = Utilities.formatDate(new Date(new Date().getTime() - 7 * 86400000), 'Asia/Seoul', 'yyyy-MM-dd');
+      var sc = (adm.data.schedule || []).filter(function (x) { return String(x.at || '').slice(0, 10) >= today; });  // 최근 7일~미래만
+      fields.schedJson = { stringValue: JSON.stringify(sc) };
+      fields.schedAsof = { stringValue: adm.data.asof || asof };
+      mask.push('schedJson', 'schedAsof');
+      schedN = sc.length;
+      // [2026-12-16] 쌤별 담당 학생 — 배정 바뀌면 5분 안에 강사 카드에 반영. 서버가 아직 안 주면 칸을 건드리지 않음
+      // [2026-12-19] 결제도 5분마다 — 하루 1번(19:30)만 갱신돼서 오늘 결제가 저녁까지 안 보이던 것. 화면은 payAsof가 더 새것이면 이걸 씀
+      fields.payJson = { stringValue: JSON.stringify(adm.data.payments || []) };
+      fields.payAsof = { stringValue: adm.data.asof || asof };
+      mask.push('payJson', 'payAsof');
+      if (adm.data.teachers) { fields.teachersJson = { stringValue: JSON.stringify(adm.data.teachers) }; mask.push('teachersJson'); }
+    } else { admErr = adm.err || '미연결'; }
+  } catch (e) { admErr = String(e).substring(0, 120); }
+  var url = 'https://firestore.googleapis.com/v1/projects/' + SSAM_FS_PROJECT
+          + '/databases/(default)/documents/' + SSAM_FS_DOC
+          + '?' + mask.map(function (m) { return 'updateMask.fieldPaths=' + m; }).join('&');
+  var r = UrlFetchApp.fetch(url, {
+    method: 'patch', contentType: 'application/json',
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
+    payload: JSON.stringify({ fields: fields }), muteHttpExceptions: true
+  });
+  if (r.getResponseCode() !== 200) throw new Error('리드 저장 실패 ' + r.getResponseCode() + ': ' + r.getContentText().substring(0, 200));
+  Logger.log('ssamidaPushLeads — 리드 ' + leads.length + '건' + (schedN >= 0 ? ' · 일정 ' + schedN + '건' : ' · 일정 건너뜀(' + admErr + ')') + (fields.payJson ? ' · 결제 ' + (adm.data.payments || []).length + '건' : '') + (fields.teachersJson ? ' · 쌤 담당 반영' : '') + ' (' + asof + ')');
+}
+
+// ---------- 트리거 (1회 실행) ----------
+// 매일 오후 7시 30분(KST) 1회. 구글 트리거 특성상 ±15분 안에서 실행됨.
+// ⚠️ appsscript.json oauthScopes 에 "https://www.googleapis.com/auth/script.scriptapp" 필요
+function installSsamidaTrigger() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'ssamidaPush') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('ssamidaPush').timeBased()
+    .everyDays(1).atHour(19).nearMinute(30).inTimezone('Asia/Seoul').create();
+  Logger.log('ssamidaPush 매일 19:30(KST) 트리거 설치 완료');
+}
+// 리드 5분 트리거 (1회 실행)
+function installSsamidaLeadsTrigger() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'ssamidaPushLeads') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('ssamidaPushLeads').timeBased().everyMinutes(5).create();
+  Logger.log('ssamidaPushLeads 5분 트리거 설치 완료');
+}

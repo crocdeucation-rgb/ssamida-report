@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>쌤이다 12/21 작업 정리</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"><style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#F4F5EF;color:#171A14;font:16px/1.75 Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:40px 22px 80px}
+h1{font-size:26px;line-height:1.35;letter-spacing:-.02em;margin:0 0 18px;font-weight:800}
+h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-top:1px solid #D9DCCF;font-weight:800}
+h3{font-size:17px;margin:26px 0 8px;font-weight:700}
+p,li{font-size:15.5px}
+a{color:#4E6A0A;word-break:break-all}
+code{background:#E8EADF;border-radius:4px;padding:1px 5px;font:13.5px/1.5 ui-monospace,Consolas,monospace}
+pre{background:#1D2118;color:#E9EDDC;border-radius:10px;padding:14px;overflow-x:auto}pre code{background:none;color:inherit;padding:0}
+.tw{overflow-x:auto;margin:12px 0;border:1px solid #D9DCCF;border-radius:10px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
+th,td{padding:9px 12px;border-bottom:1px solid #E6E8DD;text-align:left;vertical-align:top}
+th{background:#EEF0E6;font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid #9DB23A;background:#fff}
+li.todo{list-style:none;margin-left:-18px}
+hr{border:0;border-top:1px solid #D9DCCF;margin:28px 0}
+@media(max-width:560px){main{padding:24px 14px 60px}h1{font-size:21px}h2{font-size:18px}}
+</style><!--ssr-mobile--><style>@media(max-width:900px){html{-webkit-text-size-adjust:100%}
+img,video,svg{max-width:100%;height:auto}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+pre,code{white-space:pre-wrap;word-break:break-all}}</style></head><body><main><h1>쌤이다 12/21 작업 정리 — 결제관리 · 10분 간격 · 같은 과목 추가 · 코칭 · 추가 과목 합산 결제</h1>
+<blockquote>
+<p>학생 이름은 가림(공개 페이지). 모든 패치는 서버 시험 후 적용, 패치마다 서버에 백업 있음.</p>
+</blockquote>
+<h2>적용 완료</h2>
+<ul>
+<li><strong>pg1</strong> 온라인 결제관리(pg_payments)</li>
+<li>현장 결제(카드·이체)를 같은 목록에 승인번호와 함께 표시. 승인 법인(익스온플러스 / 인투에듀 / 아이스캔)을 넣을 수 있게 함.</li>
+<li>학생 이름을 누르면 결제·계약서·사은품·메모가 한 창에 나옴.</li>
+<li>결제 없이 바로 등록 화면에 「승인 법인」 선택 칸 추가.</li>
+<li>현장결제 2건 승인 법인 입력 완료(인투에듀 1 · 익스온플러스 1).</li>
+<li><strong>pg3</strong> 결제 종류 딱지: 현장결제(남색) / 정기결제(연두) / 추가과목결제(주황) / 일반결제(회색).</li>
+<li>pg2는 점검 주소 오류로 자동 롤백됨. pg3이 같은 내용.</li>
+<li><strong>pg4</strong> 사은품·교재 발송에 「송장 없이 수령 완료」 버튼 추가(문자 안 나감). 직접 전달한 사은품 1건 수령 완료 처리.</li>
+<li><strong>sg3</strong> 수업 앞뒤 간격 30분 → <strong>10분, 전체 규칙</strong>.</li>
+<li>배정·등록 서버 검사 8곳, 일정 옮기기·요일 바꾸기·보강·학생/쌤 변경 요청에도 10분 간격 신규 적용.</li>
+<li>시간표 고르기, 쌤 찾기, 아라 연계 화면 같이 변경.</li>
+<li>요일·시간 바꾸기 창: 지금 시간표 자동 채우기, 「바꿀 수업 — 이 날짜부터」 + 「새 일정 첫 수업일」 분리, 창 닫으면 학생 카드로 복귀·새로고침.</li>
+<li><strong>sg4</strong> 다른 탭에서 열었다가 요일·시간 바꾸기로 넘어와도 시간표를 채움.</li>
+<li><strong>ss2·ss3</strong> 같은 과목 추가 허용(예: 방학 2개월 같은 과목 1회 추가, 기존 정기결제 유지).</li>
+<li>같은 쌤이면 「○○ 추가 수업」 방을 새로 만들고 학생 카드 탭에 (추가) 표시. 다른 쌤도 가능.</li>
+<li>학부모 결제 브리지: 운영팀이 안내한 과목·상품이면 같은 과목 결제 허용. 학부모가 직접 고르는 경우는 기존 규칙 유지.</li>
+<li><strong>cc1</strong> 코칭 과목 신설, 수강권 3종(10만 / 8만 / 4만, 주 1회 30분, 전 학년 동일).</li>
+<li>과목 추가, 추가 과목 결제, 정기·1회 결제 모두 연결. 모든 활동 쌤 배정 가능. 코칭은 정가 = 판매가.</li>
+<li><strong>cc2</strong> 결제 없이 바로 등록에 코칭 추가, 학생 카드 「코칭 무료로 바로 배정」 신설, 결제 화면 30·90분 회차 표시.</li>
+<li><strong>cc3 30분 수업 기준 확정</strong></li>
+<li>DB 규칙이 회당 차감 1.0·1.5만 허용(0.5 불가), 앱 계정은 규칙 변경 권한 없음 → <strong>30분 수업 = 1회 차감, 수강권 단위 = 수업 횟수</strong>로 통일. 90분 = 1.5회 유지.</li>
+<li>상품 단위 변경: 주2회 30분 4→8, 코칭 2→4. 30분 상품 정가 가산 회당 2,500원 → 정가 금액 그대로.</li>
+<li>같이 해결: 주2회 30분 상품이 결제 후 배정 단계에서 막히던 문제, 코칭 정기결제가 막히던 문제.</li>
+<li>서버 시험: 코칭 무료 2개월 → 「코칭 정규 수업」 · 일정 8회 · 1.0 차감 · 수강권 8 (시험 후 되돌림).</li>
+<li><strong>cc4</strong> 무료수업 정규 확정에서 코칭 수강권이 「수행평가」로 표시되던 것 수정.</li>
+<li><strong>cc5·cc6 무료수업 정규 확정 「+ 과목 추가」 합산 결제</strong></li>
+<li>추가 과목마다 수강권·담당 쌤·요일·시간 입력 → 첫 결제에 합산. 첫 결제 할인 2만 원은 일반 과목만, 코칭은 할인 코칭 수강권으로만.</li>
+<li>상담 확정 때 추가 과목도 쌤 담당 과목·10분 간격·쌤 가능 시간·본 과목과 겹침 검사.</li>
+<li>결제 반영: 금액 = 합계, 주문 품목 여러 개. 「정규 수업 확정」 한 번에 과목마다 방·수강권·일정 생성.</li>
+<li>둘째 달부터 과목별 자동결제 약정 따로 생성(한 과목만 해지 가능).</li>
+<li>서버 전 과정 시험(되돌림) 통과: 수학 360,000 + 코칭 100,000 = 첫 결제 460,000 · 배정 2개 · 약정 2개(380,000 / 100,000, 각 6회차).</li>
+<li>12/21 이전 상담 확정의 추가 과목(쌤 없음)은 합산 안 됨 → 쌤·시간 넣고 상담 재확정 필요.</li>
+<li><strong>cc7</strong> 추가 과목 요일·시간 칸 배치 깨짐 수정(공통 시간 입력 변환과 충돌 → 요일·시·분 선택칸으로).</li>
+<li><strong>cc8</strong> 학생 카드 현장결제 계약 줄: 종료일이 없으면 「~—」 대신 「종료일 미정(쌤 배정 후)」.</li>
+</ul>
+<h2>남은 확인</h2>
+<ul>
+<li>합산 결제·코칭은 서버 시험만 통과, <strong>실제 결제 이력 0건</strong> → 첫 사용 건 화면·결제 확인 필요.</li>
+<li>같은 과목 탭이 2개인 학생이 학부모 정규 결제 페이지로 그 과목을 결제하면 배정을 못 골라 미배정 수강권으로 남음 → 운영팀 처리.</li>
+<li>예전 90분 상품은 현재 판매 목록에 없어 결제 화면에서 막힘(기존과 같음).</li>
+</ul>
+<h2>운영팀 안내(12/21 전달문)</h2>
+<ol>
+<li><strong>수업 간격 10분</strong> — 배정·정규 확정·과목 추가·바로 등록·일정 옮기기·보강 모두 같은 기준.</li>
+<li><strong>요일·시간 바꾸기</strong> — 「바꿀 수업 — 이 날짜부터」와 「새 일정 첫 수업일」을 따로 정함(예: 22일부터 바꾸고 새 일정은 24일 시작).</li>
+<li><strong>같은 과목 추가</strong> — 학생 카드 「과목 추가 결제 안내」에서 같은 과목 선택. 기존 정기결제는 그대로.</li>
+<li><strong>온라인 결제관리</strong> — 현장결제 승인 법인 입력, 결제 종류 딱지, 학생 이름 클릭 시 상세.</li>
+<li><strong>사은품</strong> — 직접 전달 건은 「송장 없이 수령 완료」.</li>
+<li><strong>코칭</strong> — 10만 / 8만 / 4만 / 무료. 무료는 학생 카드 「코칭 무료로 바로 배정」 또는 바로 등록(결제 방식 없음). 유료는 과목 추가 결제 안내.</li>
+<li><strong>정규 확정 추가 과목 합산 결제</strong> — 쌤·요일·시간까지 넣으면 첫 결제에 합산, 결제 후 「정규 수업 확정」 한 번에 과목별 수업 생성.</li>
+<li><strong>30분 수업</strong> — 1회 수업 = 1회 차감, 수강권은 실제 횟수(주2회 30분 월 8회, 코칭 월 4회). 금액 변동 없음.</li>
+<li><strong>학생 카드 계약 표시</strong> — 쌤 배정 전이면 「종료일 미정(쌤 배정 후)」.</li>
+</ol></main></body></html>

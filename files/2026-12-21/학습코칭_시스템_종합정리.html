@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta name="robots" content="noindex,nofollow,noarchive">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>학습코칭 시스템 종합 정리</title>
+<meta name="claude:search" content="네 가지 학습 모델(1:1 과외, 송출 라이브, 짧은 인강, 공부방 복습)의 학습코칭 시스템을 공개데이터 직접분석, 논문 원문 검토, 오픈소스 코드, 타사 사례로 정리한 종합 문서. 공통 학습 엔진, 모델별 운영 설계, 시험 대비, 영단어, 문항 방식, 코칭 채널, 활성도, 통합 기록 구조를 섹션별로 읽는다. 흰 바탕에 짙은 남색 글씨와 분홍 강조색의 긴 보고서형 페이지로, 리서치 백서나 설계 근거집에 가깝다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#06222e);--ice:light-dark(#dff1f7,#0b3343);--ink:light-dark(#06222e,#e6f4f9);--mut:light-dark(#46606b,#9dbac5);--line:light-dark(#c4dde6,#1f4d5e);--hot:#ff2e7e;--hotbg:light-dark(#ffe3ee,#4a1029)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Space Grotesk","Noto Sans KR",sans-serif;line-height:1.2;margin:0 0 .5em}
+h2{font-size:clamp(24px,3.4vw,34px)}h3{font-size:20px;margin-top:1.6em}h4{font-size:17px;margin-top:1.2em}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:46px 0;border-top:1px solid var(--line)}
+.part{background:var(--ink);color:var(--bg);padding:26px 0}.part h2{margin:0}.part p{margin:.3em 0 0;opacity:.85}
+p,li{max-width:80ch}ul,ol{padding-left:1.2em}li{margin:.2em 0}
+table{border-collapse:collapse;width:100%;margin:12px 0 6px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--ice);font-weight:700}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.k{color:var(--hot);font-weight:700}.neg{color:var(--hot);font-weight:700}
+.note{color:var(--mut);font-size:14px}
+.box{background:var(--ice);padding:16px 18px;margin:16px 0}
+.pin{border-left:4px solid var(--hot);background:var(--hotbg);padding:12px 16px;margin:16px 0}
+.src{color:var(--mut);font-size:13px}
+a{color:inherit}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<!--ssr-mobile--><style>@media(max-width:900px){html{-webkit-text-size-adjust:100%}
+img,video,svg{max-width:100%;height:auto}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+pre,code{white-space:pre-wrap;word-break:break-all}}</style></head>
+<body>
+
+<style>
+.hero{background:var(--ice);padding:40px 0 34px}
+.hero h1{font-size:clamp(32px,5vw,50px);margin-bottom:14px}
+.lead{font-size:18px;max-width:74ch}
+.models{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0;margin:26px 0 10px;background:var(--bg)}
+.models a{display:block;padding:18px 16px;border-right:1px solid var(--line);text-decoration:none}
+.models a:last-child{border-right:0}
+.models a:hover,.models a:focus-visible{background:var(--hotbg);outline:none}
+.models span{color:var(--hot);font-weight:700;font-size:13px}
+.models b{display:block;font-family:"Space Grotesk","Noto Sans KR";font-size:20px;margin:2px 0 6px}
+.models small{display:block;color:var(--mut);font-size:14px;line-height:1.5}
+.engine{display:flex;flex-wrap:wrap;gap:0;margin-top:6px;background:var(--ink);color:var(--bg)}
+.engine div{flex:1 1 140px;padding:12px 14px;border-right:1px solid rgba(255,255,255,.15);font-size:14px}
+.engine b{display:block;font-size:15px}
+nav.scroll{display:flex;gap:6px;padding:10px 20px;max-width:1240px;margin:0 auto;white-space:nowrap}
+nav.scroll a{padding:6px 10px;text-decoration:none;font-size:14px;border:1px solid var(--line)}
+nav.scroll a:hover,nav.scroll a:focus-visible{border-color:var(--hot);outline:none}
+.navbar{background:var(--bg);border-bottom:1px solid var(--line)}
+@media(min-width:900px){.navbar{position:sticky;top:0;z-index:5}}
+</style>
+<header class="hero"><div class="w">
+<h1>학습코칭 시스템 종합 정리</h1>
+<p class="lead"><b>결론.</b> 상품은 네 가지지만 학습 엔진은 하나다. 어떤 형태로 배웠든 "배운 것"이 기록되면, 같은 엔진이 <b>확인 → 숙제 → 유사문제 → 며칠 뒤 재확인</b>을 자동으로 돌린다. 판정은 규칙 엔진이, 말은 AI가, 개입은 사람이 한다. 하위권일수록 짧게 끊고, 당일 정답을 숙달로 치지 않고, 막히면 같은 문제를 더 주는 대신 예제와 사람으로 넘긴다.</p>
+<div class="models">
+<a href="#m1"><span>모델 1</span><b>1:1 과외 기반</b><small>중등 상위권~고등. 면담으로 시작점, 같은 쌤, 수업 사이를 엔진이 채움</small></a>
+<a href="#m2"><span>모델 2</span><b>송출 라이브 기반</b><small>비상 온리원식. 정해진 시간 라이브 + 채팅 소통 + 담임 밀착관리</small></a>
+<a href="#m3"><span>모델 3</span><b>짧은 인강 기반</b><small>기존 교과서 강의를 5분 단위로 끊고, 보자마자 개념체크</small></a>
+<a href="#m4"><span>모델 4</span><b>공부방 학습 후 복습</b><small>관리자가 "오늘 배운 단원"만 찍으면 추가학습이 자동으로 나가고 로그가 쌓임</small></a>
+</div>
+<div class="engine">
+<div><b>① 기록</b>무엇을 배웠고 무엇을 했나</div>
+<div><b>② 학습자 상태</b>개념별 숙달, 단어별 기억, 활성도</div>
+<div><b>③ 판단</b>규칙 엔진: 다음 할 일, 신호등, 사람 호출</div>
+<div><b>④ 전달</b>AI가 학생·쌤·학부모에게 말로</div>
+</div>
+<p class="note" style="margin-top:16px">2026-12-12 ~ 12-21 대화와 리서치를 묶은 문서. 근거 출처는 ① 공개 학습데이터 직접 분석(ASSISTments 25만 건·4,151명, XES3G5M 549만 건·18,066명) ② 논문 원문 체계적 검토(Q1~Q8, 60여 편) ③ 오픈소스 튜터 코드 해부 ④ 정책 리플레이 ⑤ 타사 서비스 조사. 확정 / 제안 / 보류를 구분해 적었다.</p>
+</div></header>
+
+<div class="navbar"><nav class="scroll" aria-label="섹션">
+<a href="#why">목적</a><a href="#channels">조사 채널</a><a href="#howto">숫자 읽는 법</a><a href="#ev-data">데이터 분석</a><a href="#ev-paper">논문 근거</a><a href="#update">2020년 이후 업데이트</a><a href="#ev-cross">교차검증</a><a href="#theory">학습 이론·AI 결합</a><a href="#trace">근거→결정</a><a href="#core">공통 엔진</a><a href="#tier">등급별 기본값</a><a href="#cap">분량 상한 재검토</a><a href="#grade">학령별 루틴</a><a href="#formats">문항 방식</a><a href="#match">문항 매칭</a><a href="#m1">1:1 과외</a><a href="#m2">송출 라이브</a><a href="#m3">짧은 인강</a><a href="#video">영상 자동 분할</a><a href="#m4">공부방 복습</a><a href="#checks">모델별 체크</a><a href="#diy">자체개발 사례</a><a href="#compare">모델 비교</a><a href="#exam">시험 대비</a><a href="#vocab">영단어</a><a href="#school">학교 일정</a><a href="#coach">코칭 채널</a><a href="#parent">학부모</a><a href="#ops">관리자·활성도</a><a href="#ai">AI 원칙</a><a href="#arch">통합 구조</a><a href="#open">미결</a><a href="#src">출처</a>
+</nav></div>
+
+<main>
+
+<!-- ============ PART 0 ============ -->
+<div class="part"><div class="w"><h2>0부. 왜, 무엇을</h2></div></div>
+<div class="w">
+<section id="why">
+<h2>목적과 대원칙: 논문 근거</h2>
+<p>각 목적마다 <b>무엇을 주장하는지 → 어떤 연구가 뒷받침하는지(연도·규모·숫자) → 설계에 어떻게 옮겼는지 → 근거 강도</b> 순서로 적었다. 근거 강도는 <b>확립</b>(메타분석·다수 RCT) / <b>방향</b>(소수 연구·우리 데이터가 같은 방향) / <b>가정</b>(근거 없이 정한 시작값).</p>
+
+<h3>목적 1. 아이들에게 무엇을 제공해야 하는가: "들은 것"이 아니라 "남는 것"</h3>
+<p><b>주장.</b> 수업을 듣고 그 자리에서 맞히는 것만으로는 학습이 확인되지 않는다. 꺼내 보고 → 틀린 이유를 고치고 → 며칠 뒤 다시 꺼내야 남는다.</p>
+<table class="stack"><thead><tr><th>근거</th><th>내용</th><th>강도</th></tr></thead><tbody>
+<tr><td>Soderstrom &amp; Bjork (2015) 학습 대 수행 통합 리뷰, <i>Perspectives on Psychological Science</i></td><td>배우는 도중의 성적(수행)은 장기 학습의 믿을 만한 지표가 아니고, 수행을 올리는 조건이 오히려 학습을 해칠 수 있다. 사람들은 연습 중 수행을 장기 학습으로 착각한다</td><td>확립</td></tr>
+<tr><td>Yang 외 (2021) 교실 시험효과 메타, <i>Psychological Bulletin</i> — 222편, 48,478명</td><td>수업 중 퀴즈(꺼내 보기)가 성취를 중간 수준으로 올림, g = 0.50. 초·중·고·대학 모두에서 나타남</td><td>확립</td></tr>
+<tr><td>Murray 외 (2025) 수학 간격·인출 메타, <i>Educational Psychology Review</i></td><td>수학에서 간격 연습 vs 몰아서: g = 0.28로 견고. 단 "재학습 대비 시험"만 보면 g = 0.18로 불확실 → 수학은 <b>간격(며칠 뒤 재확인)</b>이 더 확실한 근거</td><td>확립(간격) / 방향(수학 인출)</td></tr>
+<tr><td>Mawson &amp; Kang (2025) 교실 간격 연습 메타</td><td>간격 연습이 몰아서 연습보다 d = 0.54</td><td>확립</td></tr>
+<tr><td>Wisniewski, Zierer &amp; Hattie (2020) 피드백 메타, <i>Frontiers in Psychology</i> — 435편, 6만 1천여 명</td><td>피드백 전체 d = 0.48. 효과는 피드백에 담긴 정보량에 크게 좌우됨 (무엇이 왜 틀렸는지 담은 피드백이 정오 표시나 칭찬보다 큼)</td><td>확립</td></tr>
+<tr><td>우리 데이터 분석 (XES3G5M, ASSISTments)</td><td>하위권은 "2연속 정답" 판정 후 3~7일 뒤 정답률 72% → 57%. 숙달 판정 후 정답률 상위 86% / 하위 61%</td><td>방향 (해외·과거 데이터, 1-1 한계 참고)</td></tr>
+</tbody></table>
+<p><b>설계로 옮긴 것.</b> 모든 모델 공통 루프 = 배움(5분 클립·라이브·수업) → 개념체크(빈칸으로 꺼내 보기) → 본 풀이 → 오답에 "왜 틀렸는지" 피드백 → 유사문제 → <b>1~3일 뒤 재확인</b>.</p>
+
+<h3>목적 2. 무엇을 만들어야 하는가: 물어야 답하는 도구가 아니라 먼저 움직이는 도구</h3>
+<p><b>주장.</b> 학생이 찾아와야 작동하는 도구(챗봇·검색형)는 대부분 쓰이지 않는다. 시스템이 상황을 보고 먼저 다음 할 일을 내밀고, 사람(쌤·담임)이 먼저 연락하게 만들어야 한다.</p>
+<table class="stack"><thead><tr><th>근거</th><th>내용</th><th>강도</th></tr></thead><tbody>
+<tr><td>Bergman &amp; Chan (2021, <i>JHR</i>) — 중·고 22개교 / Kraft &amp; Rogers (2015) — 고교 435명</td><td>시스템이 미제출·성적·결석을 매주 자동으로 학부모에게 보내자 과목 낙제 27% 감소·출석 12% 증가. 교사가 매주 한 문장(특히 "고칠 점")을 보내자 학점 미취득 41% 감소 → <b>학생이 찾아오길 기다리지 않고 먼저 보낸 정보</b>가 효과</td><td>확립(K-12 RCT 다수)</td></tr>
+<tr><td>칸아카데미 효과 보고 (2024, 약 35만 명, 관찰연구)</td><td>주 30분 이상 쓰면 기대보다 약 20% 더 성장했지만, 권장량을 채운 학생은 약 9%뿐</td><td>방향 (회사 발표)</td></tr>
+<tr><td>칸미고 실사용 (테네시 중학 2년, 1-2 Q5)</td><td>답을 안 주는 코칭형 AI를 붙여도 오답 세션의 17%에서만 사용, 연 효과 0.06~0.08 SD → 학생이 먼저 찾지 않는다</td><td>방향</td></tr>
+<tr><td>Tutor CoPilot (Wang 외, 2024~25) RCT — 튜터 700~900명, 학생 1천~1,800명</td><td>AI가 학생이 아니라 <b>사람 튜터에게</b> 실시간 대응을 제안 → 학생 주제 숙달 +4%p, 평가가 낮은 튜터의 학생 +9%p</td><td>확립(단일 대규모 RCT)</td></tr>
+<tr><td>Bergman 외 학부모 정보 알림 RCT들, Berlinski 외 (칠레, <i>JHR</i>)</td><td>학교가 이미 가진 출결·성적 정보를 학부모에게 자주 보내는 것만으로 정보 격차가 줄고 성과 개선</td><td>확립</td></tr>
+</tbody></table>
+<p><b>설계로 옮긴 것.</b> 학생 화면은 "다음 할 일 하나"를 먼저 띄운다. 쌤·담임에게는 "오늘 누구에게 연락할지" 할 일 목록과 채팅 초안을 준다. 학부모에게는 주 1회 구체 정보 리포트를 보낸다. AI 투자 순서는 학생용 챗봇보다 <b>쌤·담임 보조</b>가 먼저다.</p>
+
+<h3>목적 3. 양산형이어야 한다: 사람 손은 시스템이 부른 지점에만</h3>
+<p><b>주장.</b> 사람이 많이 붙는 관리는 효과가 크지만 규모가 커지면 효과가 줄어든다. 판단과 반복 업무를 시스템이 맡아야 라이브·인강·공부방까지 품질을 유지할 수 있다.</p>
+<table class="stack"><thead><tr><th>근거</th><th>내용</th><th>강도</th></tr></thead><tbody>
+<tr><td>Nickow, Oreopoulos &amp; Quan 튜터링 메타 — 2020 워킹페이퍼(96개 RCT) / 2023 <i>AERJ</i> 게재본</td><td>워킹페이퍼 0.37 SD, 게재본 0.288 SD. 교사·전문 튜터가 할 때, 수업시간 중일 때 효과가 큼</td><td>확립</td></tr>
+<tr><td>Kraft, Schueler &amp; Falken (2024) 튜터링 메타 — 265개 RCT</td><td>전체 0.42 SD지만, 미국 대규모 프로그램·표준화 시험 기준으로 좁히면 1/3~1/2로 줄어듦. <b>프로그램 규모가 커질수록 효과가 급감</b> (학생 대 튜터 비율이 높아지고 시간이 줄기 때문)</td><td>확립</td></tr>
+<tr><td>Bastani 외 (2025) <i>PNAS</i> — 튀르키예 고교 약 1,000명</td><td>사람 대신 AI가 답을 주게 하면 AI 없이 본 시험에서 −17%. 구조화된 튜터형은 해를 막는 정도</td><td>확립(단일 RCT, 다수 연구가 같은 방향)</td></tr>
+<tr><td>AI 디지털교과서 현장 (2025)</td><td>교사 부담이 늘자 2학기 신청 학교가 4,146 → 2,095곳으로 절반 감소</td><td>방향(국내 사례)</td></tr>
+</tbody></table>
+<p><b>설계로 옮긴 것.</b> 판정·배정·알림은 규칙 엔진이 자동으로 한다. 사람은 ① 막힘 2회 ② 이탈 신호 ③ 서술형 채점·리포트 승인처럼 시스템이 부른 지점에만 들어간다. 사람 입력은 "확인함" 한 번, 공부방은 "세팅 한 번 + 매일 탭 세 번"으로 줄인다. 쌤 1명당 담당 인원은 정하지 않는다(근거 없음, 운영에서 측정).</p>
+
+<h3>목적 4. 근거가 보여야 한다</h3>
+<p>숫자마다 출처와 강도를 표시한다. 해외·과거 데이터에서 나온 기준값(피로 신호, 재확인 간격, 하위권 멈춤 문항 수)은 <b>처음 설정값</b>이고, 파일럿 4~8주 우리 학생 기록으로 다시 잰다. 한국 학습자 공개 데이터(EdNet, 약 78만 명)로 교차 확인할 수 있다.</p>
+
+<div class="box"><b>대원칙 세 가지와 근거</b>
+<table class="stack"><thead><tr><th>원칙</th><th>근거</th><th>강도</th></tr></thead><tbody>
+<tr><td><b>1. 판정은 규칙, 말은 AI, 개입은 사람.</b> AI가 "숙달했다"를 판정하지 않는다.</td><td>답을 주는 AI는 독립 수행을 떨어뜨림(Bastani 외 2025, −17%). AI가 사람을 보조하면 이득(Tutor CoPilot, +4%p·+9%p). AI 개인화 자체의 추가 이득이 없었다는 대규모 실험도 있음(중국 농촌, IZA 2026 인용)</td><td>확립(방향 일치하는 다수 RCT)</td></tr>
+<tr><td><b>2. 당일 정답 ≠ 숙달.</b> 1~3일 뒤 재확인을 통과해야 완료.</td><td>연습 중 수행은 장기 학습 지표가 아님(Soderstrom &amp; Bjork 2015). 간격 효과(Murray 외 2025 g=0.28, Mawson &amp; Kang 2025 d=0.54). 우리 데이터: 하위권 판정 3~7일 뒤 72%→57%</td><td>확립(원리) / 방향("1~3일"이라는 간격 자체)</td></tr>
+<tr><td><b>3. 막히면 반복 대신 전환.</b> 같은 유형 2번 실패 → 멈춤 → 예제 → 사람.</td><td>수학 풀이 예제 메타 g=0.48(Barbieri 외 2023), 단 "설명해 봐" 질문을 붙이면 오히려 낮아짐 → 맞는 예제만 보여줌. 우리 데이터: 하위권은 같은 유형을 더 풀어도 숙달 확률이 거의 안 오름. 관리만 하는 멘토는 출석만 올리고 성적은 못 올림 → 막힘은 "가르치는 개입"(예제·쌤)으로 넘겨야 함(Check &amp; Connect 2021, Saga 2023)</td><td>확립(예제) / 방향("2번" 기준) / 가정(예제→사람 순서의 최적성, 직접 비교 RCT 없음)</td></tr>
+</tbody></table></div>
+<p class="note">개별 연구 원문 정리와 수치는 1-2(질문별 논문), 1-2a(2020년 이후 업데이트), 1-5(근거→결정 추적표) 참고.</p>
+</section>
+
+<section id="channels">
+<h2>어디를 조사했나: 채널 지도</h2>
+<p>서비스(실제로 팔리는 것), 논문(효과를 잰 것), 데이터(직접 돌려본 것), 코드(실제 구현) 네 종류를 지역별로 봤다.</p>
+<table class="stack"><thead><tr><th>지역</th><th>서비스·사례</th><th>논문·실험</th><th>데이터·코드</th></tr></thead><tbody>
+<tr><td><b>한국</b></td><td>비상 온리원(라이브+담임), 밀당PT, 설탭, 콴다, 말해보카, 닥터매쓰, 프리윌린, 수학대왕, 푸르넷·아소비·책나무(공부방), 눈높이 러닝센터, 웅진 AI코칭, 클래스업·해법에듀·원아워(관리 도구), 교육부 자기주도학습센터</td><td>한국 사교육 맥락의 인과 연구는 찾지 못함 (가장 큰 공백)</td><td>—</td></tr>
+<tr><td><b>일본</b></td><td><b>atama+</b>(AI 교재, 4,500+ 교실, 가르치기=AI / 코칭=사람 분리), <b>Qubena</b>(교과서 순서 AI 드릴, A~D 숙달 판정, 틀린 원인 찾아 전 학년으로 되돌아감)</td><td>지자체 도입 보고(세타가야 중학교 수학 수업 5시간 절감 등)</td><td>—</td></tr>
+<tr><td><b>중국</b></td><td><b>Squirrel AI</b>(중학 수학을 1만~3만 개 지식 포인트로 쪼갬, AI가 강의·연습, 사람은 동기·학부모), 双师(듀얼 티처), 一块屏(원격 라이브)</td><td>双师 준실험, 농촌 원격강의 이중차분, 一块屏 질적연구, 타이베이 AI 튜터 RCT</td><td><b>XES3G5M</b> (TAL, 초3 수학 549만 건) 직접 분석</td></tr>
+<tr><td><b>미국</b></td><td>Khan Academy·Khanmigo(2025 전면 재설계), IXL(Trouble Spots, Live Classroom), ALEKS, MATHia, ASSISTments, Saga, Mathnasium, Outschool, ClassDojo, UPchieve, Duolingo</td><td>튜터링 메타 2건(96·265개 RCT), 학부모 문자 RCT 4건, 코칭 RCT 5건, AI 튜터 RCT(메릴랜드·칸미고·하버드), 조기경보 RCT</td><td><b>ASSISTments</b> 25만 건 직접 분석, pyBKT, OATutor</td></tr>
+<tr><td><b>영국·유럽</b></td><td>Eedi(오답=오개념 6만 문항), Sparx</td><td>EEF 교사 AI 실험, 독일 AI 튜터 실험, 스페인 숙제 7,451명, 벨기에 AI 채점</td><td>FSRS, Anki</td></tr>
+<tr><td><b>기타</b></td><td>—</td><td>가나 위성 라이브 RCT, 나이지리아·시에라리온 AI RCT, 튀르키예 AI RCT, 칠레 AI 안내 RCT</td><td>DeepTutor, tutor-mcp (GitHub)</td></tr>
+</tbody></table>
+<p class="note">일본·중국 서비스 효과 수치는 대부분 자사 발표라 근거 등급을 낮게 봤다. 효과 수치는 RCT·메타분석 위주로 썼다.</p>
+</section>
+</div>
+
+<!-- ============ PART 1 ============ -->
+<div class="part"><div class="w"><h2>1부. 근거</h2><p>데이터를 직접 돌린 결과, 논문 원문, 둘을 맞춰본 결과 순서</p></div></div>
+<div class="w">
+
+<section id="howto">
+<h2>숫자 읽는 법</h2>
+<p>이 문서의 숫자는 몇 가지 종류뿐이다. 아래만 알면 다 읽힌다.</p>
+<table class="stack"><thead><tr><th>표기</th><th>뜻</th><th>감 잡기</th></tr></thead><tbody>
+<tr><td><b>SD, d, g</b> (효과크기)</td><td>처치를 받은 쪽이 안 받은 쪽보다 평균이 얼마나 올랐는지, "점수 퍼짐 정도" 단위로 잰 것. 셋 다 같은 계열</td><td>반 100명 중 딱 중간(50등)인 학생 기준으로 <b>0.1 → 46등, 0.2 → 42등, 0.4 → 34등, 0.8 → 21등</b>쯤으로 올라간다는 뜻. 교육 연구에서 0.1~0.2면 쓸 만하고, 0.4 이상이면 큰 편</td></tr>
+<tr><td><b>%p</b> (퍼센트포인트)</td><td>비율끼리의 차이</td><td>정답률 72% → 57%는 "15%p 하락"</td></tr>
+<tr><td><b>잔차 %p</b></td><td>같은 난이도 문제에서 그 등급 학생이 보통 맞히는 비율보다 얼마나 높거나 낮은지</td><td>"−7.4"는 평소 실력보다 7.4%p 덜 맞혔다는 뜻. 문제가 어려워서 틀린 건 빼고 본 숫자</td></tr>
+<tr><td><b>A·B·C·D 등급</b></td><td>데이터 안 학생을 전체 정답률로 4등분</td><td>A = 상위 25%, D = 하위 25%</td></tr>
+<tr><td><b>BKT 파라미터</b></td><td>학생이 개념을 아는지 모르는지를 확률로 추정하는 모델의 값</td><td>"알고도 틀림 .41" = 아는데도 실수로 틀릴 확률 41%. "찍어서 맞음" = 모르는데 맞힐 확률</td></tr>
+<tr><td><b>RCT</b></td><td>무작위로 두 집단을 나눠 비교한 실험</td><td>원인과 결과를 가장 믿을 수 있는 방식</td></tr>
+<tr><td><b>메타분석</b></td><td>같은 주제 연구 여러 개를 묶어 평균을 낸 것</td><td>"265개 RCT 메타" = 실험 265개의 종합</td></tr>
+<tr><td><b>준실험·관찰</b></td><td>무작위 배정 없이 비교한 것</td><td>방향 참고용. 인과라고 단정 못 함</td></tr>
+<tr><td><b>정밀도 / 재현율</b></td><td>경보가 울렸을 때 맞을 확률 / 실제 문제 학생 중 잡아낸 비율</td><td>정밀도 93.5% = 경보 100번 중 93번이 진짜</td></tr>
+<tr><td><b>pp</b></td><td>%p와 같음</td><td>—</td></tr>
+</tbody></table>
+<p class="note">0.1 → 46등 같은 환산은 점수가 정규분포라고 가정한 근사다.</p>
+</section>
+
+<section id="ev-data">
+<h2>1-1. 공개 학습데이터 직접 분석</h2>
+<p>등급은 학생 전체 정답률 4분위로 나눴다. <b>A 상위 25% / B / C / D 하위 25%.</b> 두 데이터셋: ASSISTments 2009(미국 중학 수학, 25만 1,405건, 4,151명), XES3G5M(중국 초3 수학, 549만 건, 18,066명, 2020-06~2021-05, 학생당 평균 304문항·39일 활동). XES는 문항 난이도 10분위 × 등급 기대값 대비 잔차(%p)로 봤다.</p>
+<div class="pin"><b>이 데이터의 한계 (2026-12 재검토):</b> 두 데이터 모두 2026년 한국 학생이 아니다(2009년 미국 중학, 2020~21년 중국 초3). 그래서 아래 숫자는 <b>그대로 쓰는 기준이 아니라 "처음 설정값"</b>이다. 믿을 수 있는 건 방향(하위권은 길게 풀면 무너진다, "2연속 정답" 뒤에도 며칠 뒤엔 떨어진다)이고, 시기·나라·학년이 다른 두 데이터에서 같은 방향이 나왔다는 점이다. 절대값은 파일럿 4~8주 동안 우리 학생 기록으로 다시 재서 바꾼다(운영 규칙 설정 화면에서 조정). 한국 학습자 공개 데이터로는 EdNet(산타토익, 한국 학습자 약 78만 명, 1억 3천만 건)이 있어 피로·망각 패턴 교차 확인용으로 쓸 수 있다. ASSISTments 2009는 중복 기록 문제가 알려진 데이터라 정정판 사용 여부를 다시 확인해야 한다. 2026년에는 학생이 AI로 답을 찾아 넣을 수 있어 정답률·응답시간 신호가 예전보다 흐려졌다는 점도 감안한다.</div>
+
+<h3>① 하위권은 같은 문제를 더 줘도 숙달 확률이 거의 오르지 않는다</h3>
+<p>"k문항째까지 숙달 못 했을 때, 다음 10문항 안에 숙달할 확률" (ASSISTments, 중도포기 편향 제거)</p>
+<table class="stack"><thead><tr><th>k문항째</th><th class="n">A</th><th class="n">B</th><th class="n">C</th><th class="n">D</th></tr></thead><tbody>
+<tr><td>3</td><td class="n">.96</td><td class="n">.92</td><td class="n">.84</td><td class="n">.61</td></tr>
+<tr><td>6</td><td class="n">.89</td><td class="n">.88</td><td class="n">.79</td><td class="n">.53</td></tr>
+<tr><td>10</td><td class="n">.73</td><td class="n">.80</td><td class="n">.74</td><td class="n">.49</td></tr>
+<tr><td>15</td><td class="n">.49</td><td class="n">.71</td><td class="n">.64</td><td class="n">.44</td></tr>
+<tr><td>20</td><td class="n">.21</td><td class="n">.53</td><td class="n">.56</td><td class="n">.37</td></tr>
+</tbody></table>
+<p>D는 처음부터 반반이고 문제를 더 줘도 그대로다. 결과 구성도 D는 숙달 46% / 10문항 전 포기 34% / 10문항 넘게 풀고도 미숙달 20%. <b>→ D에게 "유사문제 계속"은 효율이 낮다.</b> A는 12~15문항을 넘기면 급락한다. <b>→ A가 막혔다면 개념 오류 신호, 바로 개입.</b></p>
+
+<h3>② 숙달까지 걸리는 문항 수</h3>
+<table class="stack"><thead><tr><th>등급</th><th class="n">중앙값</th><th class="n">75%</th><th class="n">90%</th></tr></thead><tbody>
+<tr><td>A</td><td class="n">3</td><td class="n">5</td><td class="n">7</td></tr>
+<tr><td>B</td><td class="n">4</td><td class="n">6</td><td class="n">9</td></tr>
+<tr><td>C</td><td class="n">5</td><td class="n">8</td><td class="n">13</td></tr>
+<tr><td>D</td><td class="n">6</td><td class="n">10</td><td class="n">17</td></tr>
+</tbody></table>
+
+<h3>③ 몇 문항이면 등급을 알 수 있나 (배치 테스트 길이)</h3>
+<table class="stack"><thead><tr><th>처음 k문항</th><th class="n">이후 정답률과 상관</th><th class="n">등급 정확 일치</th><th class="n">±1등급 이내</th></tr></thead><tbody>
+<tr><td>5</td><td class="n">.42</td><td class="n">40%</td><td class="n">78%</td></tr>
+<tr><td>10</td><td class="n">.46</td><td class="n">42%</td><td class="n">83%</td></tr>
+<tr><td>20</td><td class="n">.61</td><td class="n">51%</td><td class="n">88%</td></tr>
+<tr><td>30</td><td class="n">.68</td><td class="n">57%</td><td class="n">93%</td></tr>
+<tr><td>50</td><td class="n">.69</td><td class="n">65%</td><td class="n">98%</td></tr>
+</tbody></table>
+<p><b>→ 10문항 진단은 "대략 위/아래"만 된다. 첫 진단은 가배치, 첫 2~3주 데이터(30~50문항)로 재배치.</b> ALEKS가 초기진단을 25문항으로 줄인 것, 오픈소스 tutor-mcp가 12문항 예산을 쓰는 것과 같은 범위다.</p>
+
+<h3>④ 하위권은 한 번에 많이 풀면 무너진다</h3>
+<p>XES 한 세션(30분 공백 기준) 안 문항 위치별 정답률 잔차(%p)</p>
+<table class="stack"><thead><tr><th>세션 내 위치</th><th class="n">D</th><th class="n">C</th><th class="n">B</th><th class="n">A</th></tr></thead><tbody>
+<tr><td>1~10번째</td><td class="n">+0.4</td><td class="n">0</td><td class="n">−0.1</td><td class="n">−0.1</td></tr>
+<tr><td>11~20번째</td><td class="n">−2.3</td><td class="n">+0.2</td><td class="n">+0.7</td><td class="n">+0.6</td></tr>
+<tr><td>21~30번째</td><td class="n neg">−7.4</td><td class="n">−1.6</td><td class="n">−0.8</td><td class="n">+0.4</td></tr>
+<tr><td>31~40번째</td><td class="n neg">−8.0</td><td class="n">−3.1</td><td class="n">−0.5</td><td class="n">+0.1</td></tr>
+<tr><td>61~80번째</td><td class="n neg">−11.3</td><td class="n">−3.9</td><td class="n">+0.5</td><td class="n">−0.2</td></tr>
+<tr><td>80번째 이후</td><td class="n neg">−18.6</td><td class="n">−6.4</td><td class="n">−4.7</td><td class="n">−0.4</td></tr>
+</tbody></table>
+<p>하루 푼 문항 수로 봐도 같다. D는 하루 31~40문항이면 당일 −4.0, 다음 학습일 −2.7. 41~60문항이면 당일 −7.9, 다음날 −3.1. 61~80문항이면 당일 −5.9, 다음날 −6.1. A는 어느 구간이든 +0.5 안팎으로 영향 없음.</p>
+<p>ASSISTments에서도 D는 같은 과제 안 41~60번째 −9%p, 60번째 이후 −12%p. 5초 미만 찍기 응답이 19% → 37~49%로 올라갔다. 누적 45~60분 구간에서 D −7.6%p, C −10%p.</p>
+<div class="pin"><b>→ 하위권 피로는 데이터로 확인됨.</b> 두 데이터 모두 "D는 한 번에 20~30문항, 하루 30문항"으로 수렴. 경과시간보다 문항 수가 더 나은 지표(긴 세션엔 휴식이 섞여 있음). 시간대는 차이 없음(±1%p).</div>
+
+<h3>⑤ 하위권의 "오늘 맞혔다"는 일주일 안에 무너진다</h3>
+<p>XES "직전 2회 연속 정답"이었던 개념이, 간격을 두고 다시 나왔을 때 정답률</p>
+<table class="stack"><thead><tr><th>간격</th><th class="n">D</th><th class="n">C</th><th class="n">B</th><th class="n">A</th></tr></thead><tbody>
+<tr><td>1시간 이내</td><td class="n">72%</td><td class="n">82%</td><td class="n">88%</td><td class="n">94%</td></tr>
+<tr><td>1~3일</td><td class="n">69%</td><td class="n">80%</td><td class="n">87%</td><td class="n">94%</td></tr>
+<tr><td>3~7일</td><td class="n neg">57%</td><td class="n">72%</td><td class="n">82%</td><td class="n">92%</td></tr>
+<tr><td>2주~1달</td><td class="n">59%</td><td class="n">74%</td><td class="n">83%</td><td class="n">93%</td></tr>
+</tbody></table>
+<p>같은 개념 재노출 간격별 잔차로 봐도 D만 3~7일 −2.4, 1~2주 −3.2, 2주~1달 −4.7, 1~2달 −4.6. A는 2달이 지나도 −0.3. <b>→ 망각은 하위권에서만 크다. 경계는 3일. 복습은 하위권 중심, 3일 안쪽.</b></p>
+<p>ASSISTments의 숙달 판정 규칙 비교도 같은 결론이다. "3연속 정답"으로 숙달 판정한 직후 다음 문항 정답률은 A 86% / B 76% / C 68% / <b>D 61%</b>. 규칙을 "최근 4중 3"이나 "최근 3중 2"로 바꿔도 판정 후 정답률은 거의 같고, D 판정률만 34% → 46%로 오른다.</p>
+
+<h3>⑥ 틀린 문제는 바로보다 하루쯤 뒤에 다시</h3>
+<table class="stack"><thead><tr><th>직전에 틀린 개념 재풀이 시점</th><th class="n">D</th><th class="n">C</th><th class="n">B</th><th class="n">A</th></tr></thead><tbody>
+<tr><td>1시간 이내</td><td class="n">51%</td><td class="n">70%</td><td class="n">79%</td><td class="n">88%</td></tr>
+<tr><td>1시간~1일</td><td class="n">59%</td><td class="n">75%</td><td class="n">84%</td><td class="n">91%</td></tr>
+<tr><td>1~3일</td><td class="n">59%</td><td class="n">78%</td><td class="n">86%</td><td class="n">93%</td></tr>
+<tr><td>3~7일</td><td class="n">50%</td><td class="n">69%</td><td class="n">81%</td><td class="n">90%</td></tr>
+</tbody></table>
+<p class="note">주의: 바로 다시 푸는 건 비슷한 어려운 문항이 연속으로 나온 경우일 수 있어 방향만 참고.</p>
+
+<h3>⑦ 등급별 학습 특성 (BKT 파라미터, 상위 25개 스킬 중앙값)</h3>
+<table class="stack"><thead><tr><th>등급</th><th class="n">사전지식</th><th class="n">문항당 학습속도</th><th class="n">찍어서 맞음</th><th class="n">알고도 틀림</th></tr></thead><tbody>
+<tr><td>A</td><td class="n">.87</td><td class="n">.046</td><td class="n">.49</td><td class="n">.11</td></tr>
+<tr><td>B</td><td class="n">.66</td><td class="n">.058</td><td class="n">.46</td><td class="n">.16</td></tr>
+<tr><td>C</td><td class="n">.48</td><td class="n k">.074</td><td class="n">.26</td><td class="n">.24</td></tr>
+<tr><td>D</td><td class="n">.47</td><td class="n">.037</td><td class="n">.05</td><td class="n k">.41</td></tr>
+</tbody></table>
+<ul>
+<li>D는 "알고도 틀림"이 41%. 이 상태에서 3연속 정답을 요구하면 알아도 통과할 확률이 약 22%(0.59³). <b>→ 문제풀이만으로는 D의 이해를 판정할 수 없다. 사람 확인 구간.</b></li>
+<li>C는 문항당 학습속도가 가장 높다. <b>→ 문제풀이 반복 효과가 가장 큰 층.</b></li>
+<li>D는 정답 보기 힌트를 처음부터 25~28% 쓴다(A는 1~2%).</li>
+</ul>
+
+<h3>⑧ 정책 리플레이: "N문항에서 멈추고 코치로 넘기면?"</h3>
+<p>실제 풀이 기록에 정책을 다시 적용해 봤다. 코치 성공률은 50%로 가정.</p>
+<table class="stack"><thead><tr><th>등급</th><th>정책</th><th class="n">숙달률</th><th class="n">시퀀스당 문항</th><th class="n">코치 호출/100</th></tr></thead><tbody>
+<tr><td>D</td><td>현행(무제한)</td><td class="n">46%</td><td class="n">9.4</td><td class="n">0</td></tr>
+<tr><td>D</td><td><b>6문항에서 멈춤</b></td><td class="n k">55%</td><td class="n k">5.2</td><td class="n">55</td></tr>
+<tr><td>D</td><td>10문항에서 멈춤</td><td class="n">51%</td><td class="n">6.8</td><td class="n">31</td></tr>
+<tr><td>C</td><td>현행</td><td class="n">73%</td><td class="n">7.1</td><td class="n">0</td></tr>
+<tr><td>C</td><td>8문항에서 멈춤</td><td class="n">69%</td><td class="n">5.4</td><td class="n">24</td></tr>
+<tr><td>C</td><td>15문항에서 멈춤</td><td class="n">72%</td><td class="n">6.3</td><td class="n">6.5</td></tr>
+<tr><td>B</td><td>10문항에서 멈춤</td><td class="n">82%</td><td class="n">5.1</td><td class="n">8</td></tr>
+<tr><td>A</td><td>10~15문항에서 멈춤</td><td class="n">91~92%</td><td class="n">4.3~4.4</td><td class="n">1~3</td></tr>
+</tbody></table>
+<p><b>D는 6문항에서 끊으면 푸는 양이 절반으로 줄고, 코치 성공률이 30%만 돼도 숙달률은 현행과 비슷하다.</b> 다만 시퀀스 2개 중 1개꼴로 코치를 부르게 되어, 라이브·공부방처럼 학생이 많은 모델에서는 사람 인력이 병목이 된다. A·B는 일찍 끊으면 손해.</p>
+<p class="note">한계: 코치 성공률은 가정치. 실제 효과는 우리 내부 데이터로 확인해야 한다.</p>
+</section>
+
+<section id="ev-paper">
+<h2>1-2. 논문 원문 근거 (질문별)</h2>
+<p>질문마다 핵심 1차 연구·메타분석을 원문(방법·결과 절)으로 열어 수치를 뽑았다. 원문을 못 연 것은 표시했다. <b>모든 근거는 해외 연구이고, 한국 사교육 맥락 연구는 찾지 못했다.</b></p>
+
+<h3>Q1. 코치(가르치는 사람과 분리된 관리자)는 효과가 있나 — 초·중·고 연구만</h3>
+<p class="note">이전 판에 있던 대학생 대상 연구(InsideTrack, 토론토대 코칭, Stay the Course)는 대상이 달라 근거에서 뺐다. 아래는 모두 초·중·고(K-12) 대상 무작위 실험이다.</p>
+<table class="stack"><thead><tr><th>연구</th><th>대상·무엇을</th><th>결과</th></tr></thead><tbody>
+<tr><td><b>Check &amp; Connect</b> 시카고 (Guryan 외 2021, <i>JPAM</i>)</td><td>초1~중2. 전담 멘토가 출결·성적을 모니터링하고 정기 면담, 멘토 1명당 30~35명, 2년</td><td>5~7학년 시작 학생 결석 4.2일(22.9%) 감소. <b>1~4학년은 효과 없음. 시험점수·GPA 효과 없음</b></td></tr>
+<tr><td><b>Bergman &amp; Chan</b> (2021, <i>JHR</i>) — 중·고 22개교</td><td>학교 시스템과 연동해 미제출 과제·성적·결석을 매주 자동으로 학부모에게 문자</td><td>과목 낙제 27% 감소, 수업 출석 12% 증가, 재적 유지 증가. 주 시험 점수 효과 없음. 성적 하위·고등학생에서 효과 큼. 문자 3.2만 건 비용 63달러</td></tr>
+<tr><td><b>Kraft &amp; Rogers</b> (2015, <i>Economics of Education Review</i>) — 고교 435명</td><td>교사가 학부모에게 매주 한 문장 개인화 메시지</td><td>학점 미취득 15.8% → 9.3%(41% 감소). <b>"잘한 점"보다 "고칠 점"을 담은 메시지가 효과 컸음.</b> 교사 1인당 학생별 주 1분</td></tr>
+<tr><td><b>Rogers &amp; Feller</b> (2018, <i>Nature Human Behaviour</i>) — K-12 2만 8천여 명</td><td>학부모에게 자녀 누적 결석일을 개인화해 우편 발송</td><td>만성결석 10% 감소, 전 학년에서 비슷. 학부모가 자녀 결석을 과소평가하던 오해를 바로잡은 게 기전</td></tr>
+<tr><td><b>Saga 고강도 튜터링</b> (Guryan 외 2023, <i>AER</i>) — 시카고 고1~2 2,633명 + 재현 2,710명</td><td>수업시간 중 매일 1시간, 튜터 1명당 학생 2명, 준전문가 튜터</td><td>수학 0.16~0.37 SD, 수학·비수학 성적 상승, 다음 해까지 유지. 효과는 "멘토링"이 아니라 개별화된 수업에서 나온 것으로 분석</td></tr>
+<tr><td><b>청소년 멘토링 메타</b> (Raposa 외 2019) — 70편, 2만 5천여 명(평균 12세)</td><td>1:1 멘토링 프로그램 전반</td><td>전체 효과는 유의하지만, 학업성취만 보면 SMD 0.08로 작음</td></tr>
+</tbody></table>
+<div class="box"><b>정리 (초중고 기준).</b> ① 관계·관리만 하는 사람(멘토·코치)은 <b>출석</b>은 올리지만 <b>성적</b>은 거의 못 올린다(Check &amp; Connect, 멘토링 메타). ② 성적은 <b>가르치는 행위가 개별화될 때</b> 오른다(Saga). ③ 학부모에게 <b>구체적인 정보(무엇이 빠졌고 무엇을 고칠지)</b>를 자주 자동으로 보내는 건 싸고 효과가 있다(Bergman &amp; Chan, Kraft &amp; Rogers, Rogers &amp; Feller). 대학과 달리 초중고는 <b>학부모가 핵심 채널</b>이다. ④ 1~4학년은 멘토링으로 출석이 안 움직였다 → 초저는 학부모 중심. 담당 인원 최적값을 비교한 연구는 없다(숫자를 정하지 않는 이유).</div>
+
+<h3>Q2. 1:1 vs 소그룹 vs 대형 라이브</h3>
+<table class="stack"><thead><tr><th>연구</th><th>결과</th></tr></thead><tbody>
+<tr><td>튜터링 메타분석 (265개 RCT)</td><td>전체 0.42 SD. <b>규모별: 100명 미만 0.55 → 100~399명 0.32 → 400~999명 0.25 → 1,000명 이상 0.14 SD.</b> 비율별 1:1 0.43 / 1:2 0.41 / 1:3 0.30 / 1:4 0.34. 방과후는 약 0.19 SD 낮음</td></tr>
+<tr><td>튜터링 메타분석 (96개 RCT)</td><td>0.37 SD. 수업시간 중 약 1 SD vs 방과후 약 0.4 SD. 주 1회로는 큰 효과가 드묾</td></tr>
+<tr><td>Saga (시카고 9~10학년, 약 5,300명)</td><td>튜터 1:2, 매일, 수업시간 중 → 0.26 SD, 수학 낙제 44~49% 감소</td></tr>
+<tr><td>같은 비용 비교 (KIPP 343명)</td><td>2인 그룹 주 2회 +0.23 SD vs 3인 그룹 주 3회 0</td></tr>
+<tr><td>가나 위성 라이브 (5,485명 RCT)</td><td>수도 스튜디오 교사가 매일 실시간 강의 + 교실에 현지 교사가 관리·채점 → 수리 0.22~0.26 SD, 1년 뒤에도 유지</td></tr>
+<tr><td>중국 双师 (1,887명)</td><td><b>실시간 송출 모델은 1년 만에 효과 없어 폐지.</b> 녹화 영상을 현지 교사가 준비·선별해 쓴 경우 0.34~0.98 SD</td></tr>
+<tr><td>중국 一块屏 라이브 (질적연구)</td><td>원격·현지 교사 협업은 형식적이고 일방향. 현지 교사의 저녁·주말 재지도 업무가 늘어남</td></tr>
+</tbody></table>
+<div class="pin"><b>라이브에 주는 시사점.</b> 대형 라이브의 효과는 "현장 사람이 학생별로 다시 가공해 줄 때" 나온다. 송출만으로는 효과가 사라졌다. 사교육은 기본적으로 방과후라 효과가 작은 조건이다. <b>→ 라이브 뒤의 개별 루프와 담임이 본체다.</b></div>
+
+<h3>Q3. 수업 후 피드백과 학부모 소통</h3>
+<table class="stack"><thead><tr><th>연구</th><th>결과</th></tr></thead><tbody>
+<tr><td>피드백 메타 (435개 연구)</td><td>d=0.48. <b>무엇이 왜 틀렸고 어떻게 고치는지 담은 피드백 0.99 vs 정오만 0.46 vs 칭찬·보상 0.24</b></td></tr>
+<tr><td>인출연습 메타 (118편, 2017)</td><td>g=0.70. 1~6일 뒤 평가 시 0.82. 혼합형식 0.80 / 객관식 0.70 / 단답 0.48. 중고생 0.83. <b>※ 2021 교실 메타는 g=0.50, 2025 수학 메타는 g=0.18(불확실) → 1-2a 참고</b></td></tr>
+<tr><td>ASSISTments 숙제 (2,850명 RCT)</td><td>온라인 숙제 + 즉시 피드백 + 교사가 리포트 보고 다음 수업에서 리뷰 → g=0.18. <b>하위 절반 0.29 vs 상위 0.12</b></td></tr>
+<tr><td>즉시 vs 지연 피드백 (소표본)</td><td>1주 지연이 시험 전이에 유리(d=0.57~0.75). 학생 90%는 즉시를 선호</td></tr>
+<tr><td>학부모 한 문장 (학점회복 여름학교)</td><td>교사→학부모 주 1회 개인화 한 문장 → <b>학점 미취득 15.8% → 9.3%(41% 감소).</b> "개선할 점" 메시지가 칭찬보다 효과 큼</td></tr>
+<tr><td>LA 학부모 알림 (306명)</td><td>미제출 과제·성적을 2주마다 통보 → GPA +0.19 SD, 수학 +0.21 SD, 미제출 25% 감소. <b>학부모는 자녀 노력을 과대평가하고 있었음</b></td></tr>
+<tr><td>웨스트버지니아 자동 문자 (1,137명)</td><td>미제출·결석·70% 미만 자동 알림 → 과목 낙제 39% 감소. GPA 평균 이하 학생에서 효과 2배 이상</td></tr>
+<tr><td>READY4K (유치원 학부모 935가구)</td><td>주 3회 문자 → 기초점수 하위 절반 0.31 SD</td></tr>
+</tbody></table>
+
+<h3>Q4. 조기경보와 막힘 탐지</h3>
+<ul>
+<li>EWIMS (73개 학교 RCT): 결석 10%+, 낙제 1개+, GPA 2.0 이하 같은 단순 지표를 모니터링만 해도 만성결석 14 → 10%, 낙제 26 → 21%. 실행 충실도가 낮았는데도 효과.</li>
+<li>막힘(wheel-spinning, 10문항 안에 3연속 정답 실패): 정의에 따라 학생-스킬 쌍의 0.56~46.9%. <b>4번째 시도 시점 정답률 하나로 정밀도 93.5%, 재현율 77.1%로 예측</b>(MATHia). 핵심 신호는 정답 보기 힌트 사용과 문항 간 시간 편차.</li>
+<li><b>탐지는 확립, 처방은 미확립.</b> 막힘 탐지 후 어떤 개입(난이도↓, 예제, 사람 호출)이 최선인지 RCT는 없다.</li>
+</ul>
+
+<h3>Q5. 학생용 AI 튜터</h3>
+<table class="stack"><thead><tr><th>연구</th><th>설정</th><th>결과</th></tr></thead><tbody>
+<tr><td>튀르키예 고교 (약 1,000명)</td><td>ChatGPT형 자유 사용 vs 정답 사전입력·힌트만 주는 튜터형</td><td>연습 성적은 각각 +48%, +127%. <b>AI 없이 본 시험은 자유형 −17%</b>, 튜터형 0</td></tr>
+<tr><td>메릴랜드대 (2,379명, 한 학기) — <b>대학생, 참고용</b></td><td>직접 답변 모드 기본</td><td><b>최종 성적 −0.29~−0.37 SD.</b> 사용률 14.6%, 요청의 74%가 "답 줘"</td></tr>
+<tr><td>칸미고 (테네시 중학 2년)</td><td>답 안 주는 코칭 설정</td><td>연 0.06~0.08 SD. 오답 세션의 17%에서만 사용</td></tr>
+<tr><td>타이베이 고교 (770명)</td><td>같은 챗봇 + AI가 문제 난이도 배열</td><td>+0.15 SD. 초보자 +0.215, 하위권 학교 +0.173</td></tr>
+<tr><td>나이지리아 (1,328명)</td><td>교사가 매 세션 진행, 2인 1조</td><td>+0.31 SD</td></tr>
+<tr><td>지능형 튜터 메타 (K-12)</td><td>기존 ITS</td><td>즉시 측정 0.46 → <b>학년말 0.155</b>. 표준화 검사 0.20</td></tr>
+</tbody></table>
+<div class="pin"><b>판정:</b> "AI가 과제를 대신 해줄 수 있느냐"가 갈림길. 자유롭게 답을 물을 수 있으면 해롭고, 답을 막고 구조(문제 배열·교사 통합·사용 강제)를 주면 +0.15~0.38 SD. 가드레일은 해를 막을 뿐 이득을 만들지는 않는다. 학생은 AI를 쓸 때 자기 학습을 과대평가한다.</div>
+
+<h3>Q6. 선생님·코치용 AI</h3>
+<ul>
+<li>수업 준비 시간 주 81.5분 → 56.2분(31% 절감), 품질 저하 없음 (영국 교사 259명).</li>
+<li>튜터 실시간 코파일럿: 세션 출구티켓 통과 62 → 66%, 평가 낮은 튜터 +9pp. <b>학년말 시험은 효과 없음.</b></li>
+<li>AI 초안 + 사람 승인: 초안 74%가 수정 없이 승인, 유해 0건, 사실 오류 0.1%. 사람 수정은 주로 속도 조절(44%)과 정서적 어조(20%).</li>
+<li>손글씨 수학 채점: 루브릭 명확하면 사람 간 일치도 수준, 채점 시간 23% 절감. 루브릭이 모호하면 실패. 모든 연구가 사람 검토 필수에 동의.</li>
+<li><b>공백:</b> 교사용 AI가 학기 단위 학생 성과를 올린다는 근거는 아직 없다. 확립된 건 시간 절감.</li>
+</ul>
+
+<h3>Q7. 하위권 연습량과 피로</h3>
+<ul>
+<li><b>과잉학습 무효:</b> 같은 유형 3문항 vs 9문항, 4주 뒤 차이 없음. 간격을 두면 4주 뒤 큰 효과(대학생 수학 — <b>참고용</b>, 초중고 근거는 1-2a 간격 메타 참고).</li>
+<li><b>풀이 예제:</b> 초보자 효과 1.20 vs 숙련자 −0.36(전문성 역전). 수학 풀이 예제 메타 g=0.48.</li>
+<li><b>숙제 시간:</b> 중2 수학은 하루 약 1시간이면 충분, 70분 넘으면 이득 미미(스페인 7,451명). 시간보다 <b>매일 내는 빈도와 혼자 하는 자율성</b>이 더 중요.</li>
+<li><b>완전학습:</b> 가르친 내용 시험에서는 0.52 SD, 표준화 시험에서는 거의 0.</li>
+</ul>
+
+<h3>Q8. 배치·진단</h3>
+<ul>
+<li>정답률 70%로 맞춘 <b>쉬운 적응형 시험</b>: 불안 최저, 참여 최고, 성적 차이 없음(중학생 789명). 50% 목표 적응형은 불안이 가장 높았다.</li>
+<li>저성취 학생은 자기 점수를 크게 과대예측한다(보정 오차와 점수 r=−.62). 자기평가로 배치하면 안 된다.</li>
+<li>짧은 진단도 기존 검사와 r 최대 .92, 시간은 1/4.9.</li>
+</ul>
+</section>
+
+<section id="update">
+<h2>1-2a. 2020년 이후 연구로 근거 업데이트 (2026-12 재검토)</h2>
+<p>기존 근거 중 오래된 것(2014~2017 메타분석 등)을 2020년 이후 연구로 다시 확인했다. <b>바뀐 것</b>, <b>더 강해진 것</b>, <b>새로 생긴 것</b>으로 나눴다.</p>
+
+<h3>바뀐 것: 숫자를 낮추거나 조건을 붙임</h3>
+<table class="stack"><thead><tr><th>주제</th><th>기존</th><th>2020년 이후</th><th>설계 반영</th></tr></thead><tbody>
+<tr><td><b>인출 연습(문제로 꺼내보기)</b></td><td>메타 g=0.70</td><td>실제 교실 연구 222편·4만 8천여 명을 묶은 메타(Yang 외, 2021)는 g=0.50. <b>수학만 본 메타(Murray 외, 2025)는 "재학습 대비 시험" g=0.18로 신뢰구간이 0을 걸침</b> — 수학에선 "그냥 퀴즈를 더 내는 것"의 효과가 불확실</td><td>개념체크는 유지하되 효과 기대치를 "중간"으로 낮춤. 수학은 퀴즈 횟수보다 <b>간격(재확인)과 피드백</b>을 핵심으로 둠</td></tr>
+<tr><td><b>간격 반복</b></td><td>원리로만 인용</td><td>수학 메타(2025)에서 간격 vs 몰아서 g=0.28로 <b>견고</b>. 교실 응용연구 메타(Mawson·Kang, 2025) d=0.54. 단 대학 STEM 9개 과목 실험(2024)에선 일부 과목에서만 유의</td><td>1~3일 뒤 재확인 → "완료" 규칙의 근거를 인출보다 <b>간격 쪽으로 옮김</b>. 효과는 과목별로 달라 파일럿에서 과목별로 확인</td></tr>
+<tr><td><b>풀이 예제</b></td><td>메타 g=0.48, 전문성 역전</td><td>수학 풀이 예제 메타(Barbieri 외, 2023) g=0.48 재확인. 다만 <b>예제에 "스스로 설명해 봐" 질문을 붙이면 오히려 성적이 낮았고</b>, 틀린 예제를 섞은 것보다 맞는 예제만 준 쪽이 효과가 컸다</td><td>막힘 → 예제 전환 시 <b>맞는 풀이 예제만</b> 보여주고, 자기설명 강제 질문은 넣지 않음. 오답 예제 비교는 상위권 선택 기능으로만</td></tr>
+<tr><td><b>영상 길이</b></td><td>"6분 넘으면 참여 하락"(Guo 2014), 분할 효과</td><td>2023년 이후 실험은 엇갈림: 14분 영상과 4~5분 3개로 나눈 영상의 학습 차이가 없다는 결과, 의미 단위로 나눈 영상이 더 나았다는 결과가 공존. 2026년 짧은 영상 연구 정리는 <b>"보편적 적정 길이는 없다, 의미 단위로 구성하라"</b>고 결론</td><td>"5분"은 규칙이 아니라 상한 가이드. 우리 분할 방식(슬라이드·개념 전환 지점에서 자름)이 이 결론과 맞음. 6분 상한은 유지하되 의미 단위 우선</td></tr>
+</tbody></table>
+
+<h3>더 강해진 것: AI는 "사람을 돕는 쪽"이 맞다</h3>
+<table class="stack"><thead><tr><th>연구 (연도)</th><th>무엇을</th><th>결과</th></tr></thead><tbody>
+<tr><td>튀르키예 고교 (PNAS 2025, 약 1,000명)</td><td>ChatGPT형 자유 사용 vs 가드레일 튜터</td><td>연습 중엔 +48%/+127%, AI 없이 본 시험은 자유형 <b>−17%</b>, 가드레일형은 대조군과 같음. 학생은 자기 학습을 과대평가</td></tr>
+<tr><td><b>Tutor CoPilot</b> (스탠퍼드, 2024~25, 튜터 700~900명·학생 1천~1,800명 RCT)</td><td>AI가 학생이 아니라 <b>사람 튜터에게</b> 실시간으로 대응 방법 제안</td><td>학생 주제 숙달 <b>+4%p</b>, 평가가 낮은 튜터의 학생은 <b>+9%p</b>. 튜터 1명당 연 20달러</td></tr>
+<tr><td>나이지리아 (세계은행, 2025)</td><td>교사 감독 하에 2인 1조로 GPT-4, 6주 방과후</td><td>영어 +0.23 SD(종합 약 0.3 SD)</td></tr>
+<tr><td>하버드 물리 (Scientific Reports 2025) — <b>대학생, 참고용</b></td><td>수업과 같은 교수 원칙으로 설계한 AI 튜터 vs 능동학습 수업 (대학생)</td><td>AI 튜터 쪽이 더 짧은 시간에 더 많이 배움</td></tr>
+<tr><td>중국 농촌 대규모 실험 (IZA 2026 인용)</td><td>AI 개인화 vs 개인화 없는 연습</td><td><b>AI 개인화로 인한 추가 이득 없음</b></td></tr>
+<tr><td>미국 K-12 지능형 튜터 메타 (2025)</td><td>18개 연구·77개 효과</td><td>g=0.27, 하위권에서도 비슷</td></tr>
+</tbody></table>
+<div class="pin"><b>판정 업데이트:</b> "AI가 학생에게 답을 준다"는 해롭고, "AI가 구조 안에서 힌트만"은 해를 막는 정도, <b>"AI가 사람(쌤·담임)을 돕는다"는 RCT로 이득이 확인됨</b>(Tutor CoPilot). 개인화 알고리즘 자체의 추가 효과는 약하다는 결과도 나왔다. → 우리 원칙(판단은 규칙, 문장은 AI, 개입은 사람)이 더 맞아졌고, AI 투자 우선순위는 <b>학생용 챗봇보다 쌤·담임용 브리핑·채점 초안·채팅 초안</b>이 먼저다.</div>
+
+<h3>새로 생긴 것</h3>
+<table class="stack"><thead><tr><th>주제</th><th>근거</th><th>설계 반영</th></tr></thead><tbody>
+<tr><td><b>사용량(도즈)이 성패를 가름</b></td><td>칸아카데미 2022-23 학년도 약 35만 명: 주 30분 이상 쓴 학생이 기대보다 약 20% 더 성장(효과크기 .36, 관찰연구). 그런데 권장량을 채운 학생은 약 9%뿐. 같은 학생의 연도 간 사용량 변화로 본 PNAS 연구에서도 사용이 늘면 성장도 늘었다</td><td>문항 수보다 <b>주간 학습 시간·완료 루프 수</b>를 활성도 지표로. 권장량을 못 채우는 학생이 대부분이라는 전제로 <b>담임·쌤의 먼저 연락</b>을 핵심 기능으로 유지</td></tr>
+<tr><td><b>튜터링 효과의 최신 범위</b></td><td>2020 메타(96개 RCT) 0.37 SD, 2026 정리(89개 RCT) 0.29 SD. AI 튜터링을 묶은 세계은행 배경 연구는 약 0.12 SD로 사람 튜터링(약 0.29)보다 낮게 봄(측정·대상이 달라 직접 비교는 아님)</td><td>1:1 과외 모델의 가치 근거. AI만으로 사람 과외를 대체한다는 주장은 아직 근거 부족</td></tr>
+<tr><td><b>단어 복습 알고리즘</b></td><td>FSRS 원논문(KDD 2022): 학습자 2억 2천만 건 복습 기록으로 기억 모델을 만들어 기존 방식 대비 12.6% 개선. 이후 오픈소스로 계속 개선(현재 FSRS-7)</td><td>영단어 복습 일정에 FSRS 계열 사용 유지</td></tr>
+<tr><td><b>학부모 알림</b></td><td>칠레 고빈도 문자 실험(JHR 게재): 학교가 이미 가진 출결·성적 정보를 자주 보내는 것만으로 부모-학교 정보 격차가 줄고 성과 개선. 매일 선택하는 행동(출석)일수록 잦은 알림이 유리</td><td>학부모 알림은 "주 1회 리포트 + 놓친 날 당일 알림" 구조 유지</td></tr>
+<tr><td><b>한국 현장</b></td><td>AI 디지털교과서는 2025년 8월 법 개정으로 "교육자료"로 지위가 바뀌었고, 2학기 신청 학교가 1학기 4,146곳에서 2,095곳으로 절반가량 줄었다. 국내 디지털교과서 메타분석은 대부분 2010년대 중반 이전 연구 기반</td><td>교사 업무가 늘면 현장에서 안 쓴다는 교훈. 쌤·관리자 입력은 <b>"확인함" 한 번, 세팅 한 번</b> 원칙을 더 강하게 유지</td></tr>
+</tbody></table>
+<p class="note">출처는 문서 끝 "출처 · 2020년 이후 업데이트"에 모았다. 칸아카데미 수치는 회사 발표(관찰연구)라 근거 등급을 낮게 본다.</p>
+</section>
+
+<section id="ev-cross">
+<h2>1-3. 교차검증: 데이터·논문·코드가 같은 말을 한 것</h2>
+<p>세 방법 이상이 같은 방향이면 "수렴". 이 일곱 가지가 설계의 뼈대다.</p>
+<table class="stack"><thead><tr><th>#</th><th>발견</th><th>데이터</th><th>논문</th><th>오픈소스 코드</th></tr></thead><tbody>
+<tr><td>1</td><td><b>같은 유형 반복은 하위권에게 효율이 낮다</b></td><td>D 막힌 뒤 다음 10문항 숙달확률 50~60%에서 정체</td><td>과잉학습 장기효과 없음, 막힘 집단 존재</td><td>3연속 오답 → 난이도 낮춤, 추적 실패 → 선수 개념으로</td></tr>
+<tr><td>2</td><td><b>하위권은 짧게 끊어야 한다</b></td><td>세션 20문항+ −7%p, 하루 30문항+ 다음날까지 −3~6%p</td><td>숙제 하루 1시간 넘으면 이득 미미, 빈도 &gt; 총량</td><td>45분 과부하 강제 종료, 진단 최대 36문항</td></tr>
+<tr><td>3</td><td><b>당일 정답 ≠ 숙달</b></td><td>D 판정 직후 61%, 3~7일 뒤 57%</td><td>완전학습 표준화 시험 ~0, ITS 즉시 0.46 → 학년말 0.155</td><td>24시간 넘은 회상 성공해야 "유지", 같은 날 정답은 기억 강도 불변</td></tr>
+<tr><td>4</td><td><b>재확인은 하위권 중심, 3일 안쪽</b></td><td>D만 3일 뒤부터 망각, A는 2달까지 유지</td><td>인출연습 1~6일 간격에서 g=0.82</td><td>목표 회상률 0.9, 복습:신규 1:2</td></tr>
+<tr><td>5</td><td><b>짧은 진단은 대략 위치만</b></td><td>10문항 ±1등급 83%</td><td>짧은 진단 r 최대 .92, 적응형이 정밀</td><td>진단 예산 12문항, 개념당 2개 이하</td></tr>
+<tr><td>6</td><td><b>사람 확인은 하위권·숙달 판정 지점에</b></td><td>D "알고도 틀림" 41%</td><td>학부모·코치 개입 효과는 하위권에 집중</td><td>중요 판정은 사람 검토 없이 주장 금지</td></tr>
+<tr><td>7</td><td><b>힌트·정답보기 쓴 정답은 숙달 증거에서 뺀다</b></td><td>D 정답보기 25~28% 상시</td><td>막힘의 핵심 신호 = 정답까지 보는 힌트</td><td>힌트 쓴 정답은 관찰 생략·오답 처리·감점</td></tr>
+</tbody></table>
+<h3>방향만 확인 / 상충 / 공백</h3>
+<ul>
+<li><b>방향만:</b> 틀린 문제 재풀이는 1시간~3일 뒤가 낫다(크기 미확정). 배치는 정답률 70%로 쉽게. D 숙달 기준 완화(3연속 → 3중 2)는 질 저하 없이 판정률만 오름(논문 근거 없음).</li>
+<li><b>상충:</b> AI 튜터의 효과 방향(설정에 달림). AI가 하위권에게 더 좋은지(연구마다 반대). 대형 라이브 효과(한국처럼 기존 수업 질이 높은 곳의 근거 없음). 그룹 크기(1:2까지 손실 작고 1:3부터 저하 신호, 메타는 비유의).</li>
+<li><b>공백:</b> 막힘 탐지 후 최선의 개입, 코치 담당 수 최적값, AI 자동 리포트를 학부모에게 보낸 효과, 배치 경험이 등록·이탈에 미치는 영향, 한국 맥락 연구, 교사용 AI의 학기 단위 성과. <b>→ 이건 우리 데이터와 자체 A/B로만 채울 수 있다.</b></li>
+</ul>
+</section>
+
+<section id="theory">
+<h2>1-4. 어떤 학습 이론을 바탕으로 했나</h2>
+<table class="stack"><thead><tr><th>학습 원리</th><th>한 줄 설명</th><th>우리 설계에서 쓰인 곳</th></tr></thead><tbody>
+<tr><td><b>인출 연습</b> (시험 효과)</td><td>다시 읽는 것보다 꺼내 보는 게 오래 남는다 (교실 메타 g=0.50, 수학에선 간격과 함께 써야 효과)</td><td>개념체크, 재확인, 영단어 퀴즈</td></tr>
+<tr><td><b>간격 효과</b></td><td>몰아서보다 시간을 두고 다시 보는 게 낫다</td><td>1~3일 뒤 재확인, FSRS 단어 복습</td></tr>
+<tr><td><b>완전학습 / 지식 추적(BKT)</b></td><td>개념별로 숙달을 확인하고 다음으로</td><td>개념 상태 6단계, 숙달 판정</td></tr>
+<tr><td><b>인지부하·풀이 예제·전문성 역전</b></td><td>초보자에겐 예제, 숙련자에겐 문제</td><td>막히면 예제로 전환, D는 보기 단어, 고등 상위권은 예제 줄임</td></tr>
+<tr><td><b>오개념 진단</b></td><td>틀린 답에도 정보가 있다 (Eedi)</td><td>오답 보기에 오개념 태그, 계산실수/개념오류 분기</td></tr>
+<tr><td><b>형성평가와 고정보 피드백</b></td><td>왜 틀렸고 어떻게 고치는지까지 알려줘야 (0.99 vs 0.46)</td><td>오답 설명, 쌤 첨삭, 학부모 "개선할 점"</td></tr>
+<tr><td><b>분할 효과</b> (멀티미디어 학습)</td><td>영상은 의미 단위로 나누면 잘 배운다 (최근 연구: 정해진 적정 길이는 없음)</td><td>5분 클립 + 중간 퀴즈</td></tr>
+<tr><td><b>동료 교수법</b> (Peer Instruction)</td><td>정답률에 따라 재설명 / 토론 / 진행</td><td>라이브 중간 퀴즈 규칙</td></tr>
+<tr><td><b>관여 부하</b> (어휘)</td><td>단어를 깊게 다룰수록 오래 남는다</td><td>문항 방식 사다리 1~4단계</td></tr>
+<tr><td><b>행동경제학 넛지·정보 교정</b></td><td>학부모는 자녀 상황을 좋게 믿는다. 구체 정보가 행동을 바꾼다</td><td>학부모 주간 리포트, 미제출·결석 알림</td></tr>
+<tr><td><b>코칭·멘토링</b></td><td>사람이 먼저 정기적으로 연락하면 이탈이 준다</td><td>담임, 3일 비활성 시 사람 연락</td></tr>
+</tbody></table>
+
+<h3>AI와 결합한 방식들 (조사 결과)</h3>
+<table class="stack"><thead><tr><th>결합 방식</th><th>대표 사례</th><th>확인된 것</th><th>우리 채택</th></tr></thead><tbody>
+<tr><td><b>적응형 출제</b> (지식 지도 + 확률 모델)</td><td>ALEKS, Squirrel AI, Qubena, atama+, MATHia</td><td>틀린 원인을 찾아 이전 단원으로 되돌아가는 구조가 공통. Qubena는 계산 순서를 모르는 학생과 분수 나눗셈을 모르는 학생에게 다른 복습 문제를 준다</td><td>채택. 단원·개념 태그 + 선수 개념으로 되돌아가기</td></tr>
+<tr><td><b>역할 분리</b> (가르치기는 AI, 코칭은 사람)</td><td>atama+, Squirrel AI, 온리원(강사·담임 분리)</td><td>atama+는 교사 역할을 가르치기(AI)와 상담(사람)으로 나눠 적은 인원으로 운영. 상담하는 사람은 교과 지식이 없어도 됨</td><td>채택. 담임·코치는 할 일 목록만 처리</td></tr>
+<tr><td><b>생성형 AI 튜터</b></td><td>Khanmigo, ChatGPT형 튜터</td><td>답을 주면 해롭고(−17%), 답을 막고 구조를 주면 +0.15~0.38 SD. AI가 사람 튜터를 돕게 하면 숙달 +4%p(약한 튜터 +9%p)</td><td>조건부 채택. 학생에겐 힌트·설명만, 정답 직접 제공 금지. <b>쌤·담임 보조를 우선</b></td></tr>
+<tr><td><b>교사 코파일럿·대시보드</b></td><td>Tutor CoPilot, Khanmigo 교사 도구, IXL Analytics</td><td>교사 시간 절감은 확립. 학기 단위 학생 성과는 미확인</td><td>채택. 브리핑·채점 초안·리포트 초안</td></tr>
+<tr><td><b>AI 채점</b></td><td>손글씨 수학 채점 연구들</td><td>루브릭 명확하면 사람 수준, 모호하면 실패</td><td>1차 채점 + 사람 확인</td></tr>
+<tr><td><b>라이브 + 현장 인력</b></td><td>가나 위성, 双师, 온리원</td><td>현장 사람이 재가공할 때만 효과</td><td>채택. 라이브 뒤 개별 루프 + 담임</td></tr>
+</tbody></table>
+
+<h3 id="trace">1-5. 근거 → 결정 추적표</h3>
+<p>각 설계 결정이 어디서 왔는지와 근거 강도. <b>확립</b> = 여러 RCT·메타, <b>방향</b> = 데이터나 소수 연구가 같은 방향, <b>가정</b> = 근거 없음, 우리가 정한 시작값.</p>
+<table class="stack"><thead><tr><th>결정</th><th>근거</th><th>강도</th></tr></thead><tbody>
+<tr><td>배운 뒤 꺼내 보기(개념체크)</td><td>교실 인출 메타 g=0.50 (2021). 수학 단독은 불확실(2025)</td><td>확립(일반) / 방향(수학)</td></tr>
+<tr><td>틀린 것만 유사문제, 최대 2개</td><td>하위권 반복 효율 정체(데이터), 과잉학습 무효(논문), 3연속 오답 시 전환(코드)</td><td>방향 (숫자 2는 가정)</td></tr>
+<tr><td>막히면 예제 → 사람</td><td>초보자 예제 1.20, 리플레이에서 D 6문항 멈춤이 효율↑</td><td>방향 (막힘 후 최선 개입은 공백)</td></tr>
+<tr><td>1~3일 뒤 재확인 후 완료</td><td>D 3~7일 뒤 57%, 수학 간격 메타 g=0.28 (2025), 교실 간격 메타 d=0.54 (2025)</td><td>확립(원리) / 방향(3일)</td></tr>
+<tr><td>힌트 쓴 정답은 숙달 제외</td><td>데이터·논문·코드 수렴</td><td>방향</td></tr>
+<tr><td>하루 분량 상한</td><td>D 세션 20+ 하락, 숙제 1시간 곡선</td><td>방향 (숫자는 가정, 2-3b 참고)</td></tr>
+<tr><td>배치 10문항 가배치 후 재배치</td><td>10문항 ±1등급 83%</td><td>방향</td></tr>
+<tr><td>배치는 정답률 70%로 쉽게</td><td>쉬운 적응형 시험 불안↓(k=2)</td><td>방향</td></tr>
+<tr><td>사람이 먼저 연락 (학부모 채널 중심)</td><td>K-12: 학부모 자동 알림 RCT(Bergman &amp; Chan 2021), 교사 주간 메시지(Kraft &amp; Rogers 2015), 결석 정보 우편(Rogers &amp; Feller 2018). 멘토링은 출석만(Check &amp; Connect 2021)</td><td>확립</td></tr>
+<tr><td>채팅 기본 + 전화 예외</td><td>위 근거 + 비용</td><td>가정</td></tr>
+<tr><td>3일 비활성부터 사람 연락</td><td>D 3일 경계(데이터)</td><td>가정</td></tr>
+<tr><td>학부모 주 1회 구체 정보 + 개선점</td><td>학부모 RCT 4건</td><td>확립</td></tr>
+<tr><td>학생에게 "경고" 대신 다음 할 일</td><td>"다시 시도" 강조 넛지 +9%</td><td>방향</td></tr>
+<tr><td>AI는 정답을 주지 않는다</td><td>AI 튜터 RCT 다수</td><td>확립</td></tr>
+<tr><td>5분 클립 + 중간 퀴즈</td><td>영상 길이 연구, 분할 효과 메타. 2023년 이후 연구는 "길이보다 의미 단위"</td><td>방향 (의미 단위로 자르는 건 확립, 5분은 가이드)</td></tr>
+<tr><td>라이브는 담임과 개별 루프가 본체</td><td>双师·가나·규모별 메타</td><td>방향</td></tr>
+<tr><td>가르치기=AI / 코칭=사람 분리</td><td>atama+, Squirrel(자사 발표). 단 K-12 RCT는 관리만 하는 사람은 성적을 못 올린다고 보여줌(Check &amp; Connect) → 사람은 막힘 지점에서 "가르치는" 역할도 해야 함</td><td>방향</td></tr>
+<tr><td>공부방 입력 3탭</td><td>클래스업 등 관리 도구가 입력 시간을 줄이는 방향</td><td>가정</td></tr>
+</tbody></table>
+</section>
+</div>
+
+<!-- ============ PART 2 ============ -->
+<div class="part"><div class="w"><h2>2부. 공통 학습 엔진</h2><p>네 모델이 모두 같은 엔진을 쓴다. "배운 것"이 들어오는 입구만 다르다.</p></div></div>
+<div class="w">
+
+<section id="core">
+<h2>2-1. 주간 학습 루프 (확정)</h2>
+<p>방송학습 → 개념체크(빈칸) → 문제풀이(객관식+서술형) → 과하지 않은 유사문제. 여기에 "며칠 뒤 재확인"을 붙였다.</p>
+<table class="stack"><thead><tr><th>단계</th><th>분량·방식</th><th>규칙</th><th>근거</th></tr></thead><tbody>
+<tr><td><b>1. 배움</b></td><td>라이브 / 5분 클립 / 과외 수업 / 공부방 수업</td><td>입구는 모델마다 다름. 결과는 "○○ 단원 배웠다" 기록 한 줄</td><td>—</td></tr>
+<tr><td><b>2. 개념체크</b></td><td>빈칸 3~5개 + 확인문제 1</td><td>D·C는 보기 단어 제공, A·B는 직접 입력</td><td>교실 인출 메타 g=0.50</td></tr>
+<tr><td><b>3. 본 풀이</b></td><td>객관식 3~4 + 서술형 1</td><td>서술형은 AI 1차 채점 + 쌤 확인. <b>1차 시도만 성적</b></td><td>혼합형식 g=0.80, 루브릭 있으면 AI 채점 가능하나 사람 검토 필수</td></tr>
+<tr><td><b>4. 유사문제</b></td><td>틀린 문항만, 문항당 최대 2개</td><td>계산실수 → 쌍둥이, 개념오류 → 유형유사. <b>2개 다 틀리면 멈춤 → 예제 → 쌤</b></td><td>D 반복 효율 정체, 과잉학습 무효, 초보자 예제 1.20</td></tr>
+<tr><td><b>5. 재확인</b></td><td>1~3일 뒤 2~3문항</td><td>통과해야 "완료". 틀린 건 1시간~3일 뒤 재풀이</td><td>D 3~7일 뒤 57%</td></tr>
+<tr><td><b>6. 주간점검</b></td><td>주 1회</td><td>다음 수업 시작 5분 복습, 학부모 주간 리포트</td><td>간격 복습, 학부모 정보 교정</td></tr>
+</tbody></table>
+<h3>개념 상태 6단계</h3>
+<p><b>배움 → 이해 → 연습중 → 숙달후보 → 완료</b>, 옆길로 <b>막힘</b>.</p>
+<ul>
+<li>배움: 수업·영상 기록이 들어옴</li>
+<li>이해: 개념체크 통과</li>
+<li>연습중: 본 풀이 진행 중</li>
+<li>숙달후보: 당일 정답 기준 충족 (힌트 안 쓴 정답만)</li>
+<li>완료: 1~3일 뒤 재확인 통과. 하위권은 말로 확인(②번 개입)까지</li>
+<li>막힘: 유사문제 2개 실패, 또는 4번째 시도까지 정답률 낮음</li>
+</ul>
+</section>
+
+<section id="tier">
+<h2>2-2. 등급별 기본값 (데이터에서 나온 숫자)</h2>
+<table class="stack"><thead><tr><th>항목</th><th>A</th><th>B</th><th>C</th><th>D</th><th>근거</th></tr></thead><tbody>
+<tr><td>하루 분량</td><td>제한 없음</td><td colspan="3">학령별 시간 목표 + 피로 신호로 멈춤 (고정 문항 수 아님, 2-2b)</td><td>D 하루 30+ 다음날까지 하락. 단 문항 크기·연령 차이로 숫자 그대로 쓰지 않음</td></tr>
+<tr><td>막힘 판정 전 시도</td><td>12~15</td><td>10~15</td><td>8~10</td><td>5~6</td><td>숙달확률 곡선, 리플레이</td></tr>
+<tr><td>개념체크</td><td>직접 입력</td><td>직접 입력</td><td>보기 단어</td><td>보기 단어</td><td>전문성 역전</td></tr>
+<tr><td>숙달 판정 후 사람 확인</td><td>불필요</td><td>선택</td><td>권장</td><td>필수</td><td>D 알고도 틀림 41%</td></tr>
+<tr><td>재확인</td><td>거의 불필요</td><td>3~7일</td><td>1~3일</td><td>1~3일 필수</td><td>A 2달 유지, D 3일 경계</td></tr>
+<tr><td>A가 막히면</td><td colspan="4">반복 대신 즉시 개념 점검 (A의 막힘은 개념 오류 신호)</td><td>A 12~15문항 넘으면 급락</td></tr>
+</tbody></table>
+<h3>시작점(배치) 정하기</h3>
+<ul>
+<li><b>10~12문항 가배치 → 30~50문항 쌓이면 재배치.</b></li>
+<li>정답률 70% 근처로 쉽게. 예전에 학년 진도와 안 맞는 시험을 내서 전부 틀리고 자신감만 깎인 경험이 있다. 그걸 반복하지 않는다.</li>
+<li>자기평가는 배치 근거로 쓰지 않는다(하위권 과대평가).</li>
+<li>과외는 면담으로 시작점을 정하는 방식을 유지하고, 진단은 면담 보조로만.</li>
+</ul>
+</section>
+
+<section id="cap">
+<h2>2-2b. "하루 30문항" 같은 상한, 적절한가 (재검토)</h2>
+<p><b>그대로 쓰면 안 된다.</b> 이 숫자가 어디서 왔는지와 한계부터 보자.</p>
+<ul>
+<li><b>출처:</b> 중국 초3 수학 숙제 앱(XES)과 미국 중학 수학 숙제(ASSISTments)의 하위 25%. 두 데이터 모두 "D는 20~30문항 넘으면 정답률이 떨어진다"는 같은 방향이었다.</li>
+<li><b>한계 ① 문항 크기가 다르다.</b> 데이터 속 문항은 대부분 짧은 계산·단답이다. 우리 서술형 1문항은 그 몇 배다. 문항 "개수"로 자르면 안 맞는다.</li>
+<li><b>한계 ② 연령이 다르다.</b> 초3은 20문항, 중학생은 40문항 근처에서 꺾였다. 한 숫자로 전 학년을 못 덮는다.</li>
+<li><b>한계 ③ 관찰 데이터다.</b> 난이도는 보정했지만, "피곤해서" 틀린 건지 "원래 힘든 날이라 많이 풀다 틀린" 건지 완전히 가를 수는 없다.</li>
+<li><b>한계 ④ 상위권은 해당 없음.</b> A는 80문항이 넘어도 그대로였다.</li>
+</ul>
+<div class="box"><b>바꾼 안: 고정 상한 → "학습 단위 + 피로 신호"</b>
+<ol>
+<li><b>학습 단위로 센다.</b> 개념체크 빈칸 0.5 / 객관식 1 / 단답 1 / 서술형 3 / 5분 클립 2 (시작값).</li>
+<li><b>하루 목표는 학령별 시간으로 정한다</b> (초저 15~20분, 초고 30~40분, 중등 40~60분). 숙제 연구에서 중2 수학은 하루 약 1시간 이후 이득이 미미했다.</li>
+<li><b>피로 신호가 뜨면 "오늘은 여기까지"를 제안한다.</b> 최근 10문항 정답률이 그날 첫 10문항보다 15%p 이상 낮음 / 5초 미만 응답이 급증 / 정답보기 2번 연속. 데이터에서 D의 찍기 응답은 피로 구간에서 19% → 37~49%로 뛰었다.</li>
+<li><b>상한은 "새 문제 배포를 멈추는 선"이지 막는 벽이 아니다.</b> A·B가 더 하고 싶으면 계속. 하위권은 멈추고 다음날 재확인으로 넘긴다(다음날까지 하락이 이어졌기 때문).</li>
+<li><b>4주 운영 뒤 우리 데이터로 다시 맞춘다.</b> 위 숫자는 전부 시작값이다.</li>
+</ol></div>
+</section>
+
+<section id="grade">
+<h2>2-3. 학령별로 루틴을 다르게</h2>
+<p>루프의 6단계 뼈대(배움 → 개념체크 → 풀이 → 유사문제 → 재확인 → 점검)는 같다. <b>분량, 형식, 누가 챙기는지, 동기 장치</b>가 학령마다 다르다. 등급(A~D)은 학령 안에서 한 번 더 조절한다.</p>
+<table class="stack"><thead><tr><th>항목</th><th>초등 저학년 (1~2)</th><th>초등 고학년 (3~6)</th><th>중등</th><th>고등</th></tr></thead><tbody>
+<tr><td><b>하루 총량</b></td><td>15~20분</td><td>30~40분</td><td>40~60분</td><td>학생 계획 중심, 상한은 등급으로</td></tr>
+<tr><td><b>배움 단위</b></td><td>3~5분 클립, 라이브도 짧은 구간마다 참여</td><td>5분 클립 / 라이브 15분마다 퀴즈</td><td>5분 클립 / 라이브 / 수업</td><td>개념 단위 클립 + 해설강의 구간 찾아보기</td></tr>
+<tr><td><b>개념체크</b></td><td>그림·소리로 고르기 1~3개. 지문은 읽어주기(TTS)</td><td>빈칸, D·C는 보기 단어, 점차 직접 입력</td><td>빈칸 직접 입력 3~5 + 확인 1</td><td>상위권은 생략 가능, 바로 풀이. 하위권은 유지</td></tr>
+<tr><td><b>본 풀이</b></td><td>객관식·짝맞추기 3개</td><td>객관식 3 + 한두 문장 서술 1</td><td>객관식 3~4 + 서술형 1</td><td>내신 서술형·수능형 혼합, 시간 재고 풀기</td></tr>
+<tr><td><b>서술형</b></td><td>없음. 대신 말로 녹음("왜 그렇게 했어?")</td><td>짧은 이유 쓰기</td><td>풀이 과정 서술, AI 1차 채점</td><td>논술·증명·풀이 전체, 쌤 첨삭 비중 큼</td></tr>
+<tr><td><b>유사문제</b></td><td>틀린 것 1개</td><td>최대 2개</td><td>최대 2개</td><td>A·B는 상한 높게(막힘 판정 전 10~15)</td></tr>
+<tr><td><b>재확인</b></td><td>다음날 1~2문항</td><td>1~3일 뒤</td><td>1~3일 뒤</td><td>오답노트 기반, 1주·시험 전 다시</td></tr>
+<tr><td><b>막히면</b></td><td>바로 쉬운 문항 + 그림 예제, 학부모에게 알림</td><td>예제 → 담임</td><td>예제 → 쌤</td><td>상위권은 즉시 개념 점검(막힘 = 개념 오류)</td></tr>
+<tr><td><b>누가 챙기나</b></td><td>학부모가 옆에서 "다 했어요" 확인</td><td>학생 + 담임, 학부모는 매일 요약</td><td>학생 + 쌤, 학부모는 주간 리포트</td><td>학생 주도. 쌤은 계획 점검, 학부모는 월간</td></tr>
+<tr><td><b>동기 장치</b></td><td>별·스티커, 연속 학습, 부모 칭찬 메시지</td><td>연속 학습, 반 친구와 같이(라이브 소속감)</td><td>성적·수행평가 연결, 진도 막대</td><td>목표 대학·시험까지 남은 범위, 취약 단원 지도</td></tr>
+<tr><td><b>시험·학교</b></td><td>없음 (단원평가 정도)</td><td>단원평가 대비</td><td>수행평가·내신 시험 대비 프로세스</td><td>내신 + 모의고사 + 수능 범위, 학교 허브 필수</td></tr>
+<tr><td><b>영단어</b></td><td>그림·소리 1단계 위주, 하루 소량</td><td>1~2단계, 문장 빈칸 시작</td><td>2~3단계, 교과서 본문 단어</td><td>3~4단계, 수능·내신 단어</td></tr>
+</tbody></table>
+<p class="note">분량 숫자는 제안값이다. 근거가 있는 부분: 초3 하위권은 세션 20문항부터 무너지고(XES), 중학생은 40문항 안팎에서 무너졌다(ASSISTments). 나이가 어릴수록 경계가 빠르다. 중2 수학 숙제는 하루 약 1시간이면 충분하고 70분부터 이득이 미미하다. 풀이 예제는 초보자에게 효과가 크고 숙련자에게는 역효과(1.20 vs −0.36)라서, 고등 상위권은 예제를 줄인다. 상위권은 망각이 적고 피로가 없어 재확인을 줄여도 된다.</p>
+<div class="pin"><b>저학년은 별도로 설계한다.</b> 읽기가 서툴러 지문을 읽어줘야 하고, 혼자 앱을 켜지 않아 학부모가 루프의 한 축이다. 아소비처럼 유치~초2를 지면·대면 수업으로만 가는 브랜드도 있다. 우리는 화면 학습을 짧게 하고, 보기·소리·그림 위주로, 학부모 확인 버튼을 둔다.</div>
+<div class="box"><b>보상 설계 주의.</b> 별·해금 같은 보상은 저학년에서 잘 먹히지만, 과하면 보상 없이는 안 하는 아이가 된다는 비판이 있다(아래 자체개발 사례 댓글 논쟁). 학년이 올라갈수록 보상 대신 진도·목표·성적 연결로 옮긴다.</div>
+</section>
+
+<section id="formats">
+<h2>2-4. 문항 방식 사다리</h2>
+<p>같은 단어·개념도 묻는 방식이 여러 개다. 연구는 단어 연습을 "알아보기 vs 떠올리기", "영어→뜻 vs 뜻→영어" 두 축으로 나눈다. 떠올리기가 철자까지 익히는 데 낫고, 간격을 넓히고 어려운 방식으로 노력해서 꺼낼수록 오래 남는다. 읽기 &lt; 빈칸 채우기 &lt; 문장 쓰기 순으로 깊다.</p>
+<table class="stack"><thead><tr><th>단계</th><th>영단어</th><th>수학·개념</th><th>영문법</th><th>국어·독서</th></tr></thead><tbody>
+<tr><td><b>1 알아보기</b></td><td>그림·뜻 짝 맞추기, 보기에서 뜻 고르기, 듣고 고르기</td><td>보기 고르기, 참/거짓</td><td>맞는 문장 고르기</td><td>개념 빈칸(보기 있음)</td></tr>
+<tr><td><b>2 부분 떠올리기</b></td><td>뜻 쓰기, 철자 배열, 문장 빈칸(보기 있음)</td><td>풀이 일부 비우기, 풀이 순서 배열</td><td>카드 배열해 문장 완성</td><td>문단 순서 배열</td></tr>
+<tr><td><b>3 떠올리기</b></td><td>뜻 보고 영어 쓰기, 문장 빈칸 직접 입력, 받아쓰기</td><td>직접 풀기, 틀린 풀이 고치기</td><td>빈칸 직접 입력, 틀린 문장 고치기</td><td>지문에서 근거 문장 찾기</td></tr>
+<tr><td><b>4 만들기</b></td><td>그 단어로 문장 만들기, 따라 말하기</td><td>풀이를 말로 설명</td><td>영작</td><td>한 줄 요약</td></tr>
+</tbody></table>
+<h3>타사는 어떻게 나누나</h3>
+<ul>
+<li><b>듀오링고:</b> 단원 앞쪽은 새 단어 알아보기, 뒤로 갈수록 직접 타이핑. 복습 문항도 쉬운 단계(그림 짝짓기)~어려운 단계(문장 번역)로 나눠 기억 여부를 잰다.</li>
+<li><b>말해보카:</b> 문장 속 빈칸에 들어갈 단어를 직접 떠올리는 퀴즈, 카드 배열 문법, 듣기·말하기 발음 체크. 20문항 레벨 진단. 리뷰에 "문장 1개만 가지고 계속 복습하니까 그 문장만 외우게 된다"는 불만이 있음.</li>
+<li><b>에듀스프링(학원용):</b> 단어시험 5가지 유형, 통과할 때까지 재시험. 내신 대비 6가지 유형 자동채점·재시험.</li>
+</ul>
+<div class="box"><b>엔진 규칙</b>
+<ol>
+<li>문항마다 방식 단계(1~4)를 붙인다.</li>
+<li>맞히면 다음 복습 때 한 단계 위, 틀리면 한 단계 아래.</li>
+<li><b>완료 판정은 떠올리기(3단계 이상)에서만.</b> 보기 고르기 정답은 "알아보는 단계"까지만 인정. 섞으면 숙달이 부풀려진다.</li>
+<li>D·새 항목은 1단계부터, A는 3단계부터.</li>
+<li>복습마다 예문·숫자·맥락을 바꾼다.</li>
+<li>틀린 풀이 고치기: 중학생 소수 연구에서 1주 뒤 시험 d=.62로 나았지만, 다른 연구에선 차이 없었고 학생 만족도는 더 낮았다. → 주력 말고 재확인용으로.</li>
+<li>풀이 비우기는 뒤 단계부터 하나씩 비우는 방식(완전한 예제 → 점점 덜 완성된 예제 → 혼자 풀기)이 효과가 확인됨.</li>
+</ol></div>
+</section>
+
+<section id="match">
+<h2>2-5. 문항 매칭: 타사는 어떻게 고도화하나</h2>
+<table class="stack"><thead><tr><th>서비스</th><th>규모</th><th>방식</th></tr></thead><tbody>
+<tr><td>닥터매쓰</td><td>40만 문항</td><td>숫자만 바꾼 <b>쌍둥이</b>와 같은 유형의 <b>유형유사</b>를 분리</td></tr>
+<tr><td>프리윌린 잉글리시플랫</td><td>문법 26만 문항, 교재 28종</td><td>교재 단원별 연결</td></tr>
+<tr><td>수학대왕</td><td>—</td><td>여러 요인을 섞은 추천</td></tr>
+<tr><td>Eedi</td><td>진단 객관식 6만</td><td><b>오답 보기 하나하나가 특정 오개념.</b> 고른 보기로 원인을 앎</td></tr>
+<tr><td>콴다 B2B API</td><td>—</td><td>유형 분류, 유사문제 생성</td></tr>
+<tr><td>LLM 태깅 사례</td><td>—</td><td>LLM으로 개념 태깅, LLM + 문장 임베딩 결합 태깅</td></tr>
+</tbody></table>
+<div class="box"><b>우리 규칙.</b> 틀린 이유로 분기한다. <b>계산실수 → 쌍둥이, 개념오류 → 유형유사.</b> 객관식 오답 보기에 오개념을 붙여두면(Eedi 방식) 틀린 이유를 자동으로 안다. 서술형은 AI가 이유를 추정하고 쌤이 확인. 문항은 LLM이 단원·개념·방식 단계로 1차 태깅, 사람이 검수.</div>
+</section>
+</div>
+
+<!-- ============ PART 3 ============ -->
+<div class="part"><div class="w"><h2>3부. 네 가지 학습 모델</h2><p>모델마다 "배운 것"이 어떻게 들어오고, 누가 무엇을 하는지</p></div></div>
+<div class="w">
+
+<section id="m1">
+<h2>모델 1. 1:1 과외 기반 학습</h2>
+<p><b>대상</b> 중등 상위권~고등. <b>핵심</b> 같은 쌤이 계속, 수업 사이 공백을 엔진이 채운다.</p>
+<h3>근거</h3>
+<ul>
+<li>튜터링은 교육 개입 중 효과가 큰 편(0.37~0.43 SD). 고효과 조건은 주 3회 이상, 같은 튜터, 소규모, 수업시간 중.</li>
+<li>사교육은 방과후라 효과가 작은 조건(약 0.19 SD 낮음). 수업 사이 연습·재확인으로 메워야 한다.</li>
+<li>상위권은 망각이 적고 피로도 없다. 대신 막히면 개념 오류다. 상위권에 반복을 많이 주는 건 낭비.</li>
+</ul>
+<h3>흐름</h3>
+<ol>
+<li><b>시작:</b> 면담으로 시작점 결정, 진단은 보조. 학교·시험일정은 학교 허브에서 자동.</li>
+<li><b>수업:</b> 쌤이 수업 후 "오늘 다룬 단원 + 한 줄 메모"만 입력 (음성 메모 → AI가 단원 코드로).</li>
+<li><b>수업 사이:</b> 엔진이 개념체크 → 본 풀이 → 유사문제 → 재확인을 학생 앱으로.</li>
+<li><b>다음 수업 전:</b> 쌤 화면에 "지난주 이후 틀린 것·막힌 것·안 한 것" 요약. 수업 첫 5분은 재확인.</li>
+<li><b>서술형:</b> AI 1차 채점 → 쌤 확인. 쌤 첨삭 시간을 줄이는 게 목적.</li>
+<li><b>시험기간:</b> 시험범위 입력 → 시험 대비 프로세스로 자동 전환.</li>
+<li><b>학부모:</b> 주 1회 리포트 + 쌤 한 줄. "개선할 점" 중심.</li>
+</ol>
+<h3>쌤에게 주는 도구</h3>
+<ul>
+<li>수업 전 브리핑 카드 (학생별 1장)</li>
+<li>서술형 AI 채점 초안 + 수정 버튼</li>
+<li>학부모 리포트 초안 (AI가 쓰고 쌤이 승인. 수정 없이 승인되는 초안 비율이 높을수록 좋음)</li>
+<li>할 일 목록: 숙제 안 한 학생, 막힌 학생, 3일 비활성</li>
+</ul>
+</section>
+
+<section id="m2">
+<h2>모델 2. 송출 라이브 기반 학습 (온리원식)</h2>
+<p><b>대상</b> 초1~중2. <b>핵심</b> 녹화 강의보다 현장감 있는 라이브. 정해진 시간에 같이 듣고 채팅으로 소통하는 방송. 라이브 강사와 별도로 <b>담임</b>이 관리한다.</p>
+<h3>온리원은 이렇게 한다</h3>
+<ul>
+<li><b>라이브 소통:</b> 수업 옆 채팅창에 같은 시간 듣는 학생들 반응이 실시간으로 올라온다. 강사는 채팅에 이름이 보일 때마다 불러주려 한다.</li>
+<li><b>담임 분리:</b> 과목별 강사 외에 전담 교사가 따로 붙어 밀착 관리한다. 학부모 인터뷰: 매일 정해진 시간에 라이브를 들으니 습관이 생기고, 담임이 해야 할 일을 아이와 학부모에게 설명해 주니 잔소리할 일이 없어졌다고 함.</li>
+<li><b>학부모 앱:</b> 오늘 해야 할 학습 계획과 학습 결과를 실시간 확인, 월간 계획 수와 결과 리포트. 화상수업 알림, 선생님께 쪽지 문의, 칭찬 메시지.</li>
+<li><b>메타인지:</b> 특허받은 비주얼씽킹 노트(개뼈노트). 본 걸 설명하게 만드는 방식. 전 과목 참여형 화상 수업(중등).</li>
+<li><b>습관 분석:</b> 문제를 건너뛰거나 찍는 학습 습관까지 분석해 왜 틀리는지 코칭한다고 소개됨(교육 비교 사이트 기준).</li>
+<li>재재구매율 87.8%(2025년 1월 초등 수강생, 자사 발표).</li>
+</ul>
+<h3>논문이 말하는 라이브의 조건</h3>
+<ul>
+<li>규모가 커질수록 효과가 준다(1,000명 이상 0.14 SD).</li>
+<li>중국 双师: 실시간 송출만 한 모델은 효과 없어 폐지. 가나: 현장 인력이 관리·채점했을 때 효과.</li>
+<li>→ <b>라이브는 습관·소속감·현장감을 만들고, 학습 효과는 라이브 뒤의 개별 루프와 담임에서 나온다.</b></li>
+</ul>
+<h3>우리 흐름</h3>
+<ol>
+<li><b>라이브 전:</b> 시작 10분 전 알림 (학생·학부모).</li>
+<li><b>라이브 중:</b>
+<ul>
+<li>출석 = 입장 + 중간 퀴즈 응답 (입장만 하고 나간 학생 구분)</li>
+<li>15분마다 전체 퀴즈 1문항. 정답률로 강사가 진행 결정: <b>30% 미만 다시 설명 / 30~70% 서로 토론(채팅) 후 재투표 / 70% 초과 짧게 설명하고 진행</b> (Peer Instruction 기준)</li>
+<li>채팅 이름 불러주기 + 오늘 질문 많이 한 학생 강사 화면에 표시</li>
+</ul></li>
+<li><b>라이브 직후:</b> 그 회차 개념체크 3~5문항 자동 배포. 퀴즈에서 틀린 학생은 해당 개념부터.</li>
+<li><b>다음날~3일:</b> 본 풀이·유사문제·재확인 (공통 엔진).</li>
+<li><b>담임:</b> 강사가 아니라 담임이 할 일 목록을 받는다. 결석·미제출·막힘·3일 비활성.</li>
+<li><b>결석생:</b> 다시보기를 5분 클립 단위로 → 모델 3 흐름으로 합류.</li>
+<li><b>학부모:</b> 오늘 할 일·한 일 실시간 + 주간 리포트 + 담임 한 줄.</li>
+</ol>
+<div class="pin"><b>병목은 담임 인력.</b> 리플레이에서 하위권은 시퀀스 2개 중 1개꼴로 사람이 필요했다. 그래서 담임은 신호등 빨강·노랑만 보고, 초록은 시스템이 알아서 돌린다. 담임 1명당 인원은 정하지 않기로 함.</div>
+</section>
+
+<section id="m3">
+<h2>모델 3. 짧은 인강 기반 학습</h2>
+<p><b>재료</b> 이미 있는 교과서 기반 영상(40분·15분·해설강의). 퀄리티는 떨어지지만, 40분짜리를 통째로 보게 하지 않고 <b>5분 보고 개념체크</b>로 바꾼다.</p>
+<h3>근거</h3>
+<ul>
+<li>영상 참여는 6분을 넘기면 떨어지고, 교실 강의를 그대로 잘라 붙인 영상은 덜 몰입된다(Guo 2014). 단 2023년 이후 실험들은 길이 자체보다 <b>의미 단위로 나눴는지</b>가 중요하다고 본다 → 슬라이드·개념 전환점에서 자르는 우리 방식과 맞음.</li>
+<li>영상을 쪼개서 보여주는 효과는 56개 연구 메타분석에서 확인(Rey 2019).</li>
+<li>영상 중간에 퀴즈를 끼우면 딴생각이 줄고 기억이 늘어난다(Szpunar).</li>
+</ul>
+<h3>기존 영상 자르는 방법</h3>
+<ol>
+<li>음성 받아쓰기(Whisper)로 자막 생성</li>
+<li>교과서 목차와 자막을 LLM에 주고 개념 경계 찾기</li>
+<li><b>파일을 자르지 않고 시작·끝 시각만 저장</b> (원본 하나로 여러 클립)</li>
+<li>클립마다 단원·개념 태그 + 개념체크 초안 자동 생성</li>
+<li>사람이 영상당 5분 검수</li>
+</ol>
+<h3>흐름</h3>
+<p>클립 시청 → 바로 개념체크 2~3문항 → 다음 클립 → 단원 끝나면 본 풀이 → 공통 엔진.</p>
+<ul>
+<li><b>시청 검증:</b> 재생 시간만으로 "봤다"고 치지 않는다. 개념체크까지 해야 "배움" 기록. 영상만 보고 체크를 안 하면 활성도 "구경만".</li>
+<li>개념체크 틀리면 → 해당 클립 구간으로 바로 이동 버튼.</li>
+<li>하루 클립 수도 등급별 상한 적용 (D는 하루 문항 30 안에서).</li>
+</ul>
+<div class="pin"><b>EBS는 넣지 않기로 함.</b> 대법원(2017도19025)은 링크 자체는 복제·전송이 아니라고 봤지만, 침해물을 알고 상업적으로 링크하면 방조가 될 수 있다. EBS는 변형교재를 단속해 왔다. 우리 영상으로 간다.</div>
+</section>
+
+<section id="video">
+<h2>모델 3 보강. 영상 수천 편 자동 분할 시스템</h2>
+<p><b>영상을 한 편씩 올리는 게 아니라, 영상이 있는 서버·PC에서 매일 밤 새 영상만 자동으로 처리하는 배치 구조다.</b> 결과는 영상마다 구간표(시작·끝·개념·개념체크 초안)이고, 원본 파일은 자르지 않는다.</p>
+<h3>실제 1편 테스트 결과</h3>
+<p>중2 영어 1단원 강의(32분 52초, 왼쪽 슬라이드+판서 / 오른쪽 캠). 슬라이드 영역만 1초마다 비교해 화면이 통째로 바뀌는 순간 10곳을 찾았고, 판서 추가는 변화로 치지 않았다.</p>
+<table class="stack"><thead><tr><th>#</th><th>구간</th><th>길이</th><th>내용</th><th>처리</th></tr></thead><tbody>
+<tr><td>0</td><td>00:00–02:57</td><td>2:57</td><td>인사 · 학습목차</td><td>제외</td></tr>
+<tr><td>1</td><td>02:57–06:39</td><td>3:42</td><td>핵심문법 ① 수여동사(4형식)</td><td>클립</td></tr>
+<tr><td>2</td><td>06:39–08:17</td><td>1:38</td><td>핵심문법 ② -thing + 형용사</td><td>클립</td></tr>
+<tr><td>3</td><td>08:17–14:31</td><td>6:14</td><td>본문 ① 취미 소개</td><td>6분 초과 → 음성 기준 분할 필요</td></tr>
+<tr><td>4</td><td>14:31–19:54</td><td>5:23</td><td>본문 ② 등산</td><td>클립</td></tr>
+<tr><td>5</td><td>19:54–24:50</td><td>4:56</td><td>본문 ③ 퍼즐</td><td>클립</td></tr>
+<tr><td>6</td><td>24:50–30:08</td><td>5:18</td><td>본문 ④ 베이킹 + 마무리</td><td>클립</td></tr>
+<tr><td>7</td><td>30:08–32:33</td><td>2:25</td><td>문제 풀이</td><td>문항별 해설 클립 · 개념 연결</td></tr>
+</tbody></table>
+<p>학습 클립 6개 + 해설 1개, 평균 4분 40초. 이 단계는 AI 없이 영상 처리 도구(ffmpeg)만으로 됐다.</p>
+<h3>처리 단계</h3>
+<table class="stack"><thead><tr><th>단계</th><th>무엇을</th><th>도구</th><th>상태</th></tr></thead><tbody>
+<tr><td>1 스캔</td><td>저장소에서 새 영상만 대기열에</td><td>스크립트</td><td>만들면 됨</td></tr>
+<tr><td>2 형식 판별</td><td>슬라이드형 / 문제풀이형 / 캠·칠판형</td><td>화면 변화량</td><td>만들면 됨</td></tr>
+<tr><td>3 화면 전환 감지</td><td>슬라이드가 바뀌는 초</td><td>ffmpeg</td><td><b>1편 검증됨</b></td></tr>
+<tr><td>4 제목 읽기</td><td>"1. 핵심 문법" 같은 슬라이드 제목</td><td>OCR</td><td>만들면 됨 (테스트는 눈으로 읽음)</td></tr>
+<tr><td>5 음성 받아쓰기</td><td>6분 넘는 구간 문장 단위 분할, 강조 발화</td><td>Whisper (우리 PC)</td><td>모델 다운로드 허용 필요</td></tr>
+<tr><td>6 병합·길이 규칙</td><td>6분↑ 나눔, 1분↓ 합침, 인사·목차 제외</td><td>규칙</td><td>만들면 됨</td></tr>
+<tr><td>7 개념 태깅·개념체크 초안</td><td>교재 목차와 연결, 빈칸 3~5개</td><td>LLM</td><td>만들면 됨</td></tr>
+<tr><td>8 확신도 판단</td><td>높으면 자동 승인, 낮으면 검수 큐</td><td>규칙</td><td>만들면 됨</td></tr>
+</tbody></table>
+<h3>규모와 사람 손</h3>
+<ul>
+<li>작업 공간(CPU 2개)에서 33분 영상 1편의 화면 분석이 몇 분. 수천 편은 PC 한 대로 며칠, 여러 대로 나누면 더 빠르다. 이후로는 새 영상만.</li>
+<li>가장 오래 걸리는 건 음성 받아쓰기. 그래픽카드가 있으면 몇 배 빠르다.</li>
+<li>사람은 <b>예외만</b> 본다: 형식이 다른 영상, 6분 초과 구간, 제목을 못 읽은 영상, 목차 매칭 실패. 한 편당 2~5분 목표.</li>
+</ul>
+<div class="pin"><b>아직 확인 안 된 것:</b> 수천 편이 전부 이 형식인지. 순서는 ① 형식이 다른 영상 20~30편 시범 → ② 맞은 비율 확인 → ③ 전체 실행. 관리자 화면(V-01 현황, V-02 목록, V-03 검수 큐, C-00 구간 편집, V-05 규칙, V-06 배치·로그)은 UI 시안 캔버스의 "영상 클립 시스템" 페이지에 있다.</div>
+</section>
+
+<section id="m4">
+<h2>모델 4. 공부방 학습 후 복습</h2>
+<p><b>목표</b> 공부 관리자가 편하게 입력하고, <b>세팅만 해두면</b> 추가학습이 알아서 나가고, 학습 로그가 쌓인다.</p>
+
+<h3>기존 공부방 브랜드는 이렇게 한다</h3>
+<table class="stack"><thead><tr><th>브랜드</th><th>규모·대상</th><th>관리 도구</th><th>빈 곳</th></tr></thead><tbody>
+<tr><td><b>푸르넷 공부방</b> (금성출판사)</td><td>전국 3천여 지점(2021년 기사 기준). 가맹비 없음, 초도물품 무료</td><td>학부모 앱 "푸딩": 등하원 실시간 알림, 일별·월별 출결, <b>월별·학기별·총정리 모의고사 진단서</b>, 과목별 학습량·진도율·성적 추이, 그룹·1:1 소식. 교사 앱 "샘푸딩": 출결, 학생 승인, 공지. 본사 모의고사·수학경시·한자시험</td><td>진단서는 월·학기 단위. 수업 직후 개념별 추가학습이 자동으로 나간다는 설명은 찾지 못함</td></tr>
+<tr><td><b>아소비</b></td><td>유치~초2 전문, 2천여 교육원. 유치·초등 프로그램 18만 7천원부터(지점 게시 기준)</td><td>진단 테스트 + SPTP 검사로 개인 맞춤, 특허 한글 교재, 수준별 문해력. <b>100% 지면·대면 수업</b>을 내세움(스마트기기·영상 배제)</td><td>디지털 기록이 적은 구조. 우리가 그대로 따라갈 모델은 아님</td></tr>
+<tr><td><b>책나무</b></td><td>독서논술. 수강생 93%가 초등(후기 기반 요약, 지점 71개는 2020년 자료)</td><td>공개된 관리 시스템 정보는 찾지 못함</td><td>추가 확인 필요</td></tr>
+</tbody></table>
+<h3>관리 도구 쪽 참고 사례</h3>
+<ul>
+<li><b>클래스업 "할 일 목록":</b> 학년별 과목·교재를 한 번 등록해두면 학생 학년에 맞는 교재가 자동으로 뜬다. 자주 쓰는 숙제 문구를 상용구로 저장. 1:1 맞춤 진도(자동 증량), 학생 앱 사진 인증, 학부모 리포트·월간 리포트 자동 발송. <b>"매일 같은 숙제를 손으로 입력하느라 30분"</b>을 줄이는 게 목표.</li>
+<li><b>해법에듀:</b> 선생님 출석 체크로 입퇴실 실시간 확인, 학습 이력과 평가 분석표를 학부모가 받음.</li>
+<li><b>원아워:</b> 일별 리포트(과제 완료율), 월간 인사이트(학습량·학습 변화·한 번에 맞춘 정답 수·성장 포인트), 학부모 공유 링크, 연속 학습 일수(나무 키우기).</li>
+<li><b>눈높이 러닝센터</b> (프랜차이즈 연구): 목표관리·학습관리·환경관리 세 축. 출결로 학습시간 관리, 1:1 학습지도로 실천 관리.</li>
+<li><b>논문 쪽:</b> Saga(1:2 매일)는 AI를 섞은 4인 모델로 비용 30% 줄이고 효과는 비슷(+0.26). 웅진 AI코칭은 교사가 데이터를 보고 지도할 때 정답률 +15.7%p. 교육부 자기주도학습센터는 60명당 코디 2명, 주 3회·하루 2시간 조건.</li>
+</ul>
+<div class="pin"><b>빈 곳 = 우리 기회.</b> 기존 공부방 도구는 출결·진도·월간 진단서·공지까지다. "오늘 이 단원 배웠다"가 입력되는 순간 그 단원의 개념체크·복습·단어가 학생에게 자동으로 나가고, 며칠 뒤 재확인까지 이어지는 구조는 찾지 못했다.</div>
+
+<h3>관리자 입력 설계: 세팅 한 번, 매일 탭 세 번</h3>
+<table class="stack"><thead><tr><th>시점</th><th>관리자가 하는 일</th><th>시스템이 하는 일</th></tr></thead><tbody>
+<tr><td><b>처음 한 번</b></td><td>반·학생 등록(엑셀 그대로), 쓰는 교재 선택, 진도표(주차별 단원) 선택 또는 사진 업로드</td><td>교재 목차 → 단원 코드 연결. 진도표가 사진이면 AI가 읽어서 초안 → 관리자 확인</td></tr>
+<tr><td><b>매일 수업 후</b></td><td>① 반 선택 ② <b>"오늘 단원" — 진도표 다음 칸이 미리 선택돼 있음, 맞으면 확인</b> ③ 특이사항(선택: 결석, 이 학생은 덜 나감, 한 줄 메모 / 음성 가능)</td><td>학생별 "배웠다" 기록 생성 → 그날 밤 개념체크·복습·단어 자동 배포</td></tr>
+<tr><td><b>학생 귀가 후</b></td><td>없음</td><td>학생 앱에 오늘 할 일. 미완료 시 다음날 오후 알림 (하루 1회)</td></tr>
+<tr><td><b>다음 수업 전</b></td><td>화면 한 장 보기</td><td>"누가 무엇을 틀렸나, 누가 안 했나, 누가 막혔나" 요약 + 오늘 수업 첫 5분 재확인 문항</td></tr>
+<tr><td><b>주 1회</b></td><td>리포트 초안 승인 (수정 선택)</td><td>학부모 주간 리포트 자동 작성: 이번 주 배운 것, 완료/막힘, 다음 주 할 것, 개선할 점 한 줄</td></tr>
+<tr><td><b>월 1회</b></td><td>없음</td><td>단원 누적 진단, 등급 재배치 제안</td></tr>
+</tbody></table>
+<ul>
+<li><b>진도가 학생마다 다르면:</b> 반 기본값에서 "이 학생만 다름" 표시 → 학생별 진도로 분기. 클래스업처럼 학년에 맞는 교재를 자동으로 띄워 입력을 줄인다.</li>
+<li><b>수업 중 사진:</b> 학생 교재·풀이 사진을 찍으면 AI가 단원·오답을 추정해 기록 (선택 기능, 관리자 확인).</li>
+<li><b>로그:</b> 모든 입력과 학생 활동이 같은 형식의 기록으로 쌓인다(통합 구조 참고). 그래서 공부방에서 배운 걸 라이브·인강·단어와 같은 화면에서 본다.</li>
+</ul>
+
+<h3>공부방 경쟁사 비교 (타사만, 2026-12 조사)</h3>
+<p class="note">회사 발표·기사·정보공개서·공식 도움말 기준. "커뮤니티"는 운영자 개인 글이라 참고용.</p>
+
+<h4>① 공부방 프랜차이즈</h4>
+<table class="stack"><thead><tr><th>브랜드</th><th>대상</th><th>초기 비용</th><th>운영 중 본사에 내는 것</th><th>지원·특징</th></tr></thead><tbody>
+<tr><td><b>딱풀리는수학</b> (비상교육)</td><td>초등 수학</td><td>재택형(공부방) 가맹비 88만 + 초도물품 90만 = 최초 가맹금 178만, 인테리어·간판 220~330만, 개설 초기 합계 330~440만. 보증금 없음 (정보공개서 2026.01, 부가세 포함)</td><td>교재 권당 월 3.1만원 선입금 (교재 구매 시 온라인 학습시스템 무료). 로열티 명시 없음. 광고·판촉 분담금 별도 기준</td><td>2024년 말 376개 → 2026년 4월 700호점. 계약 1년 단위. 메타인지 기반 학습 시스템</td></tr>
+<tr><td><b>푸르넷 공부방</b> (금성출판사)</td><td>초·중등</td><td>가맹비 없음, 초도물품 무료, 임차보증금 무이자 대출 최대 3,000만</td><td>회비를 본사에 입금하고 수당을 받는 방식(커뮤니티). 교습료 외 11가지 추가수당</td><td>전국 3천여 지점(2021). 지점 단위 회원 모집·홍보</td></tr>
+<tr><td><b>스마트올클래스</b> (웅진씽크빅)</td><td>초·중등</td><td>책상·책꽂이·칠판 등 가구, 웰컴팩 제공</td><td>미확인</td><td>한샘 홈케어(살균소독) 정기 제공. 개인 공부방에 콘텐츠만 제휴하는 '콘텐츠 파트너십'도 운영</td></tr>
+<tr><td><b>아소비</b> (아소비교육)</td><td>유치~초2</td><td>공부방 계약 시 운영지원금 70만 또는 책걸상 세트(프로모션)</td><td>미확인</td><td>2천여 교육원, 100% 지면·대면 수업. 학부모 수강료 예: 프로그램 18.7만원~</td></tr>
+<tr><td><b>큐미르</b> (아소비교육)</td><td>초3~6 독해</td><td>운영지원금 70만(프로모션)</td><td><b>별도 수수료·로열티 없음</b>(회사 측)</td><td>홍보 전단·판촉물 지원</td></tr>
+<tr><td><b>한솔 노피곰</b> (한솔교육)</td><td>6세~초3</td><td>가맹비 있음 (프로모션: 100만 페이백 또는 책걸상, 12개월 무이자 할부)</td><td>미확인</td><td>2025.3 론칭, 1년 반 만에 350호점. 주 4회 수업</td></tr>
+<tr><td><b>홈런 스마트학습센터</b> (아이스크림에듀)</td><td>초등</td><td>미확인</td><td>로열티가 경쟁 T·W사보다 2~2.5배 낮다고 주장(회사 자료)</td><td>문제집·커리큘럼·스케줄링·지역 홍보 지원</td></tr>
+<tr><td><b>윤선생</b></td><td>영어</td><td>영업개시준비금(브랜드 사용료 등, 프로모션 최대 230만 할인)</td><td>학사시스템 이용료 등 월정료</td><td>임대료 10% 3개월 지원 프로모션</td></tr>
+</tbody></table>
+<ul>
+<li><b>본사 몫 일반:</b> 운영자 경험담 기준 매출의 25~50%를 본사와 나눈다는 글이 있다(커뮤니티, 공식 수치 아님). 수납 방식은 "회비를 원장이 받고 수수료만 내는 곳(해법·수학in·한솔)"과 "회비를 본사에 입금하고 수당을 받는 곳(제3교실·푸르넷·웅진홈스쿨)"으로 나뉜다는 정리가 있다.</li>
+<li>정확한 로열티·교재비는 브랜드별 <b>정보공개서</b>(공정위 가맹사업거래 사이트)에서 확인 가능. 딱풀리는수학만 원문 확인.</li>
+</ul>
+
+<h4>② 학원·공부방 관리 프로그램</h4>
+<table class="stack"><thead><tr><th>서비스</th><th>요금</th><th>결제(교습비) 방식</th><th>주요 기능</th></tr></thead><tbody>
+<tr><td><b>클래스업</b></td><td>무료 / Lite 월 29,000원(200명) / Pro 월 89,000원(500명). 100명당 5,000원 추가. 문자비·결제수수료 별도</td><td>모바일 청구서 링크 결제 (결제 심사·계약 별도)</td><td>출결·학생·수업·청구서·문자. Lite부터 학습 보고서. 교재 사전등록·상용구. Pro는 좌석·랭킹보드·DID</td></tr>
+<tr><td><b>원아워</b></td><td>학생(시트)당 월 5,900~9,900원, 최소 10시트. 연간 10% 할인</td><td>원장 결제(아카데미) 또는 학부모가 학생별 직접 결제(비즈니스 파트너: 원아워 이용료 + 수수료 10% 등 공제 후 학원 정산)</td><td>AI 영어 수업 생성·과제·채점·리포트, 발음·영작 AI 평가</td></tr>
+<tr><td><b>랠리즈</b> (웅진씽크빅·네이버클라우드)</td><td>모든 기능 무료</td><td>청구서 예약 발송·모바일 간편결제</td><td>공지·출결·성적 누적·반 채팅·화상강의</td></tr>
+<tr><td><b>결제선생</b> (페이민트)</td><td>별도 결제 수수료 없음. 청구서 발송비 별도(금액 비공개). 파트너 API 연동비 22만원</td><td>원장 본인 카드 가맹, 카드사 수수료만 (연매출 3억 미만 신용 0.4%·체크 0.15%, 신규 가맹 약 6개월은 약 2.2% 후 환급). 정산은 카드사 → 원장</td><td>카톡·문자 청구서, 수납 관리, 현금영수증. 가맹점 6만 개 이상(2024.5), 90% 이상 학원</td></tr>
+<tr><td>일반 PG (참고: 토스페이먼츠)</td><td>카드 3.4% + 부가세, 가입비 22만, 연관리비 11만</td><td>PG → 원장 정산</td><td>—</td></tr>
+</tbody></table>
+
+<h4>③ 과외용 관리 앱·플랫폼</h4>
+<table class="stack"><thead><tr><th>서비스</th><th>요금</th><th>특징</th></tr></thead><tbody>
+<tr><td><b>과외노트</b></td><td>무료</td><td>수업 시작·종료 체크 → 학부모에게 실제 수업 시간 전송, 수업 보고서. 과외 중개 사업자와 파트너 연동</td></tr>
+<tr><td><b>과릿</b></td><td>무료</td><td>선생님·학생이 진도·숙제·피드백 공유, 수업 리포트, 무료 학습 콘텐츠</td></tr>
+<tr><td><b>쌤잇</b></td><td>무료 + 앱 내 구입</td><td>방문 과외 동선 최적화, 선불 크레딧 차감, 월별 청구서 자동 생성</td></tr>
+<tr><td><b>오늘 수업 · 레슨박스 · 과외로그</b></td><td>무료</td><td>수업 횟수·수업료 자동 계산, 입금일 알림·입금 요청, 보강 관리</td></tr>
+<tr><td><b>설탭</b> (플랫폼)</td><td>선생님 시간당 2만원(세전) 지급</td><td>회사가 학부모에게 받고 선생님에게 지급하는 구조</td></tr>
+<tr><td><b>김과외</b> (중개)</td><td>수수료 구조 미확인 (커뮤니티에 수수료 불만 글 존재)</td><td>선생님 60만·학생학부모 155만 회원(2025.5)</td></tr>
+</tbody></table>
+<div class="pin"><b>한 줄 정리:</b> 프랜차이즈는 초기비용을 낮추는 대신 교재비·회비 배분으로 가져가고, 관리 프로그램은 무료~월 9만원대 정액이지만 학습 콘텐츠·복습 자동화는 없다(원아워만 영어 AI 과제). 과외 앱은 대부분 무료로 일정·수업료 계산 수준이다. 결제는 결제선생처럼 원장 본인 가맹으로 카드사 수수료만 내는 방식이 공부방에서 가장 싸다.</div>
+</section>
+
+<section id="checks">
+<h2>모델마다 "체크"는 같아야 하나? → 다르게</h2>
+<p>루프의 논리(꺼내기 → 고치기 → 며칠 뒤 다시)는 같다. 하지만 <b>그 체크를 누가, 어디서, 무엇으로 하느냐</b>는 모델마다 다르다. 사람이 이미 보고 있는 곳에서 앱 체크를 중복으로 시키면 피로만 늘어난다.</p>
+<table class="stack"><thead><tr><th>체크</th><th>1:1 과외</th><th>송출 라이브 (1:다수)</th><th>공부방 (대면 소그룹)</th></tr></thead><tbody>
+<tr><td><b>출석</b></td><td>수업 진행 여부(쌤 기록)</td><td>입장 + 중간 퀴즈 응답. 입장만 하고 나가면 결석 처리</td><td>등하원 기록 (관리자 탭 또는 출결기)</td></tr>
+<tr><td><b>개념체크</b></td><td>쌤이 수업 중 이미 확인 → <b>앱 개념체크 생략 가능</b>, 쌤이 "확인함" 표시</td><td><b>필수.</b> 강사가 개인을 못 봄. 라이브 직후 앱으로 3~5문항</td><td>관리자가 수업 중 봤으면 생략, 아니면 귀가 후 앱 2~3문항</td></tr>
+<tr><td><b>본 풀이 채점</b></td><td>앱 자동 + 서술형은 쌤</td><td>앱 자동 + 서술형은 AI 1차, 담임은 표본만</td><td>앱 자동 or <b>종이 풀고 사진</b> (저학년은 종이가 자연스러움)</td></tr>
+<tr><td><b>유사문제</b></td><td>앱. 쌤이 수업에서 다룰 건 빼기 가능</td><td>앱 (가장 많이 의존)</td><td>앱 or 다음 방문 시 관리자가 출력해서</td></tr>
+<tr><td><b>재확인 장소</b></td><td><b>다음 수업 첫 5분, 쌤이 말로</b></td><td>다음날 앱 + 다음 라이브 시작 퀴즈</td><td><b>다음 방문 때 관리자 앞에서</b> 2~3문항</td></tr>
+<tr><td><b>숙달 "말로 확인"</b></td><td>쌤이 수업 중 (추가 비용 없음)</td><td>D만 담임 5~10분 화상 (인력 병목)</td><td>관리자가 대면으로 (가장 쉬움)</td></tr>
+<tr><td><b>막힘 개입</b></td><td>쌤이 다음 수업에서</td><td>담임 채팅 → 필요시 화상</td><td>관리자가 다음 방문 때 바로</td></tr>
+<tr><td><b>학부모 보고</b></td><td>주 1회 + 쌤 한 줄</td><td>매일 할 일/한 일 + 주 1회</td><td>등하원 실시간 + 주 1회</td></tr>
+<tr><td><b>앱 체크 양</b></td><td>적게 (사람이 이미 봄)</td><td><b>가장 많이</b></td><td>중간 (대면 확인으로 대체)</td></tr>
+</tbody></table>
+<div class="pin"><b>원칙:</b> 사람이 직접 본 것은 사람이 "확인함" 한 번으로 기록하고 앱 체크를 줄인다. 사람이 못 보는 것(라이브 수강생 개인, 귀가 후 복습)만 앱이 체크한다. 어느 쪽이든 기록 형식은 같아서 신호등·리포트는 같이 돌아간다.</div>
+</section>
+
+<section id="diy">
+<h2>참고: 학부모가 AI로 직접 만든 학습 시스템</h2>
+<p>AI로 자녀 학습 도구를 직접 만들어 쓰는 사람이 이미 많다. 최근 커뮤니티에서 화제가 된 사례(초3·초1 두 자녀용 가정 학습·보상 시스템)의 구성:</p>
+<ul>
+<li><b>별 보상:</b> 하루 퀘스트를 달성하면 별이 자동으로 쌓이고, 공부 이력과 연동된다. 집안일·선행도 엄마 승인 후 별.</li>
+<li><b>학년별 커리큘럼:</b> 초3은 영어회화·수학·두뇌퍼즐 등, 초1은 국어·영어 과학실험·수학·두뇌퍼즐. 학년마다 과목 구성이 다르다.</li>
+<li><b>형제 복습 게임:</b> 그날 공부한 내용이 문제로 나오고 게임 종류가 매일 바뀐다. 나이 차를 가중치로 보정해 하루 3판 합산.</li>
+<li><b>AI 판사 "생각법정":</b> 형제 토론을 논리력·근거·전달력·경청·태도 등 9개 항목으로 평가. 판사 AI 논리에 일부러 허점을 넣어 아이가 찾게 하기. 혼자 논술(AI 질문에 답하기).</li>
+<li><b>유튜브 해금:</b> 수학 100점 + 형제 협동 보스 클리어가 조건. 수학은 재도전 가능, 매번 새 문제.</li>
+<li><b>꼼수 막기:</b> 둘째가 계산기 앱으로 꼼수를 쓰자, 위치에 따라 틀리는 계산기를 깔아 꼼수를 없앴다.</li>
+</ul>
+<p><b>반응에서 나온 우려:</b> AI 신뢰성·버그, 사전 찾기 같은 기본기와 사고력이 약해질 수 있다는 우려, 보상으로 동기를 만드는 게 과하다는 비판, 중학생 이후에도 통할지에 대한 의문.</p>
+<div class="box"><b>우리에게 주는 시사점</b>
+<ol>
+<li><b>재료는 우리 루프와 같다.</b> 그날 배운 것 → 문제로 다시 꺼내기, 매번 새 문제, 재도전, 학년별 다른 구성. 방향이 맞다는 신호.</li>
+<li><b>이건 부모 한 명이 자기 아이 둘에게 붙어서 돌리는 시스템이다.</b> 우리가 팔 수 있는 건 이걸 수천 명에게 같은 품질로 돌리는 것: 교과·시험범위 연계, 등급별 분량, 막히면 사람(쌤·담임)이 들어오는 구조, 쌓인 데이터.</li>
+<li><b>저학년은 게임·보상, 학년이 올라갈수록 목표·성적 연결.</b> 댓글에서도 중학생 이후가 의문으로 나왔다. 학령별 루틴(2-3)이 필요한 이유와 같다.</li>
+<li><b>꼼수를 막는 장치가 필수다.</b> 우리 쪽 대응: 힌트·정답보기 쓴 정답은 숙달에서 제외, 5초 미만 찍기 감지(겉핥기 상태), 매번 다른 숫자·예문.</li>
+<li><b>토론·설명형 활동</b>(AI 판사)은 우리 문항 사다리 4단계 "말로 설명하기"와 같은 자리다. 저학년엔 녹음, 고학년엔 AI 질문에 답하기로 넣을 수 있다.</li>
+</ol></div>
+</section>
+
+<section id="compare">
+<h2>네 모델 한눈에</h2>
+<table class="stack"><thead><tr><th>항목</th><th>1:1 과외</th><th>송출 라이브</th><th>짧은 인강</th><th>공부방 복습</th></tr></thead><tbody>
+<tr><td>"배웠다" 입구</td><td>쌤 수업 후 단원+메모</td><td>라이브 출석 + 중간 퀴즈</td><td>클립 시청 + 개념체크</td><td>관리자 "오늘 단원" 확인</td></tr>
+<tr><td>사람</td><td>담당 쌤</td><td>강사 + 담임</td><td>담임(또는 코치)</td><td>공부방 관리자</td></tr>
+<tr><td>사람이 받는 것</td><td>수업 전 브리핑, 채점 초안, 리포트 초안</td><td>담임 할 일 목록(빨강·노랑)</td><td>할 일 목록</td><td>다음 수업 전 요약, 리포트 초안</td></tr>
+<tr><td>주 대상 등급</td><td>A·B 중심</td><td>전 등급, C·D 많음</td><td>전 등급</td><td>전 등급, 저학년 많음</td></tr>
+<tr><td>특히 조심할 것</td><td>상위권 반복 과잉</td><td>담임 인력 병목, 라이브만 보고 끝</td><td>보기만 하고 끝(구경만)</td><td>관리자 입력 부담</td></tr>
+<tr><td>공통 엔진</td><td colspan="4">개념체크 → 본 풀이 → 유사문제(최대 2) → 재확인(1~3일) → 주간점검 / 같은 기록 형식 / 같은 신호등</td></tr>
+</tbody></table>
+</section>
+</div>
+
+<!-- ============ PART 4 ============ -->
+<div class="part"><div class="w"><h2>4부. 모든 모델에 붙는 기능</h2></div></div>
+<div class="w">
+
+<section id="exam">
+<h2>4-1. 시험 대비 프로세스</h2>
+<ol>
+<li><b>범위 입력:</b> 학생·학부모·쌤이 시험범위 입력(사진 가능) → AI가 단원 코드로 변환. 시험 날짜는 학교 허브에서.</li>
+<li><b>기출:</b> 올리면 출제 경향 분석에만 쓰고 배포하지 않는다.</li>
+<li><b>범위 진단:</b> 단원당 2~3문항.</li>
+<li><b>3단계 훈련</b></li>
+</ol>
+<table class="stack"><thead><tr><th>기간</th><th>내용</th><th>근거</th></tr></thead><tbody>
+<tr><td>D-21 ~ D-10</td><td>단원 다지기 (취약 단원 먼저)</td><td>간격 학습</td></tr>
+<tr><td>D-9 ~ D-4</td><td>섞어풀기 + 학교 기출 유형</td><td>섞어풀기·인출연습</td></tr>
+<tr><td>D-3 ~ D-1</td><td>실전 모의. <b>새 개념 금지</b></td><td>—</td></tr>
+</tbody></table>
+<p><b>매칭 우선순위:</b> 범위 → 학교 출제 경향 → 학생 취약 → 등급 난이도. 하루 상한은 시험기간에도 유지(D는 무너지면 다음날까지 간다).</p>
+</section>
+
+<section id="vocab">
+<h2>4-2. 영단어 (말해보카형, 매일)</h2>
+<h3>단어 목록과 저작권</h3>
+<table class="stack"><thead><tr><th>재료</th><th>쓸 수 있나</th></tr></thead><tbody>
+<tr><td>2022 개정 영어과 기본어휘 3,000개 (초 800 / 중·고 1,200, 교육부 고시 제2022-33호 별책)</td><td><b>가능.</b> 고시는 저작권 보호 대상 아님(저작권법 제7조)</td></tr>
+<tr><td>사전 뜻풀이·예문·발음 녹음</td><td>불가. 직접 만들거나 생성·TTS</td></tr>
+<tr><td>출판사 단어장의 단어 선별·배열</td><td>편집저작물. 그대로 베끼면 안 됨</td></tr>
+</tbody></table>
+<h3>학습 원칙</h3>
+<ul>
+<li>시험(꺼내기) 횟수를 2 → 4회로 늘리면 기억 33 → 81%, 공부(보기) 횟수만 늘리면 33 → 36%(Karpicke &amp; Roediger). <b>보여주기보다 꺼내게.</b></li>
+<li>첫날은 몰아서, 그 뒤엔 간격 복습(FSRS). 간격을 넓힐수록 이득이 비용보다 크다.</li>
+<li>문항 방식 사다리 적용(1~4단계). 완료는 떠올리기에서만.</li>
+<li>복습마다 예문을 바꾼다.</li>
+<li>하루 개수는 학년·등급별로. 신규:복습 비율은 1:2 근처(오픈소스 tutor-mcp 기본값).</li>
+</ul>
+<h3>차별화</h3>
+<ol>
+<li><b>그 주 수업 단원과 연결된 단어</b> (라이브·인강·공부방에서 배운 본문 단어 우선)</li>
+<li><b>시험범위에 맞춘 단어 묶음</b> 자동 생성</li>
+<li><b>안 하면 사람이 연락한다</b> (3일 비활성부터)</li>
+<li>학부모 리포트에 "외운 단어 수"가 아니라 <b>"1주 뒤에도 기억하는 단어 수"</b></li>
+</ol>
+</section>
+
+<section id="school">
+<h2>4-3. 학교 일정: 가입한 학교만</h2>
+<p>전국을 다 돌리면 PC로 열흘가량 걸린다. 에너지 낭비.</p>
+<ol>
+<li>가입 시 학교 입력 → 학교 코드 대기열 (이름 같으면 지역으로 구분)</li>
+<li>밤에 파이썬 작업이 그 학교만 평가계획 수집·파싱 (1~2일 지연 허용)</li>
+<li>PDF 대신 <b>과목별 요약 카드</b>: 반영 비율, 수행평가 과제, 배점, 시기, 한 줄 팁, 원문 링크, [플래너에 담기]</li>
+<li>세부 시험범위는 학부모·학생이 사진으로</li>
+<li>학기마다 재학생 있는 학교만 재수집</li>
+</ol>
+<p class="note">학생 업로드로 데이터를 키우는 구상은 보류.</p>
+</section>
+
+<section id="coach">
+<h2>4-4. 코칭 채널: 채팅 필수, 전화는 예외</h2>
+<p>문자만 보내는 코칭은 효과가 없었고, 사람이 먼저 연락하는 코칭은 효과가 있었다. 그래서 <b>채널 하나(쌤톡)에 채팅을 기본</b>으로, 사람 개입을 목적별로 나눈다.</p>
+<table class="stack"><thead><tr><th>개입</th><th>채널</th><th>언제</th></tr></thead><tbody>
+<tr><td>① 막힘 풀기</td><td>5~10분 화상</td><td>유사문제 2개 실패, 막힘 상태</td></tr>
+<tr><td>② 말로 확인</td><td>음성·화상</td><td>하위권 숙달후보 → 완료 직전</td></tr>
+<tr><td>③ 참여 독려</td><td>채팅 (사람이 먼저)</td><td>미제출·느려짐·구경만</td></tr>
+<tr><td>④ 학부모</td><td>채팅 + 주간 리포트</td><td>매주, 위험 신호 시 추가</td></tr>
+<tr><td>⑤ 첨삭</td><td>채팅</td><td>서술형 AI 1차 채점 후</td></tr>
+</tbody></table>
+<div class="pin"><b>전화는 이럴 때만:</b> 결제 안내, 이탈 위험, 나쁜 소식, 민원, 채팅 3번 무응답.</div>
+<p>참고로 온리원은 담임이 학부모에게 아이 상황과 할 일을 설명하고, 학부모 앱에서 쪽지로 문의하는 구조. 푸르넷은 그룹·1:1 소식과 댓글.</p>
+</section>
+
+<section id="parent">
+<h2>4-5. 학부모 리포트</h2>
+<ul>
+<li><b>주 1회, 구체적 사실 중심:</b> 안 한 숙제, 막힌 개념, 결석. 학부모는 자녀 상황을 실제보다 좋게 믿고 있다는 게 효과의 핵심 기제.</li>
+<li><b>"개선할 점" 한 줄 포함.</b> 칭찬만 있는 메시지보다 효과가 컸다.</li>
+<li>효과는 하위권에서 2배 이상. → 하위권 학부모에겐 빈도·구체성을 높인다.</li>
+<li>AI가 초안, 사람이 승인. AI 자동 리포트의 효과를 직접 검증한 연구는 없으니 우리 데이터로 확인.</li>
+<li>실시간 화면: 오늘 할 일 / 한 일 (온리원·마이올린과 같은 방식).</li>
+</ul>
+</section>
+
+<section id="ops">
+<h2>4-6. 관리자 화면과 활성도</h2>
+<h3>관리자가 보는 것: 세 겹</h3>
+<ol>
+<li><b>자동 루프:</b> 학습 관련 제안·푸시는 시스템이 알아서</li>
+<li><b>신호등:</b> 학생·반·쌤·공부방 단위 초록/노랑/빨강. "잘 돌아간다 / 문제 생김"</li>
+<li><b>할 일 목록:</b> "왜 떴는지 + 버튼 하나". 24시간 안 처리되면 위로 올라감</li>
+</ol>
+<p>근거: 단순 지표(결석·낙제·저성적)를 모니터링만 해도 결석·낙제가 줄었다(EWIMS). 참여 지표는 확실히 움직이고, 성적까지 가려면 플래그 뒤 실제 학습 지원이 필요하다.</p>
+<h3>활성도 6상태</h3>
+<table class="stack"><thead><tr><th>상태</th><th>이런 학생</th><th>학생에게</th><th>사람이</th></tr></thead><tbody>
+<tr><td><b>활발</b></td><td>루프를 제때 돌림</td><td>칭찬 한 줄</td><td>—</td></tr>
+<tr><td><b>구경만</b></td><td>영상·라이브만 보고 체크·풀이 안 함</td><td>"개념체크 1개만 해보자"</td><td>2일 지속 시 채팅</td></tr>
+<tr><td><b>겉핥기</b></td><td>풀긴 하는데 찍기(5초 미만)·정답보기 많음</td><td>유사문제 대신 예제 1개</td><td>쌤 확인 대상</td></tr>
+<tr><td><b>느려짐</b></td><td>제출 간격이 점점 벌어짐</td><td>"오늘 할 일 하나"</td><td>채팅 독려</td></tr>
+<tr><td><b>비활성</b></td><td>접속 없음</td><td>1~2일차 알림</td><td><b>3일차부터 사람이 연락</b></td></tr>
+<tr><td><b>이탈위험</b></td><td>비활성 지속 + 결제·불만 신호</td><td>—</td><td>전화, 학부모 연락</td></tr>
+</tbody></table>
+<div class="box"><b>학생에게 "경고"는 쓰지 않는다.</b> 다음에 할 일 하나만, 하루 최대 1번. "경고·위험"은 관리자 화면 용어. 참고: 오답 뒤 "다시 시도" 버튼만 강조해도 끈기가 9% 올랐다(16만 명 RCT).</div>
+</section>
+
+<section id="ai">
+<h2>4-7. AI 사용 원칙</h2>
+<table class="stack"><thead><tr><th>대상</th><th>AI가 하는 것</th><th>AI가 안 하는 것</th></tr></thead><tbody>
+<tr><td>학생</td><td>힌트(단계별), 오답 이유 설명, 다음 할 일 안내, 문제 배열</td><td><b>정답을 바로 주기</b>, 숙달 판정</td></tr>
+<tr><td>쌤·담임·관리자</td><td>수업 전 브리핑, 서술형 채점 초안, 리포트 초안, 단원 태깅, 진도표 읽기</td><td>승인 없이 학부모에게 발송</td></tr>
+<tr><td>학부모</td><td>주간 리포트 문장, 질문 1차 응대</td><td>결제·민원 판단</td></tr>
+</tbody></table>
+<p>근거: 자유형 AI는 독립 수행을 떨어뜨렸다(−17%, −0.29~−0.37 SD). 정답을 사전 입력하고 단계를 강제하거나, 교사가 수업 안에서 진행하거나, AI가 문제 배열을 맡았을 때 +0.15~0.38 SD. 오픈소스 쪽 통제 장치(정답 사전 입력, 답 노출 판정, 매 턴 리마인더, 측정 과제 난이도 고정)를 따른다. 사용률이 1차 병목이라, AI는 학생이 찾아오길 기다리지 않고 오답 직후 먼저 뜬다.</p>
+</section>
+
+<section id="arch">
+<h2>4-8. 통합 구조: 네 모델을 한 줄로</h2>
+<p>모델별로 테이블을 따로 긁는 대신, <b>모든 학습 활동을 같은 형식의 한 줄 기록으로 남기고</b> 그 위에서 판단한다. 교육 기술 표준(xAPI, Caliper)의 "누가-무엇을 했다-무엇을-결과-맥락" 구조.</p>
+<h3>동사 10개</h3>
+<p>참석했다 · 시청했다 · 배웠다 · 응답했다 · 제출했다 · 완료했다 · 외웠다 / 잊었다 · 질문했다 · 막혔다 · 연락받았다</p>
+<table class="stack"><thead><tr><th>모델</th><th>기록 예</th></tr></thead><tbody>
+<tr><td>1:1 과외</td><td>민준 · 배웠다 · 일차함수 기울기 · 쌤 메모 "y절편 헷갈림" · 과외 3회차</td></tr>
+<tr><td>송출 라이브</td><td>서연 · 참석했다 · 수학 라이브 12회 · 중간퀴즈 2/3 · 라이브 A반</td></tr>
+<tr><td>짧은 인강</td><td>지호 · 시청했다 · 클립 3-2-1(5분) · 개념체크 3/3 · 인강</td></tr>
+<tr><td>공부방</td><td>하은 · 배웠다 · 분수의 덧셈 · 관리자 확인 · ○○공부방 화목반</td></tr>
+<tr><td>영단어</td><td>하은 · 외웠다 · apple · 방식 3단계 정답 · 3일차 복습</td></tr>
+</tbody></table>
+<p class="note">위 이름과 내용은 예시. 사람이 자유롭게 쓴 글(쌤 메모, 공부방 특이사항)은 LLM이 이 형식으로 바꿔 넣는다.</p>
+<h3>4층</h3>
+<table class="stack"><thead><tr><th>층</th><th>하는 일</th><th>누가</th></tr></thead><tbody>
+<tr><td>① 기록</td><td>모든 활동을 한 줄씩 쌓음</td><td>앱·라이브·인강·공부방 입력·단어</td></tr>
+<tr><td>② 학습자 상태</td><td>개념별 숙달(BKT), 단어별 기억 강도(FSRS), 활성도</td><td>계산</td></tr>
+<tr><td>③ 판단</td><td>다음 할 일, 신호등, 사람 호출</td><td><b>규칙 엔진</b> (결정적, 설명 가능)</td></tr>
+<tr><td>④ 전달</td><td>학생·쌤·학부모에게 말로, 리포트 작성</td><td>LLM (판정하지 않음)</td></tr>
+</tbody></table>
+<h3>어떻게 돌리나</h3>
+<ul>
+<li>기록이 들어오는 순간 반응: DB 웹훅 + 서버 함수(Supabase). 매일·매주 판정은 예약 작업. 무거운 배치(학교 파싱 등)만 파이썬.</li>
+<li>쌤이다처럼 이미 감사 로그(누가 무엇을 언제 바꿨는지)가 있는 시스템은 그 로그를 이 형식으로 바꿔주는 변환기를 붙이고, 판단 엔진 하나가 기존 대시보드·쌤톡·티칭룸으로 내보낸다.</li>
+<li>판정 단위는 <b>학생×과목</b>. "학생 1명 = 과목 1개" 전제가 남은 곳은 이 축으로 바꿔야 한다.</li>
+<li>참여 알림(비활성·미제출·느려짐·이탈)은 지금 데이터로 바로 가능. 막힘·겉핥기는 문항 단위 기록이 필요.</li>
+</ul>
+</section>
+
+<section id="open">
+<h2>5. 아직 안 정한 것 · 다음에 할 것</h2>
+<p>화면 구성도와 화면설계서는 별도 캔버스 <a href="https://claude.ai/artifact/2Xv8QjDEyRz3A9NNZgtRtq">학습코칭 UI 시안</a>에 있다. "전체 구성도" 페이지에서 역할별로 설계된 화면과 아직 안 된 화면을 구분해 볼 수 있다.</p>
+<table class="stack"><thead><tr><th>항목</th><th>상태</th></tr></thead><tbody>
+<tr><td>코치·담임 1명당 담당 수</td><td>정하지 않기로 함</td></tr>
+<tr><td>학생 업로드 기반 데이터 확장</td><td>보류</td></tr>
+<tr><td>우리 학생 실제 기록 분석</td><td>데이터 받으면 진행. 근거 공백을 채울 유일한 방법</td></tr>
+<tr><td>책나무 관리 시스템</td><td>공개 정보 부족. 추가 확인 필요</td></tr>
+<tr><td>공부방 관리자 입력 화면 시안</td><td>제안</td></tr>
+<tr><td>라이브 중간 퀴즈 + 담임 할 일 목록 시안</td><td>제안</td></tr>
+<tr><td>참여 알림 4종 먼저 켜기</td><td>제안</td></tr>
+<tr><td>영상 1편으로 5분 클립 테스트</td><td>샘플 영상 + 목차 필요</td></tr>
+<tr><td>학교 단건 파싱 코드 점검 + 요약 카드 시안</td><td>PC 연결 시</td></tr>
+</tbody></table>
+</section>
+
+<section id="src">
+<h2>출처</h2>
+<h4>프로젝트 내부 문서</h4>
+<p class="src">136 리서치 누적로그 · 137 공개데이터 직접분석(ASSISTments·XES3G5M)·정책 리플레이 · 138 오픈소스 코드 해부 · 139 논문 원문 체계적 검토(Q1~Q8, 참고문헌 URL 전체 수록) · 140 교차검증 · 마이튜터 기획 문서 00~04·07·08·33·79</p>
+<h4>타사·서비스</h4>
+<ul class="src">
+<li><a href="https://news.mtn.co.kr/news-detail/2026100616225433682">MTN: 온리원 실시간 라이브 개편 (2026-10)</a></li>
+<li><a href="https://apps.apple.com/us/app/%EC%98%A8%EB%A6%AC%EC%9B%90-%ED%95%99%EB%B6%80%EB%AA%A8/id1533052637?l=ko">온리원 학부모 앱</a> · <a href="https://aiedu.visang.com/files/onlyone_notice.pdf">온리원 안내 PDF</a> · <a href="https://academy.prompie.com/edu-services/smart-learning/products/온리원-초등">온리원 초등 비교 페이지</a></li>
+<li><a href="https://apps.apple.com/us/app/%ED%91%B8%EB%94%A9-%ED%91%B8%EB%A5%B4%EB%84%B7-%ED%95%99%EC%8A%B5%EA%B4%80%EB%A6%AC-%EC%95%B1/id1644058434?uo=4">푸르넷 푸딩 앱</a> · <a href="https://apps.apple.com/np/app/%EC%83%98%ED%91%B8%EB%94%A9-%ED%91%B8%EB%A5%B4%EB%84%B7-%EC%84%A0%EC%83%9D%EB%8B%98-%EC%95%B1/id6443553429">샘푸딩 앱</a> · <a href="https://view.asiae.co.kr/article/2021031811180322127">아시아경제: 푸르넷 공부방 (2021)</a></li>
+<li><a href="https://daangn.com/kr/local-profile/%EA%B3%B5%EB%B6%80%EB%B0%A9-pds1fczw6rfm/">아소비 공부방 지점 소개</a> · <a href="https://academy.prompie.com/brands/detail/ennwcm3/책나무/">책나무 후기 요약</a></li>
+<li><a href="https://docs.channel.io/classup_guide/ko/articles/%ED%99%9C%EC%9A%A9%ED%8E%B8-%ED%95%A0-%EC%9D%BC-%EB%AA%A9%EB%A1%9D-70b7810f">클래스업 할 일 목록 (활용편)</a> · <a href="https://docs.channel.io/update_/ko/articles/20251203-%EC%97%85%EB%8D%B0%EC%9D%B4%ED%8A%B8-33604a12">클래스업 2025.12.03 업데이트 공지</a> · <a href="https://apps.apple.com/kr/app/id1206225474">해법에듀 학부모 (앱스토어 한국)</a> <span>(검색 결과로 확인한 페이지. 사이트·지역에 따라 열리지 않을 수 있음)</span> · <a href="https://docs.channel.io/1hour/ko/articles/%ED%95%99%EC%83%9D-%EB%A6%AC%ED%8F%AC%ED%8A%B8-%EB%B3%B4%EB%82%B4%EA%B8%B0-%EC%9D%BC%EA%B0%84--%EC%9B%94%EA%B0%84-d1d32983">원아워 학생 리포트</a> · <a href="https://koreascience.kr/article/JAKO201406859914646.page?lang=en">눈높이 러닝센터 사례연구</a></li>
+<li><a href="https://blog.duolingo.com/duolingo-101-how-to-learn-a-language-on-duolingo">듀오링고 학습 방식</a> · <a href="https://blog.duolingo.com/review-exercises-help-measure-learner-recall/">듀오링고 복습 문항</a> · <a href="https://apps.apple.com/kr/app/1460766549">말해보카</a> · <a href="https://apps.apple.com/us/app/%EC%97%90%EB%93%80%EC%8A%A4%ED%94%84%EB%A7%81-%EC%98%81%EC%96%B4%ED%95%99%EC%8A%B5%EA%B4%80%EB%A6%AC%EC%9D%98-%EB%B0%94%EB%A5%B8%EA%B8%B8/id1580300110?uo=4">에듀스프링</a></li>
+</ul>
+<h4>일본·중국·미국 서비스</h4>
+<ul class="src">
+<li><a href="https://thebridge.jp/2024/06/atama-plus-has-struggled-launching-new-business-for-2-years">atama+ 가르치기/코칭 분리</a> · <a href="https://www.alc.co.jp/license/?p=26567">atama+ 온라인 학원 구성</a> · <a href="https://navi.qubena.com/file_pdf/3775/">Qubena 소개 PDF</a></li>
+<li><a href="https://www.technologyreview.com/2019/08/02/131198/china-squirrel-has-started-a-grand-experiment-in-ai-education-it-could-reshape-how-the/amp/">MIT Tech Review: Squirrel AI</a> · <a href="https://compasslist.com/insights/squirrel-ai-edtechs-ai-based-personalized-tutoring-eases-load-for-students-and-teachers">Squirrel AI 지식 포인트</a></li>
+<li><a href="https://blog.ixl.com/2020/11/04/3-popular-teacher-reports-on-ixl/">IXL 교사 리포트</a> · <a href="https://blog.khanacademy.org/?p=21419">Khan Academy 2025 재설계</a> · <a href="https://support.khanacademy.org/hc/en-us/articles/14799047733645-What-teacher-tools-are-available-on-Khanmigo">Khanmigo 교사 도구</a></li>
+</ul>
+<h4>문항 방식 논문</h4>
+<ul class="src">
+<li><a href="https://researchmap.jp/nakatata/published_papers/735161?lang=ja">Nakata (2016) 단어 인출 형식</a> · <a href="https://ir.wgtn.ac.nz/items/5278988f-b1f8-472a-8a79-774d9d5c6842/full">Nakata 박사논문</a></li>
+<li><a href="https://www.cambridge.org/core/services/aop-cambridge-core/content/view/5C5984B326F37FBF3A3DDA3C0EB2996C/S0272263121000577a.pdf/involvement-load-hypothesis-plus-creating-an-improved-predictive-model-of-incidental-vocabulary-learning.pdf">Yanagisawa &amp; Webb: Involvement Load Hypothesis Plus</a></li>
+<li><a href="https://dfki.de/web/forschung/projekte-publikationen/publikation/8598">Adams, McLaren 외: 틀린 풀이 예제</a> · <a href="https://escholarship.org/content/qt81b9j9hs/qt81b9j9hs.pdf?t=reckzt">Renkl &amp; Atkinson: 단계 줄여가기</a></li>
+</ul>
+<p class="src">코칭·튜터링·피드백·AI 튜터·배치 관련 논문 60여 편의 원문 URL은 프로젝트 문서 139 참고문헌에 전부 있다.</p>
+<h3>출처 · 공부방 경쟁사 비교</h3>
+<ul>
+<li><a href="https://assa-franchise.s3.amazonaws.com/franchise_287894.pdf">딱풀리는수학 정보공개서 (2026.01)</a> · <a href="https://www.heraldk.com/article/2026040515045944128">딱풀리는수학 700호점 (2026.04)</a> · <a href="https://www.segye.com/newsView/20251111507236">세계일보 공부방 창업 프로모션 (2025.11)</a> · <a href="https://view.asiae.co.kr/article/2021031811180322127">푸르넷 공부방 (2021)</a> · <a href="https://newstomato.com/ReadNews.aspx?no=1136503">스마트올클래스 콘텐츠 파트너십</a> · <a href="https://economist.co.kr/article/view/ecn202612150005">아소비 프로모션 (2026.12)</a> · <a href="https://economist.co.kr/article/view/ecn202610300050">큐미르 (2026.10)</a> · <a href="https://economist.co.kr/article/view/ecn202611270010">한솔 노피곰 (2026.11)</a> · <a href="https://newstomato.com/ReadNews.aspx?no=1256763">아이스크림 홈런 스마트학습센터 (2025)</a> · <a href="https://daangn.com/kr/local-profile/%EA%B3%B5%EB%B6%80%EB%B0%A9-pds1fczw6rfm/">아소비 공부방 수강료 예시</a></li>
+<li><a href="https://news.mtn.co.kr/news-detail/2023091211345550560">MTN 프랜차이즈 공부방 수수료율 (2023)</a> · <a href="https://tip.daum.net/question/69544136">다음 팁 공부방 본사 수익 배분 (커뮤니티)</a> · <a href="https://www.82cook.com/entiz/read.php?bn=15&num=1586551">82cook 공부방 운영자 글 (2013)</a></li>
+<li><a href="https://docs.channel.io/classup_guide/ko/categories/3%EC%9A%94%EA%B8%88%EC%A0%9C-9efc0391">클래스업 요금제</a> · <a href="https://docs.channel.io/1hour/ko/articles/%EC%9B%90%EC%95%84%EC%9B%8C-%EC%9A%94%EA%B8%88%EC%A0%9C-5cb9f5b2">원아워 요금제</a> · <a href="https://docs.channel.io/1hour/ko/articles/%ED%95%99%EB%B6%80%EB%AA%A8%EA%B0%80-%EC%A7%81%EC%A0%91-%EA%B2%B0%EC%A0%9C%ED%95%98%EB%8A%94-%EB%B0%A9%EB%B2%95-%EB%B9%84%EC%A6%88%EB%8B%88%EC%8A%A4-%ED%8C%8C%ED%8A%B8%EB%84%88-780ad22e">원아워 비즈니스 파트너</a> · <a href="https://apps.apple.com/KR/app/id1605911146">랠리즈</a> · <a href="https://developers.payssam.kr/understanding/payssam">결제선생 개발자 문서</a> · <a href="https://guide.payssam.kr/ko/articles/feerate-4c498682">결제선생 수수료</a> · <a href="https://developers.payssam.kr/understanding/api-money.md">결제선생 API 연동 비용</a> · <a href="https://v.daum.net/v/Kphkw2c62o">결제선생 가맹점 규모 (2024)</a> · <a href="https://fsc.go.kr/po010101/83999?curPage=58">금융위 우대수수료율 2025</a> · <a href="https://www.tosspayments.com/about/fee">토스페이먼츠 요금</a></li>
+<li><a href="https://apps.apple.com/kr/app/%EA%B3%BC%EC%99%B8%EB%85%B8%ED%8A%B8-%EC%84%A0%EC%83%9D%EB%8B%98-%ED%95%99%EB%B6%80%EB%AA%A8%EC%9A%A9/id6737461200">과외노트</a> · <a href="https://apps.apple.com/kr/app/%EA%B3%BC%EB%A6%BF-%EC%84%A0%EC%83%9D%EB%8B%98%EA%B3%BC-%ED%95%99%EC%83%9D%EC%9D%B4-%ED%95%A8%EA%BB%98-%EC%93%B0%EB%8A%94-%EC%88%98%EC%97%85-%EA%B4%80%EB%A6%AC-%EC%95%B1/id6463899910">과릿</a> · <a href="https://apps.apple.com/kr/app/id6756201196">쌤잇</a> · <a href="https://apps.apple.com/us/app/%EC%98%A4%EB%8A%98-%EC%88%98%EC%97%85/id6462989746?l=ko">오늘 수업</a> · <a href="https://docs.channel.io/seoltabteacher/ko/articles/%EC%84%A0%EC%83%9D%EB%8B%98-%EC%A0%95%EC%B1%85-b66d0217">설탭 선생님 정책</a> · <a href="https://thewiki.kr/w/김과외">김과외 (더위키)</a></li>
+</ul>
+
+<h3>출처 · 목적과 대원칙</h3>
+<ul>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/25910388/">Soderstrom &amp; Bjork (2015) 학습 대 수행</a> · <a href="https://www.frontiersin.org/articles/10.3389/fpsyg.2019.03087/full">Wisniewski 외 (2020) 피드백 메타</a> · <a href="https://edworkingpapers.com/ai24-1031">Kraft·Schueler·Falken (2024) 튜터링 규모 메타</a> · <a href="https://journals.sagepub.com/doi/10.3102/00028312231208687">Nickow 외 튜터링 메타 (AERJ 2023판)</a> · <a href="https://econpapers.repec.org/RePEc:wly:jpamgt:v:40:y:2021:i:3:p:841-882">Check &amp; Connect (Guryan 외 2021)</a> · <a href="https://jhr.uwpress.org/content/early/2019/07/02/jhr.56.1.1118-9837R1">Bergman &amp; Chan (2021)</a> · <a href="https://www.hks.harvard.edu/publications/underutilized-potential-teacher-parent-communication-evidence-field-experiment-0">Kraft &amp; Rogers (2015)</a> · <a href="https://www.hks.harvard.edu/publications/reducing-student-absences-scale-targeting-parents-misbeliefs">Rogers &amp; Feller (2018)</a> · <a href="https://www.aeaweb.org/doi/10.1257/aer.20210434">Guryan 외 (2023) Saga, AER</a> · <a href="https://ojp.gov/library/publications/effects-youth-mentoring-programs-meta-analysis-outcome-studies">Raposa 외 (2019) 멘토링 메타</a> · <a href="https://crimesolutions.ojp.gov/ratedpractices/mentoring-youth-development">멘토링 학업성취 효과 요약</a></li>
+</ul>
+<h3>출처 · 2020년 이후 업데이트</h3>
+<ul>
+<li><a href="https://www.pubmed.gov/33683913/">Yang 외 (2021) 교실 시험효과 메타, Psychological Bulletin</a> · <a href="https://eric.ed.gov/?id=EJ1478558">Murray 외 (2025) 수학 간격·인출 메타, Educational Psychology Review</a> · <a href="https://eprints.whiterose.ac.uk/id/eprint/229807">같은 논문 저자 원고</a> · <a href="https://minerva-access.unimelb.edu.au/server/api/core/bitstreams/99023e1b-cec3-4de7-b55d-d2999a5d405b/content">Mawson·Kang (2025) 교실 간격 메타</a> · <a href="https://stemeducationjournal.springeropen.com/articles/10.1186/s40594-024-00468-5">대학 STEM 9개 과목 간격 실험 (2024)</a></li>
+<li><a href="https://link.springer.com/content/pdf/10.1007/s10648-023-09745-1.pdf">Barbieri 외 (2023) 수학 풀이 예제 메타</a></li>
+<li><a href="https://ideas.repec.org/a/nas/journl/v122y2025pe2422633122.html">Bastani 외 (2025) PNAS 생성형 AI와 학습</a> · <a href="https://arxiv.org/abs/2410.03017">Tutor CoPilot (2024~25) RCT</a> · <a href="https://www.povertyactionlab.org/evaluation/human-ai-cooperation-improve-tutoring-united-states">J-PAL 요약</a> · <a href="https://openknowledge.worldbank.org/entities/publication/15e1ff08-15ae-4f7a-b2a8-d146e6c113ee/full">세계은행 나이지리아 (2025)</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12179260/">Kestin 외 (2025) AI 튜터 RCT</a> · <a href="https://docs.iza.org/dp19025.pdf">IZA DP 19025 (2026) AI 튜터링과 저소득 학교</a> · <a href="https://arxiv.org/abs/2511.04997v1">미국 K-12 ITS 메타 (2025)</a></li>
+<li><a href="https://www.nber.org/papers/w27476">Nickow 외 (2020) 튜터링 메타</a> · <a href="https://blog.khanacademy.org/?p=18194">칸아카데미 효과 보고 (2024)</a> · <a href="https://blog.khanacademy.org/national-study-in-top-journal-finds-khan-academy-learning-gains-after-accounting-for-key-unmeasured-factors/">칸아카데미 PNAS 연구 소개</a></li>
+<li><a href="https://dblp1.uni-trier.de/rec/conf/kdd/YeSC22.html">Ye 외 (2022) KDD 간격반복 스케줄러</a> · <a href="https://jhr.uwpress.org/content/wpjhr/early/2022/12/02/jhr.1121-11992R2.full.pdf">Berlinski 외 칠레 학부모 문자 (JHR)</a></li>
+<li><a href="https://link.springer.com/article/10.1007/s10758-024-09745-2">영상 분할 연구 (2024)</a> · <a href="https://ecampus.oregonstate.edu/research/wp-content/uploads/Dalton-Jager-Rose-Smyth-2023.-White-paper_260310.pdf">오리건주립대 영상 분할 (2023)</a> · <a href="https://arxiv.org/pdf/2608.06932">교육용 짧은 영상 연구 정리 (2026)</a></li>
+<li><a href="https://github.com/riiid/ednet">EdNet (산타토익 한국 학습자 데이터)</a> · <a href="https://news.mtn.co.kr/news-detail/2025092210564273824/share-modal">AI 디지털교과서 신청 학교 감소 (MTN, 2025)</a> · <a href="https://www.accesson.kr/kosim/assets/pdf/58123/journal-42-4-251.pdf">정보관리학회지 (2025) AI 디지털교과서 지위 변경</a></li>
+</ul>
+</section>
+</div>
+</main>
+</body>
+</html>

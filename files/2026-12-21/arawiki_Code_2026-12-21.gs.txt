@@ -1,0 +1,3026 @@
+// ============================================
+// 아라위키 자동화 — Code.gs
+// 최종 수정: 2026-11-23 (syncKakaoBizFormPlus 호출량 수정 — 최신순이면 처리한 번호에서 페이지 조회 중단)
+// 이전 수정: 2026-11-17 (서경윤 배정 추가 — 노션 계정 '의운' / tj9694@gmail.com)
+// ⚠️ 이 파일은 "아라위키 자동화" 프로젝트 전용.
+//    getLeadStats / AD_SPEND / CPA_COHORT 는 "대쉬보드" 프로젝트에 있어야 하며
+//    여기에 넣으면 안 됨 (같은 시트를 서로 덮어씀).
+// ============================================
+var NOTION_TOKEN      = PropertiesService.getScriptProperties().getProperty('NOTION_TOKEN');
+var DATABASE_ID       = PropertiesService.getScriptProperties().getProperty('DATABASE_ID');
+var SLACK_WEBHOOK_URL = PropertiesService.getScriptProperties().getProperty('SLACK_WEBHOOK_URL');
+
+// ★ [교차 중복감지 2026-10-07] 통합 DB도 분리캠페인 DB(우혜림/김윤호/장윤호)를 역방향 교차체크.
+//   통합으로 들어온 리드가 분리캠페인에 이미 있던 사람이면 '중복' 표시 + 이전 기록 메모.
+var CROSS_WH_DB_ID = PropertiesService.getScriptProperties().getProperty('WH_DATABASE_ID'); // 분리캠페인(통합_NEW)
+var CROSS_DEDUPE_ON = true;
+
+// ★ [우혜림 분리 2026-10-05] 기존 노션에서 제외할 폼 ID (우혜림 캠페인).
+//   이 폼 리드는 별도 "우혜림 DB" 파이프라인이 처리 → 기존 노션엔 안 들어감.
+//   소재 추가돼도 같은 폼이면 수정 불필요. 폼 추가 시 번호만 배열에 추가.
+var EXCLUDED_FORM_IDS = ['1139891835374795', '1639344167762564', '1819117352771668'];
+
+// ============================================
+// ★ [근무 스테이터스 2026-08] 공통 헬퍼
+// ============================================
+var STATUS_DB_ID_WORK = '3b152211-5108-804f-a4a7-c87116b690ce';
+
+// 오늘 한국 요일 문자 ('일'~'토')
+function todayKorWeekday_() {
+  var wd = ['일','월','화','수','목','금','토'];
+  // [2026-11-17 FIX] 스크립트 시간대가 이미 Asia/Seoul이면 기존식(9*60 - offset)이 +18시간이 돼 하루 밀렸음.
+  //   시간대 설정과 무관하게 KST 요일을 직접 받는다. ('u' = 1(월)~7(일))
+  return wd[parseInt(Utilities.formatDate(new Date(), 'Asia/Seoul', 'u'), 10) % 7];
+}
+
+// 상태표 1행 props → 오늘 배정 가능?
+// [2026-08-11 최종] 요일 체크 = 그 요일 "안 됨(오프)". 이번 주 예정 스케줄 표시용.
+//   · 배정 = 활성 ON AND 오늘요일 체크 안 됨
+//   · 오늘요일만 판정 → 지나간 요일 체크는 자동 무시 (수 안됨 해놔도 목요일엔 정상)
+//   · 매주 토요일 밤 resetWeekdayOff로 전체 초기화 (installResetTrigger)
+function isAvailableToday_(props) {
+  var on = props['활성'] ? props['활성'].checkbox : false;
+  if (!on) return false;                          // 활성 OFF = 오늘 안 됨
+  var today = todayKorWeekday_();
+  if (today === '일') return true;                // 일요일은 요일 컬럼 없음 → 활성만
+  var todayOff = props[today] ? props[today].checkbox : false;
+  return !todayOff;                                // 오늘요일 체크됨 = 오프. 다른 요일은 영향 없음
+}
+
+// 이름으로 상태표 페이지 ID 찾기
+function findStatusPageByName_(name) {
+  var r = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + STATUS_DB_ID_WORK + '/query', {
+    method: 'post', contentType: 'application/json',
+    headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+    payload: JSON.stringify({ page_size: 50, filter: { property: '이름', title: { equals: name } } }),
+    muteHttpExceptions: true
+  });
+  var res = (JSON.parse(r.getContentText()).results || []);
+  return res.length ? res[0].id : null;
+}
+
+// [하이브리드 2026-08-11] 근무상태 → 구글시트 미러
+//   team.html이 새로고침돼도 화면 유지되도록 노션 상태를 시트로 내보냄.
+//   ⚠️ 웹앱 컨텍스트에선 getActiveSpreadsheet()가 안 먹으므로 openById 명시.
+var WORK_SS_ID      = '1K0UYFSJK4QycxYvzRNsitlKKY3YB9KeZ1mRdctGPLFg'; // 아라위키 자동화 스프레드시트
+var WORK_SHEET_NAME = '근무상태';
+
+function exportWorkStatusToSheet_() {
+  try {
+    var r = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + STATUS_DB_ID_WORK + '/query', {
+      method: 'post', contentType: 'application/json',
+      headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+      payload: JSON.stringify({ page_size: 50, sorts: [{ property: '이름', direction: 'ascending' }] }),
+      muteHttpExceptions: true
+    });
+    if (r.getResponseCode() !== 200) { Logger.log('exportWork: 상태표 조회 실패 ' + r.getResponseCode()); return; }
+    var rows = JSON.parse(r.getContentText()).results || [];
+    var DAYS = ['월','화','수','목','금','토'];
+    var out = [['이름','활성','월','화','수','목','금','토']];   // 헤더 (team.html이 shift로 스킵)
+    rows.forEach(function(p){
+      var props = p.properties;
+      var nm = (props['이름'] && props['이름'].title[0]) ? props['이름'].title[0].plain_text : '';
+      if (!nm) return;
+      var active = props['활성'] ? props['활성'].checkbox : false;
+      var row = [nm, active ? 1 : 0];
+      DAYS.forEach(function(d){ row.push((props[d] && props[d].checkbox) ? 1 : 0); });
+      out.push(row);
+    });
+    var ss = SpreadsheetApp.openById(WORK_SS_ID);
+    var sh = ss.getSheetByName(WORK_SHEET_NAME);
+    if (!sh) sh = ss.insertSheet(WORK_SHEET_NAME);
+    sh.clearContents();
+    sh.getRange(1, 1, out.length, 8).setValues(out);
+    Logger.log('exportWorkStatusToSheet_: ' + (out.length - 1) + '명 미러 완료');
+  } catch (e) { Logger.log('exportWorkStatusToSheet_ 에러: ' + e.toString()); }
+}
+
+// 근무상태 즉시 내보내기 (최초 1회 실행 → '근무상태' 탭 생성 + gid 확인용)
+function runExportWorkNow() {
+  exportWorkStatusToSheet_();
+}
+
+// [2026-08-11] 토요일 밤 요일 리셋 트리거 설치 (1회 실행)
+//   요일 = "이번 주 안 되는 날"이므로 매주 초기화. 토요일 23시.
+function installResetTrigger() {
+  var triggers = ScriptApp.getProjectTriggers();
+  for (var i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction() === 'resetWeekdayOff') ScriptApp.deleteTrigger(triggers[i]);
+  }
+  ScriptApp.newTrigger('resetWeekdayOff')
+    .timeBased().onWeekDay(ScriptApp.WeekDay.SATURDAY).atHour(23).create();
+  Logger.log('resetWeekdayOff 토요일 23시 트리거 설치 완료');
+}
+
+var SHEET_CONFIGS = [
+  { name: '공부 인바디 신청',                          source: 'meta_ad', type: 'meta' },
+  { name: '기말고사 대비 무료학습진단',                  source: 'meta_ad', type: 'meta' },
+  { name: '비평준화 지역 신청',                         source: 'meta_ad', type: 'meta' },
+  { name: '85점 이하라면, 무료 학습 진단 받아보세요',     source: 'meta_ad', type: 'meta' },
+  { name: 'meta',                                     source: 'meta_ad', type: 'meta' },
+  { name: 'kakao',                                    source: 'kakao',   type: 'kakao' },
+  { name: '무료 학습컨설팅 신청',                      source: 'meta_ad', type: 'meta' },
+  { name: '학습전략검사(MLST) 무료 진단',             source: 'meta_ad', type: 'meta' },
+];
+
+var META_DONE_COL    = 19;
+var NOTI_DONE_COL    = 20;
+var BULK_DONE_COL    = 19;
+var KAKAO_DONE_COL   = 9;
+var TENPING_DONE_COL = 19;
+
+// ============================================
+// 텐핑 마케터 식별코드 → 요원네임 매핑
+// ============================================
+var TENPING_AGENTS = {
+  '2016081113460001': '🐸페페',
+  '2018081114350001': '👦짱구',
+  '2018102419440001': '🤓철수',
+  '2024032122580001': '유리',
+  '2025110216220001': '훈이',
+  '2020110409220001': '맹구',
+  '2025091601540001': '흰둥이',
+  '2016101706560001': '부리부리',
+  '2022112916210001': '액션가면'
+};
+
+function mapTenpingAgent(code) {
+  var c = String(code || '').trim();
+  return TENPING_AGENTS[c] || '미지정';
+}
+
+// ============================================
+// [2026-12-05] onMetaLeadAdded v2 — 기존 onMetaLeadAdded 함수를 통째로 이걸로 교체
+//   기존 버그 3개:
+//   ① getLastRow() 마지막 1행만 처리 → 동기화가 여러 줄을 한 번에 붙이면 중간 행은 영영 안 들어감
+//   ② e.source.getActiveSheet() 로 시트 판별 → 외부 동기화(메타 연동)가 쓴 시트가 '활성 시트'가 아니면
+//      config 못 찾고 그냥 return → 그 변경분 전체 누락
+//   ③ 동시 실행 잠금 없음 → 거의 동시에 두 번 돌면 같은 마지막 행만 두 번 보고 나머지는 건너뜀
+//   수정: 변경된 시트가 뭐든 상관없이, 모든 메타 시트의 최근 META_SCAN_ROWS행 중
+//         S열이 DONE/SKIP/SKIP_TEST 아닌 행을 전부 처리. 잠금으로 동시 실행 차단.
+//         넣기 전 노션에 같은 번호+이름 있으면(웹훅으로 이미 들어간 건) DONE만 찍음.
+// ============================================
+var META_SCAN_ROWS = 40;   // 시트별 최근 몇 행까지 볼지
+
+function onMetaLeadAdded(e) {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(25000)) { Logger.log('onMetaLeadAdded: 다른 실행 중 — 다음 실행/reconcile이 처리'); return; }
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var t0 = Date.now();
+    for (var s = 0; s < SHEET_CONFIGS.length; s++) {
+      var config = SHEET_CONFIGS[s];
+      if (config.type !== 'meta') continue;
+      var sheet = ss.getSheetByName(config.name);
+      if (!sheet) continue;
+      var lastRow = sheet.getLastRow();
+      if (lastRow < 2) continue;
+      var startRow = Math.max(2, lastRow - META_SCAN_ROWS + 1);
+      var n = lastRow - startRow + 1;
+      var rows  = sheet.getRange(startRow, 1, n, 18).getValues();
+      var flags = sheet.getRange(startRow, META_DONE_COL, n, 1).getValues();
+      for (var i = 0; i < n; i++) {
+        if (Date.now() - t0 > 240000) { Logger.log('onMetaLeadAdded: 시간예산 — 나머지는 다음 실행'); return; }
+        var flag = String(flags[i][0] || '').trim();
+        if (flag === 'DONE' || flag === 'SKIP' || flag === 'SKIP_TEST') continue;
+        var rowNo = startRow + i;
+        var data = parseBulkRow(rows[i]);
+        if (!data.fullName && !data.phone) continue;
+        if (isMetaTestData(data)) { sheet.getRange(rowNo, META_DONE_COL).setValue('SKIP_TEST'); continue; }
+        if (EXCLUDED_FORM_IDS.indexOf(capiStripPrefix(data.formId)) !== -1) { sheet.getRange(rowNo, META_DONE_COL).setValue('SKIP'); continue; }
+        try {
+          // 웹훅으로 이미 들어간 건 → DONE만 (같은 번호+같은 이름)
+          var cleanPhone = formatMetaPhone(data.phone).replace(/-/g, '').trim();
+          var info = _phoneDupInfo_(cleanPhone);
+          var nm = String(data.fullName || '').trim();
+          if (info && nm && info.names.indexOf(nm) !== -1) {
+            sheet.getRange(rowNo, META_DONE_COL).setValue('DONE');
+            continue;
+          }
+          sendBulkToNotion(data, config.source);          // 실패 시 throw
+          sheet.getRange(rowNo, META_DONE_COL).setValue('DONE');
+          try { sendMetaToSlack(data); } catch (e1) { Logger.log('슬랙 실패(무시): ' + e1); }
+          try { sendKakaoAlimtalk(formatMetaPhone(data.phone), data.fullName); } catch (e2) { Logger.log('알림톡 실패(무시): ' + e2); }
+          try { sendMetaCAPI(data); } catch (e3) { Logger.log('CAPI 실패(무시): ' + e3); }
+          Utilities.sleep(300);
+        } catch (err) {
+          // ERROR 찍힌 행도 다음 실행에서 다시 시도함 (DONE/SKIP만 건너뜀)
+          sheet.getRange(rowNo, META_DONE_COL).setValue('ERROR: ' + String(err).substring(0, 100));
+          Logger.log('onMetaLeadAdded 실패 ' + config.name + ' ' + rowNo + '행: ' + err);
+          if (String(err).indexOf('is not a property') !== -1) return;   // 노션 컬럼 문제면 즉시 중단
+        }
+      }
+    }
+  } finally {
+    lock.releaseLock();
+  }
+}
+// ============================================
+// 카카오 행 파싱
+// ============================================
+function parseKakaoRow(row) {
+  var rawDate = String(row[1] || '').trim();
+  var phone   = String(row[3] || '').trim();
+  var grade   = String(row[4] || '').trim();
+  var name    = String(row[5] || '').trim();
+  var source  = String(row[7] || '').trim();
+  var isoDate;
+  try {
+    var d = new Date(rawDate);
+    isoDate = isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
+  } catch(e) { isoDate = new Date().toISOString(); }
+  return { fullName: name, phone: phone, grade: grade, createdTime: isoDate, source: source };
+}
+
+// ============================================
+// 텐핑 행 파싱
+// ============================================
+function parseTenpingRow(row) {
+  var marketerCode = String(row[2]  || '').trim();
+  var rawDate = String(row[8]  || '').trim();
+  var name    = String(row[14] || '').trim();
+  var phone   = String(row[15] || '').trim();
+  var concern = String(row[16] || '').trim();
+  var grade   = String(row[17] || '').trim();
+  var cleanPhone = phone.replace(/[^0-9]/g, '');
+  if (cleanPhone.length === 10 && cleanPhone.charAt(0) !== '0') phone = '0' + cleanPhone;
+  var isoDate;
+  try {
+    var d = new Date(rawDate);
+    isoDate = isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
+  } catch(e) { isoDate = new Date().toISOString(); }
+  return { fullName: name, phone: phone, grade: grade, concern: concern, createdTime: isoDate, agent: mapTenpingAgent(marketerCode) };
+}
+
+// ============================================
+// [공통] map 갱신
+// ============================================
+function touchPhoneMap(existingPhones, cleanPhone) {
+  if (!existingPhones || !cleanPhone) return;
+  if (existingPhones[cleanPhone]) existingPhones[cleanPhone].count++;
+  else existingPhones[cleanPhone] = { count: 1 };
+}
+
+// ============================================
+// 노션 등록 (카카오)
+// ============================================
+function sendKakaoToNotion(data, existingPhones) {
+  var cleanPhone = formatPhone(data.phone).replace(/-/g, '').trim();
+  var existing = existingPhones ? existingPhones[cleanPhone] : _phoneDupInfo_(cleanPhone);
+  var status = (existing && existing.count > 0) ? '중복' : '신규';
+  var memoText = (existing && existing.count > 0) ? buildDupMemo(existing) : '';
+  var payload = {
+    parent: { database_id: DATABASE_ID },
+    properties: {
+      '이름':     { title: [{ text: { content: data.fullName || '미입력' } }] },
+      '신청일':   { date: { start: data.createdTime } },
+      '연락처':   { rich_text: [{ text: { content: formatPhone(data.phone) } }] },
+      '리드출처': { select: { name: '아라위키' } },
+      '상태':     { select: { name: status } },
+      '소스':     { rich_text: [{ text: { content: data.source || 'kakao' } }] },
+      '유입경로': { select: { name: '카카오' } },
+      '내용':     { rich_text: [{ text: { content: memoText } }] },
+    }
+  };
+  var mappedGrade = mapGrade(data.grade);
+  if (mappedGrade) payload.properties['학년'] = { select: { name: mappedGrade } };
+  var response = UrlFetchApp.fetch('https://api.notion.com/v1/pages', {
+    method: 'post', contentType: 'application/json',
+    headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+    payload: JSON.stringify(payload), muteHttpExceptions: true
+  });
+  if (response.getResponseCode() !== 200) throw new Error('노션 응답 오류: ' + response.getContentText().substring(0, 200));
+  var newId_kakao = JSON.parse(response.getContentText()).id;
+  assignOne(newId_kakao, status);
+  touchPhoneMap(existingPhones, cleanPhone);
+}
+
+// ============================================
+// 슬랙 발송 (카카오)
+// ============================================
+function sendKakaoToSlack(data) {
+  try {
+    var name   = data.fullName || '-';
+    var phone  = formatPhone(data.phone) || '-';
+    var grade  = data.grade || '-';
+    var source = data.source || 'kakao';
+    var timeStr = '';
+    try {
+      var d = new Date(data.createdTime);
+      if (!isNaN(d.getTime())) timeStr = Utilities.formatDate(d, 'Asia/Seoul', 'MM/dd HH:mm');
+    } catch(e) {}
+    var message = {
+      text: "💛 카카오 신규 리드!",
+      blocks: [
+        { type: "header", text: { type: "plain_text", text: "💛 카카오 신규 리드!", emoji: true } },
+        { type: "section", fields: [
+          { type: "mrkdwn", text: "*👤 이름:*\n" + name },
+          { type: "mrkdwn", text: "*📱 전화:*\n" + phone },
+          { type: "mrkdwn", text: "*🎓 학년:*\n" + grade },
+          { type: "mrkdwn", text: "*📍 출처:*\n" + source }
+        ]},
+        { type: "context", elements: [{ type: "mrkdwn", text: "⏰ " + timeStr + " · 즉시 콜백 부탁드립니다!" }] }
+      ]
+    };
+    UrlFetchApp.fetch(SLACK_WEBHOOK_URL, { method: 'post', contentType: 'application/json', payload: JSON.stringify(message), muteHttpExceptions: true });
+  } catch (err) { Logger.log('카카오 슬랙 에러: ' + err.toString()); }
+}
+
+// ============================================
+// 구글폼 제출 시 실행
+// ============================================
+function onFormSubmit(e) {
+  var namedValues = e.namedValues;
+  var timestamp   = e.values[0];
+  var name        = (namedValues['이름'] || [''])[0];
+  var phone       = (namedValues['휴대폰번호'] || [''])[0];
+  var gender      = (namedValues['성별'] || [''])[0];
+  var grade       = (namedValues['학년'] || [''])[0];
+  var email       = (namedValues['Email Address'] || namedValues['이메일'] || [''])[0];
+  var source      = (namedValues['아라를 어떻게 알게 됐나요?'] || [''])[0];
+  var referral    = (namedValues['추천코드가 있다면?'] || [''])[0];
+  var landingPage = (namedValues['유입페이지'] || [''])[0];
+  var concern     = (namedValues['현재 고민이 있다면?'] || [''])[0];
+  var memo        = (namedValues['메모'] || [''])[0];
+  var values = [timestamp, name, phone, gender, grade, email, source, referral, landingPage, concern, memo];
+  sendToNotion(values);
+  sendToSlack(values);
+  sendKakaoAlimtalk(formatPhone(phone), name);
+}
+
+// ============================================
+// 전화번호 정제
+// ============================================
+function formatPhone(raw) {
+  if (!raw) return '';
+  var phone = String(raw).replace(/[^0-9]/g, '');
+  if (phone.length === 10 && phone.charAt(0) !== '0') phone = '0' + phone;
+  if (phone.length === 11) return phone.substr(0,3) + '-' + phone.substr(3,4) + '-' + phone.substr(7,4);
+  if (phone.length === 10) return phone.substr(0,3) + '-' + phone.substr(3,3) + '-' + phone.substr(6,4);
+  return raw;
+}
+
+function formatMetaPhone(raw) {
+  if (!raw) return '';
+  var phone = String(raw).replace('p:', '').replace(/[^0-9]/g, '');
+  if (phone.indexOf('0082') === 0) phone = '0' + phone.substring(4);
+  else if (phone.indexOf('001') === 0) phone = '0' + phone.substring(3);
+  else if (phone.indexOf('820') === 0) phone = '0' + phone.substring(2);
+  else if (phone.indexOf('82') === 0 && phone.length >= 11) phone = '0' + phone.substring(2);
+  if (phone.indexOf('0') !== 0) phone = '0' + phone;
+  if (phone.length === 11) return phone.substr(0,3) + '-' + phone.substr(3,4) + '-' + phone.substr(7,4);
+  if (phone.length === 10) return phone.substr(0,3) + '-' + phone.substr(3,3) + '-' + phone.substr(6,4);
+  return phone;
+}
+
+// ============================================
+// 중복 메모
+// ============================================
+function buildDupMemo(existing) {
+  // ★ 핵심: 기존 내용에 이미 들어있는 '이전 기록' 블록을 먼저 벗긴다 (중첩 복사 방지)
+  var prev = String(existing.content || '')
+    .replace(/--- 이전 기록[\s\S]*?--- 이전 기록 끝 ---/g, '')  // 과거 중첩 제거
+    .trim() || '내용 없음';
+
+  var memo = '--- 이전 기록 (' + existing.signupDate + ' 신청) ---\n';
+  memo += prev + '\n';
+  if (existing.assignee) memo += '담당: ' + existing.assignee + '\n';
+  if (existing.status)   memo += '상태: ' + existing.status + '\n';
+  memo += '--- 이전 기록 끝 ---';
+
+  return memo.slice(0, 1900);   // ★ 노션 2000자 안전 상한
+}
+
+// ============================================
+// 기존 전화번호 목록 조회
+// ============================================
+function buildExistingPhoneSet() {
+  var map = {};
+  var hasMore = true;
+  var startCursor = null;
+  while (hasMore) {
+    var body = { page_size: 100, sorts: [{ property: '신청일', direction: 'ascending' }] };
+    if (startCursor) body.start_cursor = startCursor;
+    var response = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + DATABASE_ID + '/query', {
+      method: 'post', contentType: 'application/json',
+      headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+      payload: JSON.stringify(body), muteHttpExceptions: true
+    });
+    var data = JSON.parse(response.getContentText());
+    if (data.results) {
+      for (var i = 0; i < data.results.length; i++) {
+        var page = data.results[i];
+        var props = page.properties;
+        var phoneProp = props['연락처'];
+        if (!phoneProp || !phoneProp.rich_text || phoneProp.rich_text.length === 0) continue;
+        var phone = phoneProp.rich_text[0].plain_text.replace(/[^0-9]/g, '').trim();
+        if (!phone) continue;
+        var signupDate = '';
+        if (props['신청일'] && props['신청일'].date && props['신청일'].date.start) {
+          try { var d = new Date(props['신청일'].date.start); signupDate = Utilities.formatDate(d, 'Asia/Seoul', 'M/d'); } catch(e) {}
+        }
+        var content = '';
+        if (props['내용'] && props['내용'].rich_text && props['내용'].rich_text.length > 0) {
+          content = props['내용'].rich_text.map(function(t) { return t.plain_text; }).join('');
+        }
+        var assignee = '';
+        if (props['담당자'] && props['담당자'].select && props['담당자'].select.name) {
+          assignee = props['담당자'].select.name;
+        }
+        var status = '';
+        if (props['상태'] && props['상태'].select && props['상태'].select.name) {
+          status = props['상태'].select.name;
+        }
+        var nameProp = props['이름'];
+        var pname = (nameProp && nameProp.title && nameProp.title[0]) ? String(nameProp.title[0].plain_text).trim() : '';
+        if (!map[phone]) {
+          map[phone] = { count: 0, pageId: page.id, signupDate: signupDate, content: content, assignee: assignee, status: status, names: [] };
+        }
+        map[phone].count++;
+        if (pname && map[phone].names.indexOf(pname) === -1) map[phone].names.push(pname);
+      }
+    }
+    hasMore = data.has_more;
+    startCursor = data.next_cursor;
+    Utilities.sleep(500);
+  }
+  // ★ 분리캠페인 DB(WH_DATABASE_ID) 번호도 교차 머지 — 통합↔분리 양방향 중복감지
+  _mergeCrossWhPhones(map);
+  return map;
+}
+
+// ★ [교차 중복감지] 분리캠페인 DB 번호를 기존 map에 합침 (신청일·내용·담당·상태 보관)
+function _mergeCrossWhPhones(map) {
+  if (!CROSS_DEDUPE_ON || !CROSS_WH_DB_ID) return;
+  try {
+    var hasMore = true, cursor = null, loops = 0;
+    while (hasMore && loops < 60) {
+      loops++;
+      var body = { page_size: 100, sorts: [{ property: '신청일', direction: 'ascending' }] };
+      if (cursor) body.start_cursor = cursor;
+      var res = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + CROSS_WH_DB_ID + '/query', {
+        method: 'post', contentType: 'application/json',
+        headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+        payload: JSON.stringify(body), muteHttpExceptions: true
+      });
+      if (res.getResponseCode() !== 200) { Logger.log('[교차중복] 분리캠페인DB 조회 실패 ' + res.getResponseCode()); break; }
+      var data = JSON.parse(res.getContentText());
+      (data.results || []).forEach(function(page){
+        var props = page.properties;
+        var pp = props['연락처'];
+        if (!pp || !pp.rich_text || !pp.rich_text.length) return;
+        var phone = pp.rich_text[0].plain_text.replace(/[^0-9]/g, '').trim();
+        if (!phone) return;
+        var signupDate = '';
+        if (props['신청일'] && props['신청일'].date && props['신청일'].date.start) {
+          try { signupDate = Utilities.formatDate(new Date(props['신청일'].date.start), 'Asia/Seoul', 'M/d'); } catch(e){}
+        }
+        var content = '';
+        if (props['내용'] && props['내용'].rich_text) content = props['내용'].rich_text.map(function(t){return t.plain_text;}).join('');
+        // 분리캠페인 담당자는 담당자_P(People)
+        var assignee = '';
+        if (props['담당자_P'] && props['담당자_P'].people && props['담당자_P'].people[0]) {
+          assignee = props['담당자_P'].people[0].name || '';
+        }
+        var status = (props['상태'] && props['상태'].select && props['상태'].select.name) ? props['상태'].select.name : '';
+        var nameProp = props['이름'];
+        var pname = (nameProp && nameProp.title && nameProp.title[0]) ? String(nameProp.title[0].plain_text).trim() : '';
+        if (!map[phone]) {
+          map[phone] = { count: 0, pageId: page.id, signupDate: signupDate, content: content + ' (분리캠페인)', assignee: assignee, status: status, names: [] };
+        }
+        map[phone].count++;
+        if (pname && map[phone].names.indexOf(pname) === -1) map[phone].names.push(pname);
+      });
+      hasMore = data.has_more; cursor = data.next_cursor;
+      Utilities.sleep(300);
+    }
+    Logger.log('[교차중복] 분리캠페인DB 머지 완료 (총 번호 ' + Object.keys(map).length + '건)');
+  } catch(e){ Logger.log('[교차중복] 분리캠페인 머지 예외: ' + e); }
+}
+
+// ============================================
+// 노션 등록 (구글폼용)
+// ============================================
+function sendToNotion(values, existingPhones) {
+  try {
+    var timestamp   = values[0];
+    var name        = values[1] || '';
+    var phone       = values[2] || '';
+    var grade       = values[4] || '';
+    var source      = values[6] || '';
+    var referral    = values[7] || '';
+    var landingPage = values[8] || '';
+    // [2026-12-21] 랜딩값에 광고명 같이 싣기 — 'google__광고명' / 'toss__광고명' → 앞=소스, 뒤=노션 캠페인(광고명)
+    var adNameLp = '';
+    var _lpCut = String(landingPage).indexOf('__');
+    if (_lpCut > 0) {
+      adNameLp = String(landingPage).substring(_lpCut + 2);
+      try { adNameLp = decodeURIComponent(adNameLp.replace(/\+/g, ' ')); } catch (eAd) {}
+      adNameLp = adNameLp.trim();
+      landingPage = String(landingPage).substring(0, _lpCut);
+    }
+    // [2026-12-21] 워커가 광고 ID를 'id:캠페인:광고세트:광고' 로 보냄 → 광고ID매핑 탭에서 광고명으로
+    var adIdsLp = null, adChLp = '';
+    var _idm = adNameLp.match(/^id:(\d*):(\d*):(\d*)$/);
+    if (_idm) {
+      adChLp = (String(landingPage).indexOf('toss') >= 0) ? '토스' : '구글';
+      adIdsLp = { c: _idm[1], s: _idm[2], a: _idm[3] };
+      try { adNameLp = adNameOf_(adChLp, adIdsLp); } catch (eMap) { adNameLp = adChLp + '_소재' + (_idm[3] || _idm[1]); }
+    }
+    var concern     = values[9] || '';
+    var memo        = values[10] || '';
+    var memoText = '';
+    if (concern)  memoText += '[고민] ' + concern;
+    if (memo)     memoText += (memoText ? '\n' : '') + memo;
+    if (referral) memoText += (memoText ? '\n' : '') + '[추천] ' + referral;
+    var isoDate;
+    try {
+      var date = (timestamp instanceof Date) ? timestamp : new Date(timestamp);
+      if (isNaN(date.getTime())) date = new Date();
+      isoDate = date.toISOString();
+    } catch(err) { isoDate = new Date().toISOString(); }
+    var cleanPhone = formatPhone(phone).replace(/-/g,'').trim();
+    var existing = existingPhones ? existingPhones[cleanPhone] : _phoneDupInfo_(cleanPhone);
+    var status = (existing && existing.count > 0) ? '중복' : '신규';
+    if (existing && existing.count > 0) memoText += (memoText ? '\n' : '') + buildDupMemo(existing);
+    var payload = {
+      parent: { database_id: DATABASE_ID },
+      properties: {
+        '이름':    { title: [{ text: { content: name || '미입력' } }] },
+        '신청일':  { date: { start: isoDate } },
+        '연락처':  { rich_text: [{ text: { content: formatPhone(phone) } }] },
+        '리드출처': { select: { name: '아라위키' } },
+        '상태':    { select: { name: status } },
+        '내용':    { rich_text: [{ text: { content: memoText } }] }
+      }
+    };
+    var mappedGrade = mapGrade(grade);
+    if (mappedGrade) payload.properties['학년'] = { select: { name: mappedGrade } };
+    var mappedSource = mapSource(source);
+    if (!mappedSource && landingPage) {
+      mappedSource = landingToSource_(landingPage);   // [2026-12-20] google·ig·toss 추가
+    }
+    if (mappedSource) payload.properties['유입경로'] = { select: { name: mappedSource } };
+    var srcVal = (landingPage === 'naver') ? 'naver_brand' : landingPage;
+    if (srcVal) payload.properties['소스'] = { rich_text: [{ text: { content: srcVal } }] };
+    if (adNameLp) payload.properties['캠페인'] = { rich_text: [{ text: { content: adNameLp.substring(0, 200) } }] };
+    var response = UrlFetchApp.fetch('https://api.notion.com/v1/pages', {
+      method: 'post', contentType: 'application/json',
+      headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+      payload: JSON.stringify(payload), muteHttpExceptions: true
+    });
+    if (response.getResponseCode() !== 200) {
+      throw new Error('노션 응답 오류: ' + response.getContentText().substring(0, 300));
+    }
+    var newId_gf = JSON.parse(response.getContentText()).id;
+    assignOne(newId_gf, status);
+    touchPhoneMap(existingPhones, cleanPhone);
+    if (adIdsLp) {   // 광고 리드 기록 — 나중에 매핑 채우면 refillAdLeadNames 로 광고명 소급
+      try { adSheet_(AD_LOG_SHEET, AD_LOG_HEAD).appendRow([Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss'), adChLp,
+            adIdsLp.c, adIdsLp.s, adIdsLp.a, adNameLp, newId_gf, name]); } catch (eLog) { Logger.log('광고리드 로그 실패(무시): ' + eLog); }
+    }
+  } catch (err) { Logger.log('노션 에러: ' + err.toString()); }
+}
+
+// ============================================
+// 슬랙 발송 (구글폼)
+// ============================================
+function sendToSlack(values) {
+  try {
+    var timestamp   = values[0];
+    var name        = values[1] || '-';
+    var phone       = values[2] || '-';
+    var gender      = values[3] || '-';
+    var grade       = values[4] || '-';
+    var source      = values[6] || '-';
+    var landingPage = values[8] || '-';
+    var concern     = values[9] || '-';
+    var timeStr = timestamp;
+    try {
+      var d = new Date(timestamp);
+      if (!isNaN(d.getTime())) timeStr = Utilities.formatDate(d, 'Asia/Seoul', 'MM/dd HH:mm');
+    } catch(e) {}
+    var message = {
+      text: "🔔 새 리드 접수!",
+      blocks: [
+        { type: "header", text: { type: "plain_text", text: "🔔 새 리드 접수!", emoji: true } },
+        { type: "section", fields: [
+          { type: "mrkdwn", text: "*👤 이름:*\n" + name },
+          { type: "mrkdwn", text: "*📱 전화:*\n" + phone },
+          { type: "mrkdwn", text: "*🎓 학년:*\n" + grade },
+          { type: "mrkdwn", text: "*👥 성별:*\n" + gender },
+          { type: "mrkdwn", text: "*📍 유입경로:*\n" + source },
+          { type: "mrkdwn", text: "*🌐 유입페이지:*\n" + landingPage }
+        ]},
+        { type: "section", text: { type: "mrkdwn", text: "*💭 고민:* " + concern } },
+        { type: "context", elements: [{ type: "mrkdwn", text: "⏰ " + timeStr }] }
+      ]
+    };
+    UrlFetchApp.fetch(SLACK_WEBHOOK_URL, { method: 'post', contentType: 'application/json', payload: JSON.stringify(message), muteHttpExceptions: true });
+  } catch (err) { Logger.log('슬랙 에러: ' + err.toString()); }
+}
+
+// ============================================
+// 슬랙 발송 (메타)
+// ============================================
+function sendMetaToSlack(data) {
+  try {
+    var name         = data.fullName || '-';
+    var phone        = formatMetaPhone(data.phone) || '-';
+    var grade        = data.grade || '-';
+    var platform     = convertMetaPlatform(data.platform);
+    var adName       = data.adName || '-';
+    var campaignName = data.campaignName || '-';
+    var timeStr = '';
+    try {
+      var d = new Date(data.createdTime);
+      if (!isNaN(d.getTime())) timeStr = Utilities.formatDate(d, 'Asia/Seoul', 'MM/dd HH:mm');
+    } catch(e) {}
+    var message = {
+      text: "🔥 메타 광고 신규 리드!",
+      blocks: [
+        { type: "header", text: { type: "plain_text", text: "🔥 메타 광고 신규 리드!", emoji: true } },
+        { type: "section", fields: [
+          { type: "mrkdwn", text: "*👤 이름:*\n" + name },
+          { type: "mrkdwn", text: "*📱 전화:*\n" + phone },
+          { type: "mrkdwn", text: "*🎓 학년:*\n" + grade },
+          { type: "mrkdwn", text: "*📍 플랫폼:*\n" + platform }
+        ]},
+        { type: "section", text: { type: "mrkdwn", text: "*🎨 광고소재:* " + adName + "\n*📢 캠페인:* " + campaignName } },
+        { type: "context", elements: [{ type: "mrkdwn", text: "⏰ " + timeStr + " · 즉시 콜백 부탁드립니다!" }] }
+      ]
+    };
+    UrlFetchApp.fetch(SLACK_WEBHOOK_URL, { method: 'post', contentType: 'application/json', payload: JSON.stringify(message), muteHttpExceptions: true });
+  } catch (err) { Logger.log('메타 슬랙 에러: ' + err.toString()); }
+}
+
+// ============================================
+// 공통 유틸
+// ============================================
+function mapSource(source) {
+  if (!source) return null;
+  var s = source.toString().trim();
+  var validOptions = ['인스타그램', '블로그', '유튜브', '지인소개', '네이버검색', '페이스북', '기타'];
+  return validOptions.indexOf(s) !== -1 ? s : '기타';
+}
+function convertMetaPlatform(platform) {
+  var p = String(platform || '').toLowerCase();
+  if (p === 'fb') return '페이스북';
+  if (p === 'ig') return '인스타그램';
+  return '기타';
+}
+function isMetaTestData(data) {
+  var name = String(data.fullName || '');
+  return name.indexOf('test lead') !== -1 || name.indexOf('dummy') !== -1 || name.indexOf('<test') !== -1;
+}
+function parseBulkRow(row) {
+  return {
+    leadId: row[0]||'', createdTime: row[1]||'', adId: row[2]||'', adName: row[3]||'',
+    adsetId: row[4]||'', adsetName: row[5]||'', campaignId: row[6]||'', campaignName: row[7]||'',
+    formId: row[8]||'', formName: row[9]||'', isOrganic: row[10]||'', platform: row[11]||'',
+    grade: row[12]||row[16]||'', fullName: row[13]||'', phone: row[14]||'', leadStatus: row[15]||'',
+  };
+}
+
+// ============================================
+// 일괄 업로드
+// ============================================
+function bulkUploadAllSheets() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var existingPhones = buildExistingPhoneSet();
+  var totalSuccess = 0, totalSkip = 0, totalError = 0;
+  for (var s = 0; s < SHEET_CONFIGS.length; s++) {
+    var config = SHEET_CONFIGS[s];
+    if (config.type === 'kakao') continue;
+    var sheet = ss.getSheetByName(config.name);
+    if (!sheet) continue;
+    var lastRow = sheet.getLastRow();
+    if (lastRow < 2) continue;
+    for (var row = 2; row <= lastRow; row++) {
+      try {
+        var doneFlag = sheet.getRange(row, BULK_DONE_COL).getValue();
+        if (doneFlag === 'DONE' || doneFlag === 'SKIP') { totalSkip++; continue; }
+        var rowData = sheet.getRange(row, 1, 1, 18).getValues()[0];
+        var data = parseBulkRow(rowData);
+        if (!data.fullName && !data.phone) { sheet.getRange(row, BULK_DONE_COL).setValue('SKIP'); totalSkip++; continue; }
+        if (isMetaTestData(data)) { sheet.getRange(row, BULK_DONE_COL).setValue('SKIP'); totalSkip++; continue; }
+        sendBulkToNotion(data, config.source, existingPhones);
+        sheet.getRange(row, BULK_DONE_COL).setValue('DONE');
+        totalSuccess++;
+        Utilities.sleep(400);
+      } catch (err) {
+        Logger.log('에러 row ' + row + ': ' + err.toString());
+        sheet.getRange(row, BULK_DONE_COL).setValue('ERROR');
+        totalError++;
+        Utilities.sleep(500);
+      }
+    }
+    Utilities.sleep(1000);
+  }
+  Logger.log('전체 완료 — 성공: ' + totalSuccess + '건 / 스킵: ' + totalSkip + '건 / 에러: ' + totalError + '건');
+}
+
+function bulkUploadKakao() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('kakao');
+  if (!sheet) { Logger.log('kakao 시트 없음'); return; }
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) { Logger.log('데이터 없음'); return; }
+  var existingPhones = buildExistingPhoneSet();
+  var totalSuccess = 0, totalSkip = 0, totalError = 0;
+  for (var row = 2; row <= lastRow; row++) {
+    try {
+      var doneFlag = sheet.getRange(row, KAKAO_DONE_COL).getValue();
+      if (doneFlag === 'DONE' || doneFlag === 'SKIP') { totalSkip++; continue; }
+      var rowData = sheet.getRange(row, 1, 1, 8).getValues()[0];
+      var data = parseKakaoRow(rowData);
+      if (!data.fullName && !data.phone) { sheet.getRange(row, KAKAO_DONE_COL).setValue('SKIP'); totalSkip++; continue; }
+      sendKakaoToNotion(data, existingPhones);
+      sendKakaoToSlack(data);
+      sendKakaoAlimtalk(formatPhone(data.phone), data.fullName);
+      sheet.getRange(row, KAKAO_DONE_COL).setValue('DONE');
+      totalSuccess++;
+      Utilities.sleep(400);
+    } catch (err) {
+      Logger.log('에러 row ' + row + ': ' + err.toString());
+      sheet.getRange(row, KAKAO_DONE_COL).setValue('ERROR');
+      totalError++;
+      Utilities.sleep(500);
+    }
+  }
+  Logger.log('카카오 완료 — 성공: ' + totalSuccess + '건 / 스킵: ' + totalSkip + '건 / 에러: ' + totalError + '건');
+}
+
+function bulkUploadTenping() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('텐핑');
+  if (!sheet) { Logger.log('텐핑 시트 없음'); return; }
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) { Logger.log('데이터 없음'); return; }
+  var existingPhones = buildExistingPhoneSet();
+  var totalSuccess = 0, totalSkip = 0, totalError = 0;
+  for (var row = 2; row <= lastRow; row++) {
+    try {
+      var doneFlag = sheet.getRange(row, TENPING_DONE_COL).getValue();
+      if (doneFlag === 'DONE' || doneFlag === 'SKIP') { totalSkip++; continue; }
+      var rowData = sheet.getRange(row, 1, 1, 18).getValues()[0];
+      var data = parseTenpingRow(rowData);
+      if (!data.fullName && !data.phone) { sheet.getRange(row, TENPING_DONE_COL).setValue('SKIP'); totalSkip++; continue; }
+      var cleanPhone = formatPhone(data.phone).replace(/-/g, '').trim();
+      var existing = existingPhones[cleanPhone];
+      var status = (existing && existing.count > 0) ? '중복' : '신규';
+      var memoText = data.concern ? '[고민] ' + data.concern : '';
+      if (existing && existing.count > 0) memoText += (memoText ? '\n' : '') + buildDupMemo(existing);
+      var payload = {
+        parent: { database_id: DATABASE_ID },
+        properties: {
+          '이름':     { title: [{ text: { content: data.fullName || '미입력' } }] },
+          '신청일':   { date: { start: data.createdTime } },
+          '연락처':   { rich_text: [{ text: { content: formatPhone(data.phone) } }] },
+          '리드출처': { select: { name: '아라위키' } },
+          '상태':     { select: { name: status } },
+          '소스':     { rich_text: [{ text: { content: 'tenping' } }] },
+          '유입경로': { select: { name: 'CPA' } },
+          '텐핑요원': { select: { name: data.agent || '미지정' } },
+          '내용':     { rich_text: [{ text: { content: memoText } }] },
+        }
+      };
+      var mappedGrade = mapGrade(data.grade);
+      if (mappedGrade) payload.properties['학년'] = { select: { name: mappedGrade } };
+      var tenpingResp = UrlFetchApp.fetch('https://api.notion.com/v1/pages', {
+        method: 'post', contentType: 'application/json',
+        headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+        payload: JSON.stringify(payload), muteHttpExceptions: true
+      });
+      if (tenpingResp.getResponseCode() !== 200) throw new Error('노션 응답 오류: ' + tenpingResp.getContentText().substring(0, 200));
+      var newId_tenping = JSON.parse(tenpingResp.getContentText()).id;
+      assignOne(newId_tenping, status);
+      touchPhoneMap(existingPhones, cleanPhone);
+      var timeStr = '';
+      try { var d2 = new Date(data.createdTime); if (!isNaN(d2.getTime())) timeStr = Utilities.formatDate(d2, 'Asia/Seoul', 'MM/dd HH:mm'); } catch(e) {}
+      var message = {
+        text: "💰 텐핑 CPA 신규 리드!",
+        blocks: [
+          { type: "header", text: { type: "plain_text", text: "💰 텐핑 CPA 신규 리드!", emoji: true } },
+          { type: "section", fields: [
+            { type: "mrkdwn", text: "*👤 이름:*\n" + (data.fullName || '-') },
+            { type: "mrkdwn", text: "*📱 전화:*\n" + (formatPhone(data.phone) || '-') },
+            { type: "mrkdwn", text: "*🎓 학년:*\n" + (data.grade || '-') },
+            { type: "mrkdwn", text: "*🧍 요원:*\n" + (data.agent || '미지정') }
+          ]},
+          { type: "context", elements: [{ type: "mrkdwn", text: "⏰ " + timeStr + " · 즉시 콜백 부탁드립니다!" }] }
+        ]
+      };
+      UrlFetchApp.fetch(SLACK_WEBHOOK_URL, { method: 'post', contentType: 'application/json', payload: JSON.stringify(message), muteHttpExceptions: true });
+      sendKakaoAlimtalk(formatPhone(data.phone), data.fullName);
+      sheet.getRange(row, TENPING_DONE_COL).setValue('DONE');
+      totalSuccess++;
+      Utilities.sleep(400);
+    } catch (err) {
+      Logger.log('텐핑 에러 row ' + row + ': ' + err.toString());
+      sheet.getRange(row, TENPING_DONE_COL).setValue('ERROR');
+      totalError++;
+      Utilities.sleep(500);
+    }
+  }
+  Logger.log('텐핑 완료 — 성공: ' + totalSuccess + '건 / 스킵: ' + totalSkip + '건 / 에러: ' + totalError + '건');
+}
+
+// ============================================
+// 노션 내용 파싱 (1분 트리거)
+// ============================================
+function scanAndParseLeads() {
+  try {
+    var oneDayAgo = new Date();
+    oneDayAgo.setDate(oneDayAgo.getDate() - 1);
+    var allResults = [];
+    var hasMore = true;
+    var startCursor = null;
+    while (hasMore) {
+      var body = { filter: { timestamp: 'last_edited_time', last_edited_time: { on_or_after: oneDayAgo.toISOString() } }, page_size: 100 };
+      if (startCursor) body.start_cursor = startCursor;
+      var response = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + DATABASE_ID + '/query', {
+        method: 'post', contentType: 'application/json',
+        headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+        payload: JSON.stringify(body), muteHttpExceptions: true
+      });
+      var data = JSON.parse(response.getContentText());
+      if (!data.results) break;
+      allResults = allResults.concat(data.results);
+      hasMore = data.has_more;
+      startCursor = data.next_cursor;
+      Utilities.sleep(300);
+    }
+    var assigneeSet = collectAssignees(allResults);
+    var processedCount = 0;
+    for (var i = 0; i < allResults.length; i++) {
+      var page = allResults[i];
+      var pageId = page.id;
+      var props = page.properties;
+      var contentProp = props['내용'];
+      if (!contentProp || !contentProp.rich_text || contentProp.rich_text.length === 0) continue;
+      var content = contentProp.rich_text.map(function(t) { return t.plain_text; }).join('');
+      var parseTarget = content.replace(/--- 이전 기록[\s\S]*?--- 이전 기록 끝 ---/g, '').trim();
+      var lastMarkerIdx = parseTarget.lastIndexOf('[✓]');
+      if (lastMarkerIdx !== -1) {
+        var afterMarker = parseTarget.substring(lastMarkerIdx + 3).trim();
+        if (!afterMarker) {
+          var statusProp = props['상태'];
+          var currentStatus = statusProp && statusProp.select ? statusProp.select.name : '신규';
+          if (currentStatus !== '신규') { continue; }
+          var beforeMarker = parseTarget.substring(0, lastMarkerIdx).trim();
+          if (!beforeMarker) continue;
+          var parsed = parseLeadContent(beforeMarker, assigneeSet);
+          if (!parsed) continue;
+          var updated = updateLeadFields(pageId, parsed, content, props);
+          if (updated) processedCount++;
+          Utilities.sleep(300);
+          continue;
+        }
+        var parsed = parseLeadContent(afterMarker, assigneeSet);
+        if (!parsed) continue;
+        var updated = updateLeadFields(pageId, parsed, content, props);
+        if (updated) processedCount++;
+        Utilities.sleep(300);
+        continue;
+      }
+      var parsed = parseLeadContent(parseTarget, assigneeSet);
+      if (!parsed) continue;
+      var updated = updateLeadFields(pageId, parsed, content, props);
+      if (updated) processedCount++;
+      Utilities.sleep(300);
+    }
+    Logger.log('scanAndParseLeads 완료: ' + processedCount + '건 처리');
+  } catch (err) { Logger.log('scanAndParseLeads 에러: ' + err.toString()); }
+}
+
+function collectAssignees(results) {
+  var set = {};
+  var fixedAssignees = ['우혜림', '엄현호'];
+  for (var k = 0; k < fixedAssignees.length; k++) set[fixedAssignees[k]] = true;
+  for (var i = 0; i < results.length; i++) {
+    var assigneeProp = results[i].properties['담당자'];
+    if (!assigneeProp) continue;
+    if (assigneeProp.select && assigneeProp.select.name) set[assigneeProp.select.name] = true;
+    if (assigneeProp.rich_text) assigneeProp.rich_text.forEach(function(t) { if (t.plain_text) set[t.plain_text.trim()] = true; });
+  }
+  return set;
+}
+
+// ============================================
+// parseLeadContent
+// ============================================
+// [2026-09] 한글 날짜/시간 → ISO 문자열 (방문·다음콜 공용). 오후 기본, 시간표기 유연.
+function _parseKDateTime(month, day, timeStr) {
+  var year = new Date().getFullYear();
+  var hour = 14, minute = 0;  // 기본 오후 2시
+  if (/오후/.test(timeStr)) {
+    hour = parseInt(timeStr.match(/(\d{1,2})\s*시/)[1]);
+    if (hour < 12) hour += 12;
+    minute = /반/.test(timeStr) ? 30 : 0;
+  } else if (/오전/.test(timeStr)) {
+    hour = parseInt(timeStr.match(/(\d{1,2})\s*시/)[1]);
+    if (hour === 12) hour = 0;
+    minute = /반/.test(timeStr) ? 30 : 0;
+  } else if (timeStr.indexOf(':') !== -1) {
+    var tp = timeStr.match(/(\d{1,2}):(\d{2})/);
+    hour = parseInt(tp[1]); minute = parseInt(tp[2]);   // 24h 표기(:)는 그대로
+  } else {
+    var hm = timeStr.match(/(\d{1,2})\s*시(반)?/);
+    hour = parseInt(hm[1]);
+    if (hour < 12) hour += 12;   // "3시" → 오후 3시(15시)
+    minute = hm[2] === '반' ? 30 : 0;
+  }
+  var d = new Date(year, month - 1, day, hour, minute, 0);
+  return Utilities.formatDate(d, 'Asia/Seoul', "yyyy-MM-dd'T'HH:mm:ss+09:00");
+}
+
+function parseLeadContent(content, assigneeSet) {
+  if (!content) return null;
+  var text = content.replace(/\[✓\]/g, '').trim();
+  if (!text) return null;
+  var result = {};
+
+  // [2026-09] 방문 파싱 개선 — 휴먼에러 흡수: 띄어쓰기(방문9/5), 날짜구분자(9월 5일·9-5·9.5), 오후공백 다 커버.
+  //   패턴: 방문[공백선택] 날짜[구분자유연] [일선택][공백] 시간
+  var visitMatch = text.match(/방문\s*(\d{1,2})\s*[\/월\.\-]\s*(\d{1,2})\s*일?\s*(오후\s*\d{1,2}\s*시(반)?|오전\s*\d{1,2}\s*시(반)?|\d{1,2}\s*시(반)?|\d{1,2}:\d{2})/);
+  if (visitMatch) {
+    result.status = '방문';
+    result.visitDate = _parseKDateTime(parseInt(visitMatch[1]), parseInt(visitMatch[2]), visitMatch[3]);
+  }
+
+  // [2026-09] 다음콜 파싱 추가 — "다음콜 9/5 3시" → 다음 콜 칸 자동 입력. 방문과 동일한 관대한 패턴.
+  //   애들이 내용에 통화 약속 쓰면 자동으로 "다음 콜" 속성에. 리마인더는 속성 자체에 blanket 설정(노션에서 1회).
+  var callMatch = text.match(/(?:다음\s*콜|재콜|다시\s*콜|콜백)\s*(\d{1,2})\s*[\/월\.\-]\s*(\d{1,2})\s*일?\s*(오후\s*\d{1,2}\s*시(반)?|오전\s*\d{1,2}\s*시(반)?|\d{1,2}\s*시(반)?|\d{1,2}:\d{2})/);
+  if (callMatch) {
+    result.nextCall = _parseKDateTime(parseInt(callMatch[1]), parseInt(callMatch[2]), callMatch[3]);
+  }
+
+  var revenueMatch = text.match(/매출\s+(?:(\d{1,2})[\/월\.](\d{1,2})\s+)?(\d{3,})/);
+  if (revenueMatch) {
+    result.revenue = parseInt(revenueMatch[3]);
+    result.status = '오더';
+    if (revenueMatch[1] && revenueMatch[2]) {
+      var pd = new Date(new Date().getFullYear(), parseInt(revenueMatch[1]) - 1, parseInt(revenueMatch[2]));
+      result.payDate = Utilities.formatDate(pd, 'Asia/Seoul', 'yyyy-MM-dd');
+    }
+  }
+
+  if (!result.status) {
+    if      (/오더/.test(text))                       result.status = '오더';
+    else if (/결보/.test(text))                       result.status = '결보';
+    else if (/미납/.test(text))                       result.status = '미납';
+    else if (/홀딩/.test(text))                       result.status = '홀딩';
+    else if (/취소/.test(text))                       result.status = '취소';
+    else if (/알림톡/.test(text))                     result.status = '부재_알림톡';
+    else if (/부재|[Oo][Ff][Ff]/.test(text))         result.status = '부재/OFF';
+    else if (/잘못신청|결번|대상아님/.test(text))     result.status = '결번/대상아님';
+    else if (/오프닝\s*거절|니즈\s*없음/.test(text)) result.status = '니즈없음';
+    else if (/변심|방문취소/.test(text))              result.status = '방문취소';
+    else if (/중복/.test(text))                       result.status = '중복';
+  }
+
+  if (/우선연락/.test(text)) result.priority = true;
+
+  var assignees = Object.keys(assigneeSet);
+  for (var j = 0; j < assignees.length; j++) {
+    if (text.indexOf(assignees[j]) !== -1) { result.assignee = assignees[j]; break; }
+  }
+
+  if (Object.keys(result).length === 0) return null;
+  return result;
+}
+
+// ============================================
+// 중복 이력 자동 append
+// ============================================
+function syncDuplicateHistory() {
+  try {
+    var threeMonthsAgo = new Date();
+    threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
+    var allResults = [];
+    var hasMore = true, startCursor = null;
+    while (hasMore) {
+      var body = {
+        page_size: 100,
+        filter: { property: '신청일', date: { on_or_after: threeMonthsAgo.toISOString() } }
+      };
+      if (startCursor) body.start_cursor = startCursor;
+      var res = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + DATABASE_ID + '/query', {
+        method: 'post', contentType: 'application/json',
+        headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+        payload: JSON.stringify(body), muteHttpExceptions: true
+      });
+      var data = JSON.parse(res.getContentText());
+      allResults = allResults.concat(data.results || []);
+      hasMore = data.has_more;
+      startCursor = data.next_cursor;
+      Utilities.sleep(300);
+    }
+    var phoneMap = {};
+    allResults.forEach(function(page) {
+      var props = page.properties;
+      var phoneProp = props['연락처'];
+      if (!phoneProp || !phoneProp.rich_text || phoneProp.rich_text.length === 0) return;
+      var phone = phoneProp.rich_text[0].plain_text.replace(/[^0-9]/g, '');
+      if (!phone || phone.length < 9) return;
+      if (!phoneMap[phone]) phoneMap[phone] = [];
+      phoneMap[phone].push(page);
+    });
+    var appendCount = 0;
+    Object.keys(phoneMap).forEach(function(phone) {
+      var pages = phoneMap[phone];
+      if (pages.length < 2) return;
+      pages.sort(function(a, b) {
+        var da = new Date(a.properties['신청일'].date ? a.properties['신청일'].date.start : a.created_time);
+        var db = new Date(b.properties['신청일'].date ? b.properties['신청일'].date.start : b.created_time);
+        return da - db;
+      });
+      var latest = pages[pages.length - 1];
+      var latestProps = latest.properties;
+      var existingContent = '';
+      if (latestProps['내용'] && latestProps['내용'].rich_text) {
+        existingContent = latestProps['내용'].rich_text.map(function(t) { return t.plain_text; }).join('');
+      }
+      if (existingContent.indexOf('[이전이력]') !== -1) return;
+      if (existingContent.indexOf('--- 이전 기록') !== -1) return;
+      var historyLines = '\n\n[이전이력]\n';
+      pages.slice(0, -1).forEach(function(prev) {
+        var pProps   = prev.properties;
+        var pDate    = pProps['신청일'] && pProps['신청일'].date ? pProps['신청일'].date.start : prev.created_time;
+        var pDateStr = pDate.slice(0, 10);
+        var pContent = '';
+        if (pProps['내용'] && pProps['내용'].rich_text) {
+          pContent = pProps['내용'].rich_text.map(function(t) { return t.plain_text; }).join('').trim();
+        }
+        var pAssignee = (pProps['담당자'] && pProps['담당자'].select) ? pProps['담당자'].select.name : '미배정';
+        var pStatus   = (pProps['상태'] && pProps['상태'].select) ? pProps['상태'].select.name : '—';
+        historyLines += '[' + pDateStr + '] ' + (pContent || '내용 없음') + ' / ' + pAssignee + ' / ' + pStatus + '\n';
+      });
+      var newContent = existingContent + historyLines;
+      if (newContent.length > 1990) newContent = newContent.slice(newContent.length - 1990);
+      try {
+        UrlFetchApp.fetch('https://api.notion.com/v1/pages/' + latest.id, {
+          method: 'patch', contentType: 'application/json',
+          headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+          payload: JSON.stringify({
+            properties: { '내용': { rich_text: [{ type: 'text', text: { content: newContent } }] } }
+          }),
+          muteHttpExceptions: true
+        });
+        appendCount++;
+        Utilities.sleep(300);
+      } catch (e) {
+        Logger.log('이력 append 오류 ' + latest.id + ': ' + e.toString());
+      }
+    });
+    Logger.log('syncDuplicateHistory 완료: ' + appendCount + '건 append');
+  } catch (err) {
+    Logger.log('syncDuplicateHistory 에러: ' + err.toString());
+  }
+}
+
+function installSyncDupTrigger() {
+  var triggers = ScriptApp.getProjectTriggers();
+  for (var i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction() === 'syncDuplicateHistory') ScriptApp.deleteTrigger(triggers[i]);
+  }
+  ScriptApp.newTrigger('syncDuplicateHistory').timeBased().everyHours(1).create();
+  Logger.log('syncDuplicateHistory 1시간 트리거 설치 완료');
+}
+
+function installParseLeadsTrigger() {
+  var triggers = ScriptApp.getProjectTriggers();
+  for (var i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction() === 'scanAndParseLeads') ScriptApp.deleteTrigger(triggers[i]);
+  }
+  ScriptApp.newTrigger('scanAndParseLeads').timeBased().everyMinutes(5).create();
+  Logger.log('1분 트리거 설치 완료');
+}
+
+function fixMetaLeadsManual() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var totalSuccess = 0;
+  for (var s = 0; s < SHEET_CONFIGS.length; s++) {
+    var config = SHEET_CONFIGS[s];
+    if (config.type === 'kakao') continue;
+    var sheet = ss.getSheetByName(config.name);
+    if (!sheet) continue;
+    var lastRow = sheet.getLastRow();
+    if (lastRow < 2) continue;
+    for (var row = 2; row <= lastRow; row++) {
+      try {
+        var doneFlag = sheet.getRange(row, META_DONE_COL).getValue();
+        if (doneFlag === 'DONE' || doneFlag === 'SKIP') continue;
+        var rowData = sheet.getRange(row, 1, 1, 18).getValues()[0];
+        var data = parseBulkRow(rowData);
+        if (!data.fullName && !data.phone) continue;
+        if (isMetaTestData(data)) continue;
+        var isoDate;
+        try { var date = new Date(data.createdTime); isoDate = isNaN(date.getTime()) ? new Date().toISOString() : date.toISOString(); }
+        catch(e) { isoDate = new Date().toISOString(); }
+        var payload = {
+          parent: { database_id: DATABASE_ID },
+          properties: {
+            '이름':     { title: [{ text: { content: data.fullName || '미입력' } }] },
+            '신청일':   { date: { start: isoDate } },
+            '연락처':   { rich_text: [{ text: { content: formatMetaPhone(data.phone) } }] },
+            '리드출처': { select: { name: '아라위키' } },
+            '상태':     { select: { name: '신규' } },
+            '캠페인':   { rich_text: [{ text: { content: data.adName || '' } }] },
+            '소스':     { rich_text: [{ text: { content: config.source } }] },
+            '유입경로': { select: { name: convertMetaPlatform(data.platform) } },
+          }
+        };
+        var mappedGrade = mapGrade(data.grade);
+        if (mappedGrade) payload.properties['학년'] = { select: { name: mappedGrade } };
+        UrlFetchApp.fetch('https://api.notion.com/v1/pages', {
+          method: 'post', contentType: 'application/json',
+          headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+          payload: JSON.stringify(payload), muteHttpExceptions: true
+        });
+        sendMetaToSlack(data);
+        sendKakaoAlimtalk(formatMetaPhone(data.phone), data.fullName);
+        sheet.getRange(row, META_DONE_COL).setValue('DONE');
+        totalSuccess++;
+        Utilities.sleep(300);
+      } catch(err) { Logger.log('에러 row ' + row + ': ' + err.toString()); }
+    }
+  }
+  Logger.log('메타 완료: ' + totalSuccess + '건');
+}
+
+function fixPhoneDuplicatesAll() {
+  try {
+    var allPhones = buildExistingPhoneSet();
+    var processedCount = 0;
+    var hasMore = true, startCursor = null;
+    while (hasMore) {
+      var body = { filter: { property: '상태', select: { equals: '신규' } }, page_size: 100 };
+      if (startCursor) body.start_cursor = startCursor;
+      var response = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + DATABASE_ID + '/query', {
+        method: 'post', contentType: 'application/json',
+        headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+        payload: JSON.stringify(body), muteHttpExceptions: true
+      });
+      var data = JSON.parse(response.getContentText());
+      if (!data.results) break;
+      for (var i = 0; i < data.results.length; i++) {
+        var page = data.results[i];
+        var props = page.properties;
+        var phoneProp = props['연락처'];
+        if (!phoneProp || !phoneProp.rich_text || phoneProp.rich_text.length === 0) continue;
+        var phone = phoneProp.rich_text[0].plain_text.replace(/[^0-9]/g, '').trim();
+        if (!phone) continue;
+        var existing = allPhones[phone];
+        if (!existing || existing.count <= 1) continue;
+        var contentProp = props['내용'];
+        var currentContent = '';
+        if (contentProp && contentProp.rich_text) {
+          currentContent = contentProp.rich_text.map(function(t) { return t.plain_text; }).join('');
+        }
+        if (currentContent.indexOf('--- 이전 기록') !== -1) continue;
+        var dupMemo = buildDupMemo(existing);
+        var newContent = (currentContent ? currentContent + '\n' : '') + dupMemo;
+        UrlFetchApp.fetch('https://api.notion.com/v1/pages/' + page.id, {
+          method: 'patch', contentType: 'application/json',
+          headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+          payload: JSON.stringify({ properties: {
+            '상태': { select: { name: '중복' } },
+            '내용': { rich_text: [{ text: { content: newContent } }] }
+          }}), muteHttpExceptions: true
+        });
+        processedCount++;
+        Utilities.sleep(300);
+      }
+      hasMore = data.has_more;
+      startCursor = data.next_cursor;
+      Utilities.sleep(300);
+    }
+    Logger.log('fixPhoneDuplicatesAll 완료: ' + processedCount + '건');
+  } catch(err) { Logger.log('fixPhoneDuplicatesAll 에러: ' + err.toString()); }
+}
+
+// ============================================
+// 메타 웹훅
+// ============================================
+var WEBHOOK_VERIFY_TOKEN = 'araon_webhook_2026';
+
+function doGet(e) {
+  if (e.parameter['hub.mode'] === 'subscribe' &&
+      e.parameter['hub.verify_token'] === WEBHOOK_VERIFY_TOKEN) {
+    return ContentService.createTextOutput(e.parameter['hub.challenge']);
+  }
+  return ContentService.createTextOutput('OK');
+}
+
+function doPost(e) {
+  try {
+    var data = JSON.parse(e.postData.contents);
+
+    // ★ [신규 2026-08] 실무자 상황판 → '중간관리' 체크박스 쓰기
+    if (data.action === 'midmanage') {
+      if (!data.pageId) throw new Error('pageId 없음');
+      var r = UrlFetchApp.fetch('https://api.notion.com/v1/pages/' + data.pageId, {
+        method: 'patch',
+        contentType: 'application/json',
+        headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+        payload: JSON.stringify({ properties: { '중간관리': { checkbox: !!data.checked } } }),
+        muteHttpExceptions: true
+      });
+      return ContentService
+        .createTextOutput(JSON.stringify({ ok: r.getResponseCode() === 200, code: r.getResponseCode() }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // ★ [근무 스테이터스] 활성 토글 저장
+    if (data.action === 'setActive') {
+      if (!data.name) throw new Error('name 없음');
+      var pidA = findStatusPageByName_(data.name);
+      if (!pidA) throw new Error('상태표에 없음: ' + data.name);
+      var rA = UrlFetchApp.fetch('https://api.notion.com/v1/pages/' + pidA, {
+        method: 'patch', contentType: 'application/json',
+        headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+        payload: JSON.stringify({ properties: { '활성': { checkbox: !!data.active } } }),
+        muteHttpExceptions: true
+      });
+      if (rA.getResponseCode() === 200) exportWorkStatusToSheet_();   // ★ 시트 미러 갱신
+      return ContentService
+        .createTextOutput(JSON.stringify({ ok: rA.getResponseCode() === 200, code: rA.getResponseCode() }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // ★ [근무 스테이터스] 요일 토글 저장 (월~토) — 체크박스 true = 근무일
+    if (data.action === 'setDayoff') {
+      if (!data.name || !data.day) throw new Error('name/day 없음');
+      var pidD = findStatusPageByName_(data.name);
+      if (!pidD) throw new Error('상태표에 없음: ' + data.name);
+      var propD = {}; propD[data.day] = { checkbox: !!data.off };
+      var rD = UrlFetchApp.fetch('https://api.notion.com/v1/pages/' + pidD, {
+        method: 'patch', contentType: 'application/json',
+        headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+        payload: JSON.stringify({ properties: propD }),
+        muteHttpExceptions: true
+      });
+      if (rD.getResponseCode() === 200) exportWorkStatusToSheet_();   // ★ 시트 미러 갱신
+      return ContentService
+        .createTextOutput(JSON.stringify({ ok: rD.getResponseCode() === 200, code: rD.getResponseCode() }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // ── 기존: 메타 Leadgen 웹훅 (수정 금지) ──
+    if (data.object === 'page') {
+      for (var i = 0; i < data.entry.length; i++) {
+        var entry = data.entry[i];
+        for (var j = 0; j < entry.changes.length; j++) {
+          var change = entry.changes[j];
+          if (change.field === 'leadgen') processWebhookLead(change.value);
+        }
+      }
+    }
+    return ContentService.createTextOutput('EVENT_RECEIVED');
+  } catch(err) {
+    Logger.log('doPost 에러: ' + err.toString());
+    return ContentService.createTextOutput('ERROR');
+  }
+}
+
+function processWebhookLead(value) {
+  var props = PropertiesService.getScriptProperties();
+  var pageToken = props.getProperty('META_PAGE_TOKEN');
+  var leadgenId = value.leadgen_id;
+  var url = 'https://graph.facebook.com/v18.0/' + leadgenId +
+    '?fields=field_data,ad_id,ad_name,adgroup_id,adset_name,campaign_id,campaign_name,form_id,created_time' +
+    '&access_token=' + pageToken;
+  var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+  var lead = JSON.parse(res.getContentText());
+  if (!lead || lead.error) { Logger.log('메타 API 오류: ' + JSON.stringify(lead)); return; }
+
+  // ★★★ [우혜림 분리 차단 2026-10-05] 우혜림 캠페인 폼이면 기존 노션 스킵 ★★★
+  //   별도 "우혜림 DB" 시트 파이프라인이 처리하므로 여기선 무시.
+  //   (form_id는 "f:" 접두 없이 숫자만 옴 — capiStripPrefix로 안전 정규화)
+  var _fid = capiStripPrefix(lead.form_id);
+  if (EXCLUDED_FORM_IDS.indexOf(String(_fid)) !== -1) {
+    Logger.log('우혜림 캠페인 폼 — 기존 노션 스킵 (form_id: ' + _fid + ')');
+    return;
+  }
+  // ★★★ 차단 끝 ★★★
+
+  var fields = {};
+  if (lead.field_data) {
+    lead.field_data.forEach(function(f) { fields[f.name] = f.values ? f.values[0] : ''; });
+  }
+  var data = {
+    leadId: leadgenId,
+    createdTime: lead.created_time || new Date().toISOString(),
+    adId: lead.ad_id || '', adName: lead.ad_name || '',
+    adsetId: lead.adgroup_id || '', adsetName: lead.adset_name || '',
+    campaignId: lead.campaign_id || '', campaignName: lead.campaign_name || '',
+    formId: lead.form_id || '', platform: value.platform || 'ig',
+    grade: fields['자녀 학년은 어떻게 되나요?'] || fields['학년'] || '',
+    fullName: fields['자녀 이름을 알려주세요'] || fields['이름'] || '',
+    phone: fields['전화번호'] || '', leadStatus: 'CREATED'
+  };
+  if (!data.fullName && !data.phone) return;
+  sendBulkToNotion(data, 'meta_ad');
+  sendMetaToSlack(data);
+  sendKakaoAlimtalk(formatMetaPhone(data.phone), data.fullName);
+  sendMetaCAPI(data);
+  Logger.log('웹훅 리드 처리 완료: ' + data.fullName);
+}
+
+// ============================================
+// 네이버 GFA
+// ============================================
+var NAVER_GFA_DONE_COL = 6;
+function bulkUploadNaverGFA() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('naver_gfa');
+  if (!sheet) { Logger.log('naver_gfa 시트 없음'); return; }
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) { Logger.log('데이터 없음'); return; }
+  var existingPhones = buildExistingPhoneSet();
+  var totalSuccess = 0, totalSkip = 0, totalError = 0;
+  for (var row = 2; row <= lastRow; row++) {
+    try {
+      var doneFlag = sheet.getRange(row, NAVER_GFA_DONE_COL).getValue();
+      if (doneFlag === 'DONE' || doneFlag === 'SKIP') { totalSkip++; continue; }
+      var rowData = sheet.getRange(row, 1, 1, 5).getValues()[0];
+      var rawDate = String(rowData[0] || '').trim();
+      var grade   = String(rowData[2] || '').trim();
+      var name    = String(rowData[3] || '').trim();
+      var phone   = String(rowData[4] || '').trim();
+      if (!name && !phone) { sheet.getRange(row, NAVER_GFA_DONE_COL).setValue('SKIP'); totalSkip++; continue; }
+      var isoDate;
+      try { var d = new Date(rawDate); isoDate = isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString(); }
+      catch(e) { isoDate = new Date().toISOString(); }
+      var cleanPhone = formatPhone(phone).replace(/-/g, '').trim();
+      var existing = existingPhones[cleanPhone];
+      var status = (existing && existing.count > 0) ? '중복' : '신규';
+      var memoText = (existing && existing.count > 0) ? buildDupMemo(existing) : '';
+      var payload = {
+        parent: { database_id: DATABASE_ID },
+        properties: {
+          '이름':     { title: [{ text: { content: name || '미입력' } }] },
+          '신청일':   { date: { start: isoDate } },
+          '연락처':   { rich_text: [{ text: { content: formatPhone(phone) } }] },
+          '리드출처': { select: { name: '아라위키' } },
+          '상태':     { select: { name: status } },
+          '소스':     { rich_text: [{ text: { content: 'naver_gfa' } }] },
+          '유입경로': { select: { name: '네이버검색' } },
+          '내용':     { rich_text: [{ text: { content: memoText } }] },
+        }
+      };
+      var mappedGrade = mapGrade(grade);
+      if (mappedGrade) payload.properties['학년'] = { select: { name: mappedGrade } };
+      UrlFetchApp.fetch('https://api.notion.com/v1/pages', {
+        method: 'post', contentType: 'application/json',
+        headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+        payload: JSON.stringify(payload), muteHttpExceptions: true
+      });
+      touchPhoneMap(existingPhones, cleanPhone);
+      sendKakaoAlimtalk(formatPhone(phone), name);
+      sheet.getRange(row, NAVER_GFA_DONE_COL).setValue('DONE');
+      totalSuccess++;
+      Utilities.sleep(400);
+    } catch(err) {
+      Logger.log('에러 row ' + row + ': ' + err.toString());
+      sheet.getRange(row, NAVER_GFA_DONE_COL).setValue('ERROR');
+      totalError++;
+    }
+  }
+  Logger.log('네이버 GFA 완료 — 성공: ' + totalSuccess + '건 / 스킵: ' + totalSkip + '건 / 에러: ' + totalError + '건');
+}
+
+// ============================================
+// 카카오 비즈니스폼+ API 자동 동기화
+// ============================================
+var BIZFORM_FORM_ID    = 'MA-863';
+var BIZFORM_AD_ACCOUNT = '925754';
+var BIZFORM_PAGE_GUARD = 50;
+
+function fetchBizFormPage(token, cursorId) {
+  var url = 'https://apis.moment.kakao.com/openapi/v4/adAccounts/bizFormPlus/report'
+          + '?formId=' + BIZFORM_FORM_ID + '&size=100';
+  if (cursorId) url += '&cursorId=' + cursorId;
+  var res = UrlFetchApp.fetch(url, {
+    method: 'get',
+    headers: { 'Authorization': 'Bearer ' + token, 'adAccountId': BIZFORM_AD_ACCOUNT },
+    muteHttpExceptions: true
+  });
+  if (res.getResponseCode() !== 200) {
+    throw new Error('HTTP ' + res.getResponseCode() + ': ' + res.getContentText().substring(0, 200));
+  }
+  return JSON.parse(res.getContentText());
+}
+
+function parseBizFormPlusItem(item) {
+  var name = '', grade = '';
+  var answers = item.answers || [];
+  for (var a = 0; a < answers.length; a++) {
+    var q = String(answers[a].question || '');
+    if (q.indexOf('이름') !== -1) name = String(answers[a].answer || '');
+    else if (q.indexOf('학년') !== -1) grade = String(answers[a].answer || '');
+  }
+  var raw = String(item.submittedAt || '').trim();
+  var isoDate = (raw && raw.indexOf(' ') !== -1) ? raw.replace(' ', 'T') + '+09:00' : new Date().toISOString();
+  return { fullName: name, phone: String(item.phoneNumber || ''), grade: grade, createdTime: isoDate, source: 'kakao_bizform' };
+}
+
+function appendKakaoSheet(item, lead) {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('kakao');
+    if (!sheet) { Logger.log('kakao 시트 없음 — 시트 기록 생략'); return; }
+    sheet.appendRow([
+      item.applyId || '',
+      item.submittedAt || '',
+      item.expiresAt || '',
+      formatPhone(lead.phone),
+      lead.grade || '',
+      lead.fullName || '',
+      item.channelAddStatus || '-',
+      item.inflowSource || '모먼트',
+      'DONE'
+    ]);
+  } catch (e) { Logger.log('kakao 시트 기록 에러: ' + e.toString()); }
+}
+
+function notifyBizFormTokenIssue(msg) {
+  try {
+    UrlFetchApp.fetch(SLACK_WEBHOOK_URL, {
+      method: 'post', contentType: 'application/json',
+      payload: JSON.stringify({ text: '⚠️ [비즈폼+] ' + msg }), muteHttpExceptions: true
+    });
+  } catch (e) {}
+}
+
+function checkBizFormToken() {
+  var token = PropertiesService.getScriptProperties().getProperty('KAKAO_BIZ_TOKEN');
+  var res = UrlFetchApp.fetch('https://kapi.kakao.com/v1/business/tokeninfo', {
+    method: 'get',
+    headers: { 'Authorization': 'Bearer ' + token },
+    muteHttpExceptions: true
+  });
+  var code = res.getResponseCode();
+  if (code !== 200) {
+    notifyBizFormTokenIssue('토큰 비정상 (HTTP ' + code + ') — 재발급 필요. ' + res.getContentText().substring(0, 120));
+    return false;
+  }
+  var json = JSON.parse(res.getContentText());
+  if (String(json.status).toUpperCase() !== 'ACTIVE') {
+    notifyBizFormTokenIssue('토큰 status=' + json.status + ' — 재발급 필요');
+    return false;
+  }
+  Logger.log('비즈폼+ 토큰 정상 (ACTIVE)');
+  return true;
+}
+
+function syncKakaoBizFormPlus() {
+  var props  = PropertiesService.getScriptProperties();
+  var token  = props.getProperty('KAKAO_BIZ_TOKEN');
+  var lastId = parseInt(props.getProperty('BIZFORM_LAST_ID') || '0', 10);
+  var newLeads = [], cursorId = null, hasNext = true, guard = 0, order = '';
+  while (hasNext && guard < BIZFORM_PAGE_GUARD) {
+    guard++;
+    var json;
+    try {
+      json = fetchBizFormPage(token, cursorId);
+    } catch (e) {
+      Logger.log('비즈폼+ API 오류: ' + e.toString());
+      if (e.toString().indexOf('HTTP 401') !== -1 || e.toString().indexOf('HTTP 403') !== -1) {
+        notifyBizFormTokenIssue('동기화 중단 — ' + e.toString().substring(0, 120));
+      }
+      return;
+    }
+    var data = json.data || [];
+    var seenOld = false;
+    for (var i = 0; i < data.length; i++) {
+      var id = data[i].applyId || 0;
+      if (id > lastId) newLeads.push(data[i]); else seenOld = true;
+    }
+    // ★ 정렬 방향 판정 (첫 페이지 기준) — 최신순이면 이미 처리한 번호를 만난 페이지에서 멈춘다
+    if (!order && data.length >= 2) {
+      order = ((data[0].applyId || 0) > (data[data.length - 1].applyId || 0)) ? 'desc' : 'asc';
+    }
+    hasNext = json.hasNext === true;
+    cursorId = json.nextCursor;
+    if (order === 'desc' && seenOld) break;
+    if (hasNext) Utilities.sleep(300);
+  }
+  Logger.log('비즈폼+ 조회 ' + guard + '페이지 (정렬 ' + (order || '?') + ')');
+
+  newLeads.sort(function(a, b) { return (a.applyId || 0) - (b.applyId || 0); });
+  var watermark = lastId, success = 0;
+  var existingPhones = newLeads.length > 0 ? buildExistingPhoneSet() : null;
+  for (var j = 0; j < newLeads.length; j++) {
+    try {
+      var item = newLeads[j];
+      var lead = parseBizFormPlusItem(item);
+      if (lead.fullName || lead.phone) {
+        sendKakaoToNotion(lead, existingPhones);
+        sendKakaoToSlack(lead);
+        sendKakaoAlimtalk(formatPhone(lead.phone), lead.fullName);
+        appendKakaoSheet(item, lead);
+        success++;
+        Utilities.sleep(400);
+      }
+      watermark = item.applyId;
+    } catch (err) {
+      Logger.log('비즈폼+ 등록 에러 (applyId ' + newLeads[j].applyId + '): ' + err.toString());
+      break;
+    }
+  }
+  props.setProperty('BIZFORM_LAST_ID', String(watermark));
+  Logger.log('비즈폼+ 동기화 — 신규 ' + success + '건 / watermark ' + watermark);
+}
+
+function setBizFormWatermark() {
+  PropertiesService.getScriptProperties().setProperty('BIZFORM_LAST_ID', '22115');
+  Logger.log('watermark = 22115 세팅 완료');
+}
+
+function installBizFormTrigger() {
+  var triggers = ScriptApp.getProjectTriggers();
+  for (var i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction() === 'syncKakaoBizFormPlus') ScriptApp.deleteTrigger(triggers[i]);
+  }
+  ScriptApp.newTrigger('syncKakaoBizFormPlus').timeBased().everyMinutes(10).create();
+  Logger.log('비즈폼+ 10분 트리거 설치 완료');
+}
+
+// ============================================
+// [안전망] 폼 응답 ↔ 노션 대조
+// ============================================
+var FORM_SHEET_NAME = 'Form Responses 1';
+var RECONCILE_TIME_BUDGET_MS = 270000;
+var RECONCILE_LOOKBACK_DAYS  = 45;
+
+function reconcileFormLeads() {
+  var _t0 = Date.now();
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName(FORM_SHEET_NAME);
+    if (!sheet) { Logger.log('폼 시트 없음: ' + FORM_SHEET_NAME); return; }
+    var lastRow = sheet.getLastRow();
+    if (lastRow < 2) return;
+    var lookbackRows = 200;
+    var startRow = Math.max(2, lastRow - lookbackRows + 1);
+    var numRows = lastRow - startRow + 1;
+    var rows = sheet.getRange(startRow, 1, numRows, 11).getValues();
+    // ★ [2026-10-16] 전체 풀스캔(buildExistingPhoneSet) → 최근 45일·메인DB만 경량 조회로 교체.
+    var existingPhones = _reconcileRecentPhoneSet_(RECONCILE_LOOKBACK_DAYS);
+    var recovered = [];
+    var threeDaysAgo = new Date();
+    threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
+    var _stoppedEarly = false;
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var timestamp = r[0];
+      var name  = String(r[1] || '').trim();
+      var phone = String(r[2] || '').trim();
+      var d;
+      try { d = (timestamp instanceof Date) ? timestamp : new Date(timestamp); } catch(e) { d = null; }
+      if (d && !isNaN(d.getTime()) && d < threeDaysAgo) continue;
+      if (isReconcileJunk(name, phone)) continue;
+      var cleanPhone = formatPhone(phone).replace(/-/g, '').trim();
+      if (cleanPhone.length < 10 || cleanPhone.length > 11) continue;
+      if (existingPhones[cleanPhone] && notionHasNameForPhone_(cleanPhone, name, existingPhones)) continue;
+      // ★ 시간예산 가드 — 느린 작업(노션 삽입) 직전에 체크. 넘으면 중단(넣은 건 다음 실행에서 스킵됨).
+      if (Date.now() - _t0 > RECONCILE_TIME_BUDGET_MS) { _stoppedEarly = true; break; }
+      var values = [r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10]];
+      sendToNotion(values, existingPhones);
+      recovered.push({ name: name || '미입력', phone: formatPhone(phone) });
+      Utilities.sleep(400);
+    }
+    if (recovered.length > 0) {
+      notifyReconcile(recovered);
+      Logger.log('reconcileFormLeads: ' + recovered.length + '건 복구'
+        + (_stoppedEarly ? ' · ⏳ 시간예산 도달로 중단 — 남은 건 다음 실행에서 이어서(자가치유)' : ''));
+    } else {
+      Logger.log('reconcileFormLeads: 누락 없음' + (_stoppedEarly ? ' (시간예산 도달)' : ''));
+    }
+  } catch (err) {
+    Logger.log('reconcileFormLeads 에러: ' + err.toString());
+  }
+}
+
+// ── [추가] reconcile 전용 경량 번호셋 — 메인 노션 "최근 N일"만, 크로스머지 없음 ──
+//   buildExistingPhoneSet와 같은 출력형태({count,names,signupDate,content,assignee,status})라
+//   notionHasNameForPhone_·buildDupMemo·sendToNotion이 그대로 동작.
+function _reconcileRecentPhoneSet_(days) {
+  var map = {};
+  try {
+    var since = new Date();
+    since.setDate(since.getDate() - (days || 45));
+    var hasMore = true, cursor = null, loops = 0;
+    while (hasMore && loops < 80) {
+      loops++;
+      var body = {
+        page_size: 100,
+        filter: { property: '신청일', date: { on_or_after: since.toISOString() } }
+      };
+      if (cursor) body.start_cursor = cursor;
+      var res = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + DATABASE_ID + '/query', {
+        method: 'post', contentType: 'application/json',
+        headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+        payload: JSON.stringify(body), muteHttpExceptions: true
+      });
+      if (res.getResponseCode() !== 200) { Logger.log('[reconcile] 메인DB 조회 실패 ' + res.getResponseCode()); break; }
+      var data = JSON.parse(res.getContentText());
+      (data.results || []).forEach(function(page) {
+        var props = page.properties;
+        var pp = props['연락처'];
+        if (!pp || !pp.rich_text || !pp.rich_text.length) return;
+        var phone = pp.rich_text[0].plain_text.replace(/[^0-9]/g, '').trim();
+        if (!phone) return;
+        var signupDate = '';
+        if (props['신청일'] && props['신청일'].date && props['신청일'].date.start) {
+          try { signupDate = Utilities.formatDate(new Date(props['신청일'].date.start), 'Asia/Seoul', 'M/d'); } catch(e){}
+        }
+        var content = '';
+        if (props['내용'] && props['내용'].rich_text) content = props['내용'].rich_text.map(function(t){return t.plain_text;}).join('');
+        var assignee = (props['담당자'] && props['담당자'].select && props['담당자'].select.name) ? props['담당자'].select.name : '';
+        var status = (props['상태'] && props['상태'].select && props['상태'].select.name) ? props['상태'].select.name : '';
+        var nameProp = props['이름'];
+        var pname = (nameProp && nameProp.title && nameProp.title[0]) ? String(nameProp.title[0].plain_text).trim() : '';
+        if (!map[phone]) {
+          map[phone] = { count: 0, pageId: page.id, signupDate: signupDate, content: content, assignee: assignee, status: status, names: [] };
+        }
+        map[phone].count++;
+        if (pname && map[phone].names.indexOf(pname) === -1) map[phone].names.push(pname);
+      });
+      hasMore = data.has_more; cursor = data.next_cursor;
+      Utilities.sleep(334);
+    }
+    Logger.log('[reconcile] 최근 ' + (days||45) + '일 번호셋 ' + Object.keys(map).length + '건 로드');
+  } catch (e) { Logger.log('[reconcile] 번호셋 예외: ' + e); }
+  return map;
+}
+ 
+function _phoneDupInfo_(cleanPhone) {
+  if (!cleanPhone) return null;
+  var formatted = formatPhone(cleanPhone);   // "010-XXXX-XXXX" (저장형식과 동일)
+  var info = null;
+  function scan(dbId, isWh) {
+    try {
+      var res = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + dbId + '/query', {
+        method: 'post', contentType: 'application/json',
+        headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+        payload: JSON.stringify({ page_size: 25, filter: { property: '연락처', rich_text: { contains: formatted } } }),
+        muteHttpExceptions: true
+      });
+      if (res.getResponseCode() !== 200) { Logger.log('[_phoneDupInfo_] ' + (isWh?'분리':'메인') + 'DB ' + res.getResponseCode()); return; }
+      var data = JSON.parse(res.getContentText());
+      (data.results || []).forEach(function(page) {
+        var props = page.properties;
+        var pp = props['연락처'];
+        var dig = (pp && pp.rich_text && pp.rich_text[0]) ? pp.rich_text[0].plain_text.replace(/[^0-9]/g, '') : '';
+        if (dig !== cleanPhone) return;   // contains 부분매칭 과대검출 방지 — 자릿수 완전일치만 인정
+        if (!info) info = { count: 0, pageId: page.id, signupDate: '', content: '', assignee: '', status: '', names: [] };
+        info.count++;
+        if (!info.signupDate && props['신청일'] && props['신청일'].date && props['신청일'].date.start) {
+          try { info.signupDate = Utilities.formatDate(new Date(props['신청일'].date.start), 'Asia/Seoul', 'M/d'); } catch(e){}
+        }
+        if (!info.content && props['내용'] && props['내용'].rich_text) {
+          info.content = props['내용'].rich_text.map(function(t){return t.plain_text;}).join('') + (isWh ? ' (분리캠페인)' : '');
+        }
+        if (!info.assignee) {
+          if (isWh) { if (props['담당자_P'] && props['담당자_P'].people && props['담당자_P'].people[0]) info.assignee = props['담당자_P'].people[0].name || ''; }
+          else      { if (props['담당자'] && props['담당자'].select) info.assignee = props['담당자'].select.name || ''; }
+        }
+        if (!info.status && props['상태'] && props['상태'].select) info.status = props['상태'].select.name || '';
+        var nm = (props['이름'] && props['이름'].title && props['이름'].title[0]) ? String(props['이름'].title[0].plain_text).trim() : '';
+        if (nm && info.names.indexOf(nm) === -1) info.names.push(nm);
+      });
+    } catch (e) { Logger.log('[_phoneDupInfo_] ' + (isWh?'분리':'메인') + 'DB 예외: ' + e); }
+  }
+  scan(DATABASE_ID, false);
+  if (CROSS_DEDUPE_ON && CROSS_WH_DB_ID) scan(CROSS_WH_DB_ID, true);
+  return info;
+}
+function isReconcileJunk(name, phone) {
+  var n = String(name).toLowerCase();
+  if (n.indexOf('test') !== -1 || name.indexOf('테스트') !== -1) return true;
+  var digits = String(phone).replace(/[^0-9]/g, '');
+  if (!digits) return true;
+  if (/^0+$/.test(digits)) return true;
+  return false;
+}
+
+// [추가 2026-08-12] 특정 번호에 "같은 이름"이 이미 노션에 있는지 확인.
+// 형제·자매(같은 학부모 번호, 다른 학생 이름) 리드가 누락되던 버그 수정용.
+// true = 같은 번호+같은 이름 존재(진짜 중복, 스킵) / false = 이름 다름(새 리드, 등록)
+function notionHasNameForPhone_(cleanPhone, name, phoneMap) {
+  // [최적화 2026-08-13] 노션 재조회 제거 → buildExistingPhoneSet map의 names로 메모리 판정.
+  var targetName = String(name || '').trim();
+  if (!targetName) return true;
+  if (!phoneMap || !phoneMap[cleanPhone]) return false; // 번호 없음 = 새 리드
+  var names = phoneMap[cleanPhone].names || [];
+  for (var k = 0; k < names.length; k++) {
+    if (names[k] === targetName) return true; // 같은 번호+같은 이름 = 중복
+  }
+  return false; // 같은 번호·다른 이름 = 형제 = 새 리드
+}
+
+function notifyReconcile(recovered) {
+  try {
+    var lines = recovered.map(function(x) { return '• ' + x.name + ' (' + x.phone + ')'; }).join('\n');
+    var message = {
+      text: '🛟 [누락복구] 폼엔 있는데 노션에 없던 리드 ' + recovered.length + '건 재삽입 완료',
+      blocks: [
+        { type: 'header', text: { type: 'plain_text', text: '🛟 누락 리드 자동 복구 ' + recovered.length + '건', emoji: true } },
+        { type: 'section', text: { type: 'mrkdwn', text: lines } },
+        { type: 'context', elements: [{ type: 'mrkdwn', text: 'onFormSubmit 유실 추정 · 노션 확인 요망' }] }
+      ]
+    };
+    UrlFetchApp.fetch(SLACK_WEBHOOK_URL, {
+      method: 'post', contentType: 'application/json',
+      payload: JSON.stringify(message), muteHttpExceptions: true
+    });
+  } catch (e) { Logger.log('notifyReconcile 에러: ' + e.toString()); }
+}
+
+// ============================================================
+// Meta CAPI for CRM
+// ============================================================
+var CAPI_EVENT_MAP = {
+  '방문': { event: 'Schedule', withValue: false },
+  '오더': { event: 'Purchase', withValue: true  },
+  '미납': { event: 'Purchase', withValue: true  }
+};
+var CAPI_SEND_VALUE = true;
+var REVENUE_MULTIPLIER = 1000;
+var CAPI_MAX_AGE_DAYS = 7;
+
+function capiSha256(str) {
+  if (!str) return '';
+  var raw = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, str, Utilities.Charset.UTF_8);
+  var hex = '';
+  for (var i = 0; i < raw.length; i++) {
+    var b = raw[i] < 0 ? raw[i] + 256 : raw[i];
+    var h = b.toString(16);
+    hex += h.length === 1 ? '0' + h : h;
+  }
+  return hex;
+}
+
+function capiNormalizePhone(raw) {
+  var p = String(raw || '').replace(/[^0-9]/g, '');
+  if (!p) return '';
+  if (p.indexOf('010') === 0) return '82' + p.substr(1);
+  if (p.indexOf('82') === 0)  return p;
+  if (p.indexOf('0') === 0)   return '82' + p.substr(1);
+  return '82' + p;
+}
+
+function capiStripPrefix(raw) {
+  return String(raw || '').replace(/^[a-z]+:/i, '').trim();
+}
+
+function sendFunnelCAPI(opts) {
+  try {
+    var props        = PropertiesService.getScriptProperties();
+    var PIXEL_ID     = props.getProperty('META_PIXEL_ID');
+    var ACCESS_TOKEN = props.getProperty('META_CAPI_TOKEN');
+    if (!PIXEL_ID || !ACCESS_TOKEN) {
+      Logger.log('sendFunnelCAPI: 토큰/픽셀 없음 — 중단');
+      return false;
+    }
+    var map = CAPI_EVENT_MAP[opts.status];
+    if (!map) return false;
+    var leadId = capiStripPrefix(opts.leadId);
+    var phone  = capiNormalizePhone(opts.phone);
+    if (!leadId && !phone) {
+      Logger.log('sendFunnelCAPI: 매칭키 없음 (leadId/phone 둘 다 비어있음)');
+      return false;
+    }
+    var eventTime = Math.floor(Date.now() / 1000);
+    if (opts.eventTime) {
+      var t = Math.floor(new Date(opts.eventTime).getTime() / 1000);
+      if (!isNaN(t)) eventTime = t;
+    }
+    var ageDays = (Math.floor(Date.now() / 1000) - eventTime) / 86400;
+    if (ageDays > CAPI_MAX_AGE_DAYS) {
+      Logger.log('sendFunnelCAPI: ' + Math.round(ageDays) + '일 경과 — 메타 7일 제한 초과, 스킵');
+      return false;
+    }
+    if (eventTime > Math.floor(Date.now() / 1000)) eventTime = Math.floor(Date.now() / 1000);
+    var userData = {};
+    if (leadId) userData.lead_id = leadId;
+    if (phone)  userData.ph = [capiSha256(phone)];
+    var cleanName = String(opts.name || '').toLowerCase().replace(/\s/g, '');
+    if (cleanName) userData.fn = [capiSha256(cleanName)];
+    userData.country = [capiSha256('kr')];
+    var event = {
+      event_name:    map.event,
+      event_time:    eventTime,
+      event_id:      'araon_' + map.event.toLowerCase() + '_' + (leadId || phone),
+      action_source: 'system_generated',
+      user_data:     userData,
+      custom_data: {
+        lead_event_source: 'araon_notion_crm',
+        event_source:      'crm',
+        lead_stage:        opts.status
+      }
+    };
+    if (map.withValue && CAPI_SEND_VALUE && opts.revenue) {
+      event.custom_data.value    = Number(opts.revenue) * REVENUE_MULTIPLIER;
+      event.custom_data.currency = 'KRW';
+    }
+    var res = UrlFetchApp.fetch('https://graph.facebook.com/v18.0/' + PIXEL_ID + '/events', {
+      method: 'post', contentType: 'application/json',
+      payload: JSON.stringify({ data: [event], access_token: ACCESS_TOKEN }),
+      muteHttpExceptions: true
+    });
+    var code = res.getResponseCode();
+    if (code !== 200) {
+      Logger.log('CAPI 퍼널 전송 실패 (' + code + '): ' + res.getContentText().substring(0, 300));
+      return false;
+    }
+    Logger.log('CAPI ' + map.event + ' 전송 완료 — leadId:' + (leadId || '없음') + ' / ' + opts.status);
+    return true;
+  } catch (err) {
+    Logger.log('sendFunnelCAPI 에러: ' + err.toString());
+    return false;
+  }
+}
+
+function extractCapiFieldsFromPage(props) {
+  var out = { leadId: '', phone: '', name: '', revenue: 0 };
+  if (props['리드ID'] && props['리드ID'].rich_text && props['리드ID'].rich_text.length > 0) {
+    out.leadId = props['리드ID'].rich_text.map(function(t) { return t.plain_text; }).join('').trim();
+  }
+  if (props['연락처'] && props['연락처'].rich_text && props['연락처'].rich_text.length > 0) {
+    out.phone = props['연락처'].rich_text[0].plain_text;
+  }
+  if (props['이름'] && props['이름'].title && props['이름'].title.length > 0) {
+    out.name = props['이름'].title[0].plain_text;
+  }
+  if (props['매출'] && typeof props['매출'].number === 'number') {
+    out.revenue = props['매출'].number;
+  }
+  return out;
+}
+
+function sendMetaCAPI(data) {
+  try {
+    var props        = PropertiesService.getScriptProperties();
+    var PIXEL_ID     = props.getProperty('META_PIXEL_ID');
+    var ACCESS_TOKEN = props.getProperty('META_CAPI_TOKEN');
+    if (!PIXEL_ID || !ACCESS_TOKEN) return;
+    var leadId   = capiStripPrefix(data.leadId);
+    var rawPhone = capiNormalizePhone(String(data.phone || '').replace('p:', ''));
+    var cleanName = String(data.fullName || '').toLowerCase().replace(/\s/g, '');
+    var eventTime;
+    try {
+      var d = (data.createdTime instanceof Date) ? data.createdTime : new Date(data.createdTime);
+      eventTime = Math.floor(d.getTime() / 1000);
+      if (isNaN(eventTime)) eventTime = Math.floor(Date.now() / 1000);
+    } catch(e) { eventTime = Math.floor(Date.now() / 1000); }
+    var userData = {};
+    if (leadId)    userData.lead_id = leadId;
+    if (rawPhone)  userData.ph = [capiSha256(rawPhone)];
+    if (cleanName) userData.fn = [capiSha256(cleanName)];
+    userData.country = [capiSha256('kr')];
+    var payload = {
+      data: [{
+        event_name:    'Lead',
+        event_time:    eventTime,
+        event_id:      'araon_lead_' + (leadId || (eventTime + '_' + rawPhone.substr(-4))),
+        action_source: 'system_generated',
+        user_data:     userData,
+        custom_data: {
+          lead_event_source: 'arawiki_meta_form',
+          event_source:      'crm',
+          lead_stage:        '신규',
+          ad_name:           data.adName || '',
+          campaign_name:     data.campaignName || ''
+        }
+      }],
+      access_token: ACCESS_TOKEN
+    };
+    UrlFetchApp.fetch('https://graph.facebook.com/v18.0/' + PIXEL_ID + '/events', {
+      method: 'post', contentType: 'application/json',
+      payload: JSON.stringify(payload), muteHttpExceptions: true
+    });
+  } catch (err) { Logger.log('메타 CAPI 에러: ' + err.toString()); }
+}
+
+function sendBulkToNotion(data, source, existingPhones) {
+  var isoDate;
+  try {
+    var date = (data.createdTime instanceof Date) ? data.createdTime : new Date(data.createdTime);
+    if (isNaN(date.getTime())) date = new Date();
+    isoDate = date.toISOString();
+  } catch(err) { isoDate = new Date().toISOString(); }
+  var cleanPhone = formatMetaPhone(data.phone).replace(/-/g, '').trim();
+  var existing = existingPhones ? existingPhones[cleanPhone] : _phoneDupInfo_(cleanPhone);
+  var status = (existing && existing.count > 0) ? '중복' : '신규';
+  var dupMemo = (existing && existing.count > 0) ? buildDupMemo(existing) : '';
+  var payload = {
+    parent: { database_id: DATABASE_ID },
+    properties: {
+      '이름':     { title: [{ text: { content: data.fullName || '미입력' } }] },
+      '신청일':   { date: { start: isoDate } },
+      '연락처':   { rich_text: [{ text: { content: formatMetaPhone(data.phone) } }] },
+      '리드출처': { select: { name: '아라위키' } },
+      '상태':     { select: { name: status } },
+      '캠페인':   { rich_text: [{ text: { content: data.adName || '' } }] },
+      '소스':     { rich_text: [{ text: { content: source } }] },
+      '내용':     { rich_text: [{ text: { content: dupMemo } }] },
+      '유입경로': { select: { name: convertMetaPlatform(data.platform) } },
+      '리드ID':   { rich_text: [{ text: { content: capiStripPrefix(data.leadId) } }] },
+    }
+  };
+  var mappedGrade = mapGrade(data.grade);
+  if (mappedGrade) payload.properties['학년'] = { select: { name: mappedGrade } };
+  var response = UrlFetchApp.fetch('https://api.notion.com/v1/pages', {
+    method: 'post', contentType: 'application/json',
+    headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+    payload: JSON.stringify(payload), muteHttpExceptions: true
+  });
+  if (response.getResponseCode() !== 200) throw new Error('노션 응답 오류: ' + response.getContentText().substring(0, 200));
+  var newId_meta = JSON.parse(response.getContentText()).id;
+  assignOne(newId_meta, status);
+  touchPhoneMap(existingPhones, cleanPhone);
+}
+
+function updateLeadFields(pageId, parsed, originalContent, pageProps) {
+  try {
+    var properties = {};
+    var meaningfulChange = false;
+    if (parsed.status)    { properties['상태']       = { select: { name: parsed.status } };        meaningfulChange = true; }
+    if (parsed.visitDate) { properties['방문 일정']   = { date: { start: parsed.visitDate } };       meaningfulChange = true; }
+    if (parsed.nextCall)  { properties['다음 콜']     = { date: { start: parsed.nextCall } };         meaningfulChange = true; } // [2026-09] 다음콜 자동 파싱
+    if (parsed.revenue)   { properties['매출']        = { number: parsed.revenue };                  meaningfulChange = true; }
+    if (parsed.payDate)   { properties['결제일']      = { date: { start: parsed.payDate } };          meaningfulChange = true; }
+    if (parsed.priority)  { properties['📌 우선연락'] = { checkbox: true };                           meaningfulChange = true; }
+    if (parsed.assignee)  { properties['담당자']      = { select: { name: parsed.assignee } }; }
+    // [2026-09-10] 홀딩회수/부재회수 자동 체크 — 이전 상태 → 방문 전환 감지
+    //   홀딩회수: 이전 홀딩 → 방문 / 부재회수: 이전 부재(부재_알림톡 포함) → 방문
+    if (parsed.status === '방문' && pageProps) {
+      var _prevStatus = (pageProps['상태'] && pageProps['상태'].select) ? pageProps['상태'].select.name : '';
+      if (/홀딩/.test(_prevStatus)) {
+        properties['홀딩회수'] = { checkbox: true };
+        meaningfulChange = true;
+      } else if (/부재/.test(_prevStatus)) {
+        properties['부재회수'] = { checkbox: true };
+        meaningfulChange = true;
+      }
+    }
+    if (!meaningfulChange) return false;
+    var newContent = (originalContent + '\n[✓]').substring(0, 1990);
+    properties['내용'] = { rich_text: [{ text: { content: newContent } }] };
+    var response = UrlFetchApp.fetch('https://api.notion.com/v1/pages/' + pageId, {
+      method: 'patch', contentType: 'application/json',
+      headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+      payload: JSON.stringify({ properties: properties }), muteHttpExceptions: true
+    });
+    if (response.getResponseCode() !== 200) {
+      Logger.log('Notion PATCH 실패: ' + response.getContentText().substring(0, 300));
+      return false;
+    }
+    if (parsed.status && CAPI_EVENT_MAP[parsed.status] && pageProps) {
+      var f = extractCapiFieldsFromPage(pageProps);
+      sendFunnelCAPI({
+        leadId:    f.leadId,
+        phone:     f.phone,
+        name:      f.name,
+        status:    parsed.status,
+        revenue:   parsed.revenue || f.revenue,
+        eventTime: new Date()
+      });
+    }
+    return true;
+  } catch (err) { Logger.log('updateLeadFields 에러: ' + err.toString()); return false; }
+}
+
+function sendRecentFunnelEvents() {
+  var sevenDaysAgo = new Date();
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - CAPI_MAX_AGE_DAYS);
+  var sent = 0, skipped = 0;
+  var hasMore = true, startCursor = null;
+  while (hasMore) {
+    var body = {
+      page_size: 100,
+      filter: {
+        and: [
+          { property: '신청일', date: { on_or_after: sevenDaysAgo.toISOString() } },
+          { or: [
+            { property: '상태', select: { equals: '방문' } },
+            { property: '상태', select: { equals: '오더' } },
+            { property: '상태', select: { equals: '미납' } }
+          ]}
+        ]
+      }
+    };
+    if (startCursor) body.start_cursor = startCursor;
+    var res = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + DATABASE_ID + '/query', {
+      method: 'post', contentType: 'application/json',
+      headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+      payload: JSON.stringify(body), muteHttpExceptions: true
+    });
+    var data = JSON.parse(res.getContentText());
+    if (!data.results) break;
+    for (var i = 0; i < data.results.length; i++) {
+      var props = data.results[i].properties;
+      var status = (props['상태'] && props['상태'].select) ? props['상태'].select.name : '';
+      if (!CAPI_EVENT_MAP[status]) { skipped++; continue; }
+      var f = extractCapiFieldsFromPage(props);
+      if (!f.leadId && !f.phone) { skipped++; continue; }
+      var evtTime = null;
+      if (status !== '방문' && props['결제일'] && props['결제일'].date) {
+        evtTime = props['결제일'].date.start;
+      } else if (status === '방문' && props['방문 일정'] && props['방문 일정'].date) {
+        evtTime = props['방문 일정'].date.start;
+      } else if (props['신청일'] && props['신청일'].date) {
+        evtTime = props['신청일'].date.start;
+      }
+      var ok = sendFunnelCAPI({
+        leadId: f.leadId, phone: f.phone, name: f.name,
+        status: status, revenue: f.revenue, eventTime: evtTime
+      });
+      if (ok) sent++; else skipped++;
+      Utilities.sleep(400);
+    }
+    hasMore = data.has_more;
+    startCursor = data.next_cursor;
+    Utilities.sleep(300);
+  }
+  Logger.log('sendRecentFunnelEvents 완료 — 전송: ' + sent + ' / 스킵: ' + skipped);
+}
+
+function backfillLeadIds() {
+  var START = Date.now();
+  var TIME_LIMIT = 4.5 * 60 * 1000;
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var phoneToLeadId = {};
+  for (var s = 0; s < SHEET_CONFIGS.length; s++) {
+    var config = SHEET_CONFIGS[s];
+    if (config.type === 'kakao') continue;
+    var sheet = ss.getSheetByName(config.name);
+    if (!sheet) continue;
+    var lastRow = sheet.getLastRow();
+    if (lastRow < 2) continue;
+    var rows = sheet.getRange(2, 1, lastRow - 1, 16).getValues();
+    for (var r = 0; r < rows.length; r++) {
+      var leadId = capiStripPrefix(rows[r][0]);
+      var phone  = rows[r][14];
+      if (!leadId || !phone) continue;
+      var key = formatMetaPhone(phone).replace(/-/g, '').trim();
+      if (!key) continue;
+      if (!phoneToLeadId[key]) phoneToLeadId[key] = leadId;
+    }
+  }
+  Logger.log('phone-leadId 맵: ' + Object.keys(phoneToLeadId).length + '건');
+  var targets = [];
+  var hasMore = true, cursor = null;
+  while (hasMore) {
+    var body = {
+      page_size: 100,
+      filter: { property: '리드ID', rich_text: { is_empty: true } }
+    };
+    if (cursor) body.start_cursor = cursor;
+    var res = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + DATABASE_ID + '/query', {
+      method: 'post', contentType: 'application/json',
+      headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+      payload: JSON.stringify(body), muteHttpExceptions: true
+    });
+    var data = JSON.parse(res.getContentText());
+    if (!data.results) break;
+    for (var i = 0; i < data.results.length; i++) {
+      var page = data.results[i];
+      var props = page.properties;
+      if (!props['연락처'] || !props['연락처'].rich_text || props['연락처'].rich_text.length === 0) continue;
+      var ph = props['연락처'].rich_text[0].plain_text.replace(/[^0-9]/g, '').trim();
+      if (!ph) continue;
+      var found = phoneToLeadId[ph];
+      if (!found) continue;
+      targets.push({ id: page.id, leadId: found });
+    }
+    hasMore = data.has_more;
+    cursor = data.next_cursor;
+    Utilities.sleep(250);
+    if (Date.now() - START > TIME_LIMIT) {
+      Logger.log('⏱ 수집 중 시간초과 — 다시 실행하세요');
+      break;
+    }
+  }
+  Logger.log('채울 대상: ' + targets.length + '건');
+  var filled = 0, timedOut = false;
+  for (var t = 0; t < targets.length; t++) {
+    if (Date.now() - START > TIME_LIMIT) { timedOut = true; break; }
+    UrlFetchApp.fetch('https://api.notion.com/v1/pages/' + targets[t].id, {
+      method: 'patch', contentType: 'application/json',
+      headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+      payload: JSON.stringify({ properties: {
+        '리드ID': { rich_text: [{ text: { content: targets[t].leadId } }] }
+      }}), muteHttpExceptions: true
+    });
+    filled++;
+    Utilities.sleep(350);
+  }
+  Logger.log('채움: ' + filled + ' / 남음: ' + (targets.length - filled));
+  Logger.log(timedOut ? '⏱ 시간초과 — 다시 실행하세요' : '✅ 이번 라운드 완료');
+}
+
+function mapGrade(grade) {
+  if (!grade) return null;
+  var g = grade.toString().trim();
+  if (g.indexOf(',') !== -1) g = g.split(',')[0].trim();
+  return g || null;
+}
+
+// ════════════════════════════════════════════
+// 담당자 자동 배정 (라운드로빈)
+// ════════════════════════════════════════════
+var STATUS_DB_ID = '3b152211-5108-804f-a4a7-c87116b690ce';
+
+// ★ [배정 재가동 2026-10-07 / 김태석 제외 2026-10-26 / 노영호 제외 2026-10-29]
+//   [2026-11-04] 김우진·김원득 제외, 장윤호 추가. 상태표 '활성 ON'이어도 이 명단에 없으면 배정 안 받음.
+//   [2026-11-17] 서경윤 추가 (노션 계정 표시이름 '의운' / tj9694@gmail.com — 게스트).
+//   (2026-11-18 장윤호 제외로 이중 배정 해소)
+//   ⚠️ 김윤호는 여전히 분리캠페인 전용 — 통합 DB 배정 안 받음.
+//   [2026-11-18] 장윤호 제외 (통합 DB 배정 중단). 기존 담당 리드는 그대로 둠 — fixWrongAssignments 실행 금지(회수됨).
+//   [2026-11-19] 우혜림 재추가.//   [2026-12-09] 김인태 이사 추가.
+var ASSIGN_WHITELIST = ['안준섭','김인태','김성윤','김민성','김예원'];   // [2026-12-18] 5명 체제. 상태표 '활성' ON 행만 배정(김성윤 중복행 방지)
+
+// ★ [이름 규칙] 노션 People 표시이름 → 실제 한글 이름 (영문/닉네임 계정 매핑).
+var ASSIGN_NAME_MAP = {
+  'changgun08@naver.com': '박창건',
+  'kimjuhwan': '김주환',
+  'sunrim': '우혜림',
+  '의운': '서경윤',                 // [2026-11-17] 서경윤 노션 표시이름
+  'tj9694@gmail.com': '서경윤'      // [2026-11-17] 서경윤 노션 계정
+};
+function resolveAssignName_(raw){
+  var n = String(raw || '').trim();
+  return ASSIGN_NAME_MAP[n] || n;
+}
+
+function assignOne(pageId, status) {
+  try {
+    if (!pageId) return;
+    var props = PropertiesService.getScriptProperties();
+    var sr = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + STATUS_DB_ID + '/query', {
+      method: 'post', contentType: 'application/json',
+      headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+      payload: JSON.stringify({ page_size: 50, sorts: [{ property: '이름', direction: 'ascending' }] }),
+      muteHttpExceptions: true
+    });
+    var active = [];
+    var allById = {};
+    (JSON.parse(sr.getContentText()).results || []).forEach(function(p) {
+      var nm = (p.properties['이름'] && p.properties['이름'].title[0]) ? p.properties['이름'].title[0].plain_text : null;
+      var ok = isAvailableToday_(p.properties);
+      var ppl = (p.properties['사람'] && p.properties['사람'].people) ? p.properties['사람'].people : [];
+      var slack = '';
+      var sp = p.properties['슬랙ID'];
+      if (sp && sp.rich_text) sp.rich_text.forEach(function(t){ slack += t.plain_text; });
+      if (nm && ppl.length) {
+        var realNm = resolveAssignName_(nm);
+        allById[ppl[0].id] = { name: realNm, slack: slack.trim() };
+        var _on = p.properties['활성'] ? p.properties['활성'].checkbox : false;   // [2026-12-18] 활성 ON만
+        if (_on && ASSIGN_WHITELIST.indexOf(realNm) !== -1) active.push({ name: realNm, id: ppl[0].id, slack: slack.trim() });
+      }
+    });
+    if (active.length === 0) { Logger.log('assignOne: 활성 담당자 없음'); return; }
+    var assigneeId = null, assigneeName = null, assigneeSlack = '', mode = '';
+    if (status === '중복') {
+      var pg = UrlFetchApp.fetch('https://api.notion.com/v1/pages/' + pageId, {
+        method: 'get',
+        headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+        muteHttpExceptions: true
+      });
+      var phone = '';
+      if (pg.getResponseCode() === 200) {
+        var pc = JSON.parse(pg.getContentText()).properties['연락처'];
+        if (pc && pc.rich_text) pc.rich_text.forEach(function(t){ phone += t.plain_text; });
+      }
+      phone = phone.replace(/[^0-9]/g, '');
+      if (phone.length >= 8) {
+        var qr = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + DATABASE_ID + '/query', {
+          method: 'post', contentType: 'application/json',
+          headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+          payload: JSON.stringify({ page_size: 20, filter: { property: '연락처', rich_text: { contains: phone.slice(-4) } } }),
+          muteHttpExceptions: true
+        });
+        (JSON.parse(qr.getContentText()).results || []).forEach(function(row) {
+          if (assigneeId) return;
+          if (row.id === pageId) return;
+          var rowPh = '';
+          var rpc = row.properties['연락처'];
+          if (rpc && rpc.rich_text) rpc.rich_text.forEach(function(t){ rowPh += t.plain_text; });
+          rowPh = rowPh.replace(/[^0-9]/g, '');
+          if (rowPh !== phone) return;
+          var pp = (row.properties['담당자_P'] && row.properties['담당자_P'].people) ? row.properties['담당자_P'].people : [];
+          var _inActive = pp.length && active.some(function(a){ return a.id === pp[0].id; });
+          if (_inActive && allById[pp[0].id]) {
+            assigneeId = pp[0].id;
+            assigneeName = allById[pp[0].id].name;
+            assigneeSlack = allById[pp[0].id].slack;
+            mode = '승계';
+          }
+        });
+      }
+    }
+    if (!assigneeId) {
+      var idx = parseInt(props.getProperty('ASSIGN_RR_INDEX') || '0', 10);
+      var who = active[idx % active.length];
+      assigneeId = who.id; assigneeName = who.name; assigneeSlack = who.slack;
+      props.setProperty('ASSIGN_RR_INDEX', String(idx + 1));
+      mode = (status === '중복') ? '중복→라운드로빈' : '라운드로빈';
+    }
+    var resp = UrlFetchApp.fetch('https://api.notion.com/v1/pages/' + pageId, {
+      method: 'patch', contentType: 'application/json',
+      headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+      payload: JSON.stringify({ properties: { '담당자_P': { people: [{ id: assigneeId }] } } }),
+      muteHttpExceptions: true
+    });
+    if (resp.getResponseCode() !== 200) {
+      Logger.log('assignOne 실패: ' + resp.getContentText().substring(0, 120));
+      return;
+    }
+    Logger.log('assignOne[' + mode + ']: ' + assigneeName + ' (' + pageId.substring(0, 8) + ')');
+    try {
+      if (SLACK_WEBHOOK_URL && assigneeSlack) {
+        var info = JSON.parse(resp.getContentText()).properties;
+        var nm2 = (info['이름'] && info['이름'].title[0]) ? info['이름'].title[0].plain_text : '(이름미상)';
+        var gr = (info['학년'] && info['학년'].select) ? info['학년'].select.name : '';
+        var src2 = (info['유입경로'] && info['유입경로'].select) ? info['유입경로'].select.name : '';
+        var tag = (status === '중복') ? '🔁 재신청' : '🔔 신규';
+        var txt = tag + ' 배정 → <@' + assigneeSlack + '>\n' + nm2 + (gr ? ' (' + gr + ')' : '') + (src2 ? ' · ' + src2 : '');
+        UrlFetchApp.fetch(SLACK_WEBHOOK_URL, {
+          method: 'post', contentType: 'application/json',
+          payload: JSON.stringify({ text: txt }), muteHttpExceptions: true
+        });
+      }
+    } catch (e2) { Logger.log('멘션 알림 실패(배정은 정상): ' + e2.toString()); }
+  } catch (err) {
+    Logger.log('assignOne 에러(배정만 실패, 리드는 정상): ' + err.toString());
+  }
+}
+
+// ★ [진단] 통합 DB의 '담당자' 관련 속성 타입 + 샘플 값 확인.
+function debugAssigneeProp() {
+  var r = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + DATABASE_ID + '/query', {
+    method: 'post', contentType: 'application/json',
+    headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+    payload: JSON.stringify({ page_size: 10, filter: { property: '상태', select: { equals: '신규' } } }),
+    muteHttpExceptions: true
+  });
+  var results = JSON.parse(r.getContentText()).results || [];
+  Logger.log('신규 샘플 ' + results.length + '건');
+  if (!results.length) { Logger.log('신규 없음'); return; }
+  // 첫 행의 모든 속성명 + 타입 출력
+  var p0 = results[0].properties;
+  var names = Object.keys(p0).filter(function(k){ return /담당|assignee|사람|people/i.test(k); });
+  Logger.log('담당자 관련 속성: ' + names.map(function(k){ return k+'('+p0[k].type+')'; }).join(', '));
+  Logger.log('전체 속성명: ' + Object.keys(p0).join(', '));
+  // 샘플 3건의 담당자 값
+  results.slice(0,5).forEach(function(pg, i){
+    var pr = pg.properties;
+    var sel = (pr['담당자'] && pr['담당자'].select) ? pr['담당자'].select.name : '-';
+    var ppl = (pr['담당자_P'] && pr['담당자_P'].people && pr['담당자_P'].people[0]) ? (pr['담당자_P'].people[0].name||pr['담당자_P'].people[0].id.substring(0,8)) : '-';
+    var nm = (pr['이름'] && pr['이름'].title && pr['이름'].title[0]) ? pr['이름'].title[0].plain_text : '?';
+    Logger.log('  [' + nm + '] 담당자(select):' + sel + ' / 담당자_P(people):' + ppl);
+  });
+}
+
+// ★ [진단 2026-10-07] 통합 DB 상태 분포 + 화이트리스트 밖 담당 건수 확인.
+function debugLeadStatus() {
+  // 화이트 밖 People id 수집
+  var sr = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + STATUS_DB_ID + '/query', {
+    method: 'post', contentType: 'application/json',
+    headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+    payload: JSON.stringify({ page_size: 50 }), muteHttpExceptions: true
+  });
+  var idToName = {};
+  (JSON.parse(sr.getContentText()).results || []).forEach(function(p){
+    var nm = (p.properties['이름'] && p.properties['이름'].title[0]) ? p.properties['이름'].title[0].plain_text : '';
+    var ppl = (p.properties['사람'] && p.properties['사람'].people) ? p.properties['사람'].people : [];
+    if (ppl.length) idToName[ppl[0].id] = resolveAssignName_(nm);
+  });
+
+  var statusCount = {}, assigneeCount = {}, noAssignee = 0, grand = 0;
+  var hasMore = true, cursor = null, loops = 0;
+  while (hasMore && loops < 60) {
+    loops++;
+    var body = { page_size: 100 };
+    if (cursor) body.start_cursor = cursor;
+    var r = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + DATABASE_ID + '/query', {
+      method: 'post', contentType: 'application/json',
+      headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+      payload: JSON.stringify(body), muteHttpExceptions: true
+    });
+    if (r.getResponseCode() !== 200) { Logger.log('조회실패 ' + r.getResponseCode()); break; }
+    var data = JSON.parse(r.getContentText());
+    (data.results || []).forEach(function(pg){
+      grand++;
+      var st = (pg.properties['상태'] && pg.properties['상태'].select) ? pg.properties['상태'].select.name : '(없음)';
+      statusCount[st] = (statusCount[st]||0)+1;
+      var pp = pg.properties['담당자_P'];
+      if (pp && pp.people && pp.people[0]) {
+        var who = idToName[pp.people[0].id] || (pp.people[0].name||'?');
+        assigneeCount[who] = (assigneeCount[who]||0)+1;
+      } else noAssignee++;
+    });
+    hasMore = data.has_more; cursor = data.next_cursor;
+    Utilities.sleep(250);
+  }
+  Logger.log('=== 통합 DB 전체 ' + grand + '건 ===');
+  Logger.log('상태 분포: ' + JSON.stringify(statusCount));
+  Logger.log('담당자별: ' + JSON.stringify(assigneeCount));
+  Logger.log('미배정: ' + noAssignee + '건');
+}
+
+// ★ [진단 2026-10-07] 왜 특정 담당자가 배정 풀에서 빠지는지 확인.
+//   상태표 전원의 (표시이름 → 정규화이름 / 활성 / 오늘가능 / 화이트리스트통과 / 풀포함) 출력.
+function debugAssignPool() {
+  var sr = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + STATUS_DB_ID + '/query', {
+    method: 'post', contentType: 'application/json',
+    headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+    payload: JSON.stringify({ page_size: 50, sorts: [{ property: '이름', direction: 'ascending' }] }),
+    muteHttpExceptions: true
+  });
+  var today = todayKorWeekday_();
+  Logger.log('=== 배정 풀 진단 (오늘=' + today + ') ===');
+  Logger.log('화이트리스트: ' + ASSIGN_WHITELIST.join(', '));
+  var _all = JSON.parse(sr.getContentText()).results || [];
+  Logger.log('상태표 총 ' + _all.length + '행');
+  _all.forEach(function(p) {
+    var props = p.properties;
+    var nm = (props['이름'] && props['이름'].title && props['이름'].title[0]) ? props['이름'].title[0].plain_text : '(이름없음)';
+    var realNm = resolveAssignName_(nm);
+    // '사람' 속성이 다른 이름일 수도 → 가능한 People 키 전부 탐색
+    var peopleKeys = Object.keys(props).filter(function(k){ return props[k] && props[k].type==='people'; });
+    var ppl = [];
+    peopleKeys.forEach(function(k){ if(props[k].people && props[k].people.length) ppl = props[k].people; });
+    var inWL = ASSIGN_WHITELIST.indexOf(realNm) !== -1;
+    var on = props['활성'] ? props['활성'].checkbox : false;
+    var inPool = on && inWL && ppl.length > 0;
+    Logger.log(
+      (inPool ? '✅' : '❌') + ' [' + nm + '] → ' + realNm +
+      ' | 활성:' + (on?'Y':'N') +
+      ' | 화이트:' + (inWL?'Y':'N') +
+      ' | People:' + (ppl.length?'Y':'N') +
+      ' | People속성명:[' + peopleKeys.join(',') + ']'
+    );
+  });
+  Logger.log('=== 끝 ===');
+}
+
+// ★ [잘못 배정 회수 2026-10-07] 화이트리스트 밖(김윤호 등)에게 배정된 신규 리드 회수 → 재배정.
+//   ⚠️ [2026-11-04] 장윤호가 화이트리스트에 들어와 더 이상 회수 대상이 아님.
+//   담당자_P가 화이트리스트 밖 People이고 상태가 '신규'/'중복'인 리드를 찾아 assignOne 재실행.
+function fixWrongAssignments() {
+  // 1) 화이트리스트 People id 집합 수집 (상태표 기준)
+  var sr = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + STATUS_DB_ID + '/query', {
+    method: 'post', contentType: 'application/json',
+    headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+    payload: JSON.stringify({ page_size: 50 }), muteHttpExceptions: true
+  });
+  var wlIds = {};   // 화이트리스트 담당자의 People id
+  (JSON.parse(sr.getContentText()).results || []).forEach(function(p){
+    var nm = (p.properties['이름'] && p.properties['이름'].title[0]) ? p.properties['이름'].title[0].plain_text : '';
+    var realNm = resolveAssignName_(nm);
+    var ppl = (p.properties['사람'] && p.properties['사람'].people) ? p.properties['사람'].people : [];
+    if (ppl.length && ASSIGN_WHITELIST.indexOf(realNm) !== -1) wlIds[ppl[0].id] = realNm;
+  });
+  Logger.log('화이트리스트 People id ' + Object.keys(wlIds).length + '개');
+
+  // 2) 신규/중복 + 담당자_P 있는 리드 전부 훑어서, 담당이 화이트 밖이면 회수 재배정
+  var total = 0, fixed = 0;
+  var hasMore = true, cursor = null, loops = 0;
+  while (hasMore && loops < 60) {
+    loops++;
+    // People 필터는 400 유발 가능 → 상태만 필터, 담당자 유무는 코드에서 판정
+    var body = { page_size: 100, filter: { or: [
+      { property: '상태', select: { equals: '신규' } },
+      { property: '상태', select: { equals: '중복' } }
+    ]}};
+    if (cursor) body.start_cursor = cursor;
+    var r = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + DATABASE_ID + '/query', {
+      method: 'post', contentType: 'application/json',
+      headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+      payload: JSON.stringify(body), muteHttpExceptions: true
+    });
+    if (r.getResponseCode() !== 200) { Logger.log('fixWrong 조회 실패: ' + r.getResponseCode() + ' ' + r.getContentText().substring(0,150)); break; }
+    var data = JSON.parse(r.getContentText());
+    (data.results || []).forEach(function(pg){
+      var pplProp = pg.properties['담당자_P'];
+      var cur = (pplProp && pplProp.people && pplProp.people[0]) ? pplProp.people[0] : null;
+      if (!cur) return;   // 담당자 없음 → fixWrong 대상 아님 (assignAllUnassigned가 처리)
+      total++;
+      if (wlIds[cur.id]) return;   // 이미 화이트리스트 담당 → 그대로 둠
+      // 화이트 밖(김윤호·김우진·김원득·김태석·노영호 등) → 담당자_P 비우고 재배정
+      try {
+        UrlFetchApp.fetch('https://api.notion.com/v1/pages/' + pg.id, {
+          method: 'patch', contentType: 'application/json',
+          headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+          payload: JSON.stringify({ properties: { '담당자_P': { people: [] } } }),
+          muteHttpExceptions: true
+        });
+        Utilities.sleep(250);
+        var st = (pg.properties['상태'] && pg.properties['상태'].select) ? pg.properties['상태'].select.name : '신규';
+        assignOne(pg.id, st);
+        fixed++;
+        Logger.log('회수재배정: ' + (cur.name||cur.id.substring(0,8)) + ' → (재배정)');
+        Utilities.sleep(400);
+      } catch (e) { Logger.log('fixWrong 개별 실패 ' + pg.id.substring(0,8) + ': ' + e); }
+    });
+    hasMore = data.has_more; cursor = data.next_cursor;
+    Utilities.sleep(300);
+  }
+  Logger.log('fixWrongAssignments 완료 — 검사 ' + total + '건 중 ' + fixed + '건 회수재배정');
+}
+
+// ════════════════════════════════════════════
+// ★★ [2026-11-04 일회성] 담당자 통째 이관 — 라운드로빈 안 타고 지정한 한 사람에게 전부 넘김.
+//   배정 명단에서 빠진 사람(김원득 등)이 쥐고 있던 건을 한 명에게 몰아줄 때 사용.
+//   대상 = 통합 DB 상태 '신규'·'중복' 중 담당자_P가 fromName 인 건.
+//   ⚠️ 방문·세팅·오더까지 넘기면 실적이 같이 이동하므로 기본은 신규·중복만 건드린다.
+//      전 상태를 옮기려면 allStatus=true (실적 이동 감수할 때만).
+//   ⚠️ 실행 전 반드시 DryRun 으로 건수·명단 먼저 확인할 것.
+// ════════════════════════════════════════════
+function moveLeads_(fromName, toName, dryRun, allStatus){
+  // 1) 상태표에서 양쪽 People id 찾기
+  var ids = {};
+  var sr = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + STATUS_DB_ID + '/query', {
+    method:'post', contentType:'application/json',
+    headers:{ 'Authorization':'Bearer '+NOTION_TOKEN, 'Notion-Version':'2022-06-28' },
+    payload: JSON.stringify({ page_size: 50 }), muteHttpExceptions:true
+  });
+  (JSON.parse(sr.getContentText()).results || []).forEach(function(p){
+    var nm = (p.properties['이름'] && p.properties['이름'].title[0]) ? p.properties['이름'].title[0].plain_text : '';
+    var realNm = resolveAssignName_(nm);
+    var ppl = (p.properties['사람'] && p.properties['사람'].people) ? p.properties['사람'].people : [];
+    if (ppl.length) ids[realNm] = ppl[0].id;
+  });
+  var fromId = ids[fromName], toId = ids[toName];
+  if (!fromId){ Logger.log('❌ 상태표에 ' + fromName + ' People 연결 없음 — 중단'); return; }
+  if (!toId){   Logger.log('❌ 상태표에 ' + toName   + ' People 연결 없음 — 중단'); return; }
+  Logger.log('=== ' + fromName + ' → ' + toName + (dryRun ? ' [미리보기]' : ' [실행]')
+           + ' / 상태: ' + (allStatus ? '전체' : '신규·중복') + ' ===');
+
+  // 2) 통합 DB 훑으면서 담당이 fromName 인 건만 toName 으로 교체
+  var total = 0, moved = 0, hasMore = true, cursor = null, loops = 0;
+  while (hasMore && loops < 60){
+    loops++;
+    var body = { page_size: 100 };
+    if (!allStatus) body.filter = { or: [
+      { property:'상태', select:{ equals:'신규' } },
+      { property:'상태', select:{ equals:'중복' } }
+    ]};
+    if (cursor) body.start_cursor = cursor;
+    var r = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + DATABASE_ID + '/query', {
+      method:'post', contentType:'application/json',
+      headers:{ 'Authorization':'Bearer '+NOTION_TOKEN, 'Notion-Version':'2022-06-28' },
+      payload: JSON.stringify(body), muteHttpExceptions:true
+    });
+    if (r.getResponseCode() !== 200){ Logger.log('❌ 쿼리 실패: ' + r.getContentText().substring(0,200)); return; }
+    var data = JSON.parse(r.getContentText());
+    (data.results || []).forEach(function(pg){
+      var pp = pg.properties['담당자_P'];
+      var cur = (pp && pp.people && pp.people[0]) ? pp.people[0] : null;
+      if (!cur || cur.id !== fromId) return;
+      total++;
+      var who = (pg.properties['이름'] && pg.properties['이름'].title[0]) ? pg.properties['이름'].title[0].plain_text : '(이름없음)';
+      var st  = (pg.properties['상태'] && pg.properties['상태'].select) ? pg.properties['상태'].select.name : '';
+      if (dryRun){ Logger.log('  · ' + who + ' [' + st + ']'); return; }
+      try{
+        var resp = UrlFetchApp.fetch('https://api.notion.com/v1/pages/' + pg.id, {
+          method:'patch', contentType:'application/json',
+          headers:{ 'Authorization':'Bearer '+NOTION_TOKEN, 'Notion-Version':'2022-06-28' },
+          payload: JSON.stringify({ properties:{ '담당자_P': { people: [{ id: toId }] } } }),
+          muteHttpExceptions:true
+        });
+        if (resp.getResponseCode() === 200){ moved++; Logger.log('  ✅ ' + who + ' [' + st + ']'); }
+        else Logger.log('  ❌ ' + who + ': ' + resp.getContentText().substring(0,120));
+        Utilities.sleep(350);
+      }catch(e){ Logger.log('  ❌ ' + who + ' 예외: ' + e); }
+    });
+    hasMore = data.has_more; cursor = data.next_cursor;
+    Utilities.sleep(300);
+  }
+  Logger.log('=== 대상 ' + total + '건 / ' + (dryRun ? '미리보기 — 변경 없음' : '이관 ' + moved + '건') + ' ===');
+}
+// 실행용 — DryRun 먼저 돌려서 명단 확인한 뒤 아래 것 실행
+function moveWondeukToAhn_DryRun(){ moveLeads_('김원득', '안준섭', true,  false); }
+function moveWondeukToAhn()       { moveLeads_('김원득', '안준섭', false, false); }
+
+// ★ [2026-11-17] 오늘 신청분 중 담당자 빈 신규·중복만 배정 (수동 1회용).
+//   assignAllUnassigned는 DB 전체를 훑어 옛 미배정 리드까지 건드리므로, 범위를 "오늘(KST)"로 한정.
+//   DRY=true면 대상 명단만 로그로 찍고 배정 안 함 → 먼저 DryRun으로 확인.
+function assignTodayUnassigned_DryRun(){ assignTodayUnassigned_(true); }
+function assignTodayUnassigned()       { assignTodayUnassigned_(false); }
+function assignTodayUnassigned_(DRY) {
+  var since = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd') + 'T00:00:00+09:00';
+  var r = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + DATABASE_ID + '/query', {
+    method: 'post', contentType: 'application/json',
+    headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+    payload: JSON.stringify({ page_size: 100, filter: { and: [
+      { property: '담당자_P', people: { is_empty: true } },
+      { property: '신청일', date: { on_or_after: since } }
+    ]}}),
+    muteHttpExceptions: true
+  });
+  if (r.getResponseCode() !== 200) { Logger.log('조회 실패 ' + r.getResponseCode() + ': ' + r.getContentText().substring(0,200)); return; }
+  var res = JSON.parse(r.getContentText()).results || [];
+  var n = 0;
+  res.forEach(function(pg){
+    var pr = pg.properties;
+    var st = (pr['상태'] && pr['상태'].select) ? pr['상태'].select.name : '신규';
+    var nm = (pr['이름'] && pr['이름'].title && pr['이름'].title[0]) ? pr['이름'].title[0].plain_text : '?';
+    var dt = (pr['신청일'] && pr['신청일'].date) ? pr['신청일'].date.start : '';
+    if (st !== '신규' && st !== '중복') { Logger.log('  건너뜀 [' + st + '] ' + nm + ' ' + dt); return; }
+    n++;
+    Logger.log((DRY ? '  대상 ' : '  배정 ') + '[' + st + '] ' + nm + ' ' + dt);
+    if (!DRY) { assignOne(pg.id, st); Utilities.sleep(400); }
+  });
+  Logger.log((DRY ? '[DryRun] ' : '') + '오늘(' + since.substring(0,10) + ') 미배정 신규·중복 ' + n + '건' + (DRY ? ' — 배정 안 함' : ' 배정 시도 완료'));
+}
+
+// ★ [전체 배정 2026-10-07] 지금 쌓여있는 미배정 신규 리드 전부 배정 (수동 1회용).
+//   상태 '신규' + 담당자_P 비어있음 → assignOne 라운드로빈으로 전부 배정.
+function assignAllUnassigned() {
+  var total = 0, done = 0;
+  var hasMore = true, cursor = null, loops = 0;
+  while (hasMore && loops < 60) {
+    loops++;
+    // 담당자 비어있는 리드 전부 (신규 OR 중복) — 상태 무관, 담당자_P만 비었으면 대상
+    var body = { page_size: 100, filter: {
+      property: '담당자_P', people: { is_empty: true }
+    }};
+    if (cursor) body.start_cursor = cursor;
+    var r = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + DATABASE_ID + '/query', {
+      method: 'post', contentType: 'application/json',
+      headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+      payload: JSON.stringify(body), muteHttpExceptions: true
+    });
+    if (r.getResponseCode() !== 200) { Logger.log('assignAll 조회 실패: ' + r.getResponseCode()); break; }
+    var data = JSON.parse(r.getContentText());
+    var results = data.results || [];
+    for (var i = 0; i < results.length; i++) {
+      var pg = results[i];
+      var st = (pg.properties['상태'] && pg.properties['상태'].select) ? pg.properties['상태'].select.name : '신규';
+      // 신규·중복만 배정 대상 (방문/오더/취소 등 이미 진행된 건 제외)
+      if (st !== '신규' && st !== '중복') continue;
+      total++;
+      try {
+        assignOne(pg.id, st);   // ★ 실제 상태 전달 → '중복'이면 이전 담당자 승계 로직 탐
+        done++;
+        Utilities.sleep(400);
+      } catch (e) { Logger.log('assignAll 개별 실패 ' + pg.id.substring(0,8) + ': ' + e); }
+    }
+    hasMore = data.has_more; cursor = data.next_cursor;
+    Utilities.sleep(300);
+  }
+  Logger.log('assignAllUnassigned 완료 — 미배정 ' + total + '건 중 ' + done + '건 배정');
+}
+
+function testAssignOne() {
+  var r = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + DATABASE_ID + '/query', {
+    method: 'post', contentType: 'application/json',
+    headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+    payload: JSON.stringify({ page_size: 1, filter: { and: [
+      { property: '상태', select: { equals: '신규' } },
+      { property: '담당자_P', people: { is_empty: true } }
+    ]}}),
+    muteHttpExceptions: true
+  });
+  var results = JSON.parse(r.getContentText()).results || [];
+  if (results.length === 0) { Logger.log('테스트할 미배정 신규 없음'); return; }
+  assignOne(results[0].id, '신규');
+  Logger.log('→ 노션에서 담당자_P 확인');
+}
+
+// ============================================
+// 토요일 밤 요일 리셋 — 매주 '이번 주 안 되는 날' 초기화
+//   installResetTrigger로 토요일 23시 자동 실행
+// ============================================
+function resetWeekdayOff() {
+  var DAYS = ['월','화','수','목','금','토'];
+  var r = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + STATUS_DB_ID_WORK + '/query', {
+    method: 'post', contentType: 'application/json',
+    headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+    payload: JSON.stringify({ page_size: 50 }), muteHttpExceptions: true
+  });
+  var rows = JSON.parse(r.getContentText()).results || [];
+  var cleared = 0;
+  rows.forEach(function(p) {
+    var propObj = {};
+    DAYS.forEach(function(d){ propObj[d] = { checkbox: false }; });
+    var up = UrlFetchApp.fetch('https://api.notion.com/v1/pages/' + p.id, {
+      method: 'patch', contentType: 'application/json',
+      headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+      payload: JSON.stringify({ properties: propObj }), muteHttpExceptions: true
+    });
+    if (up.getResponseCode() === 200) cleared++;
+    Utilities.sleep(200);
+  });
+  exportWorkStatusToSheet_();   // ★ 리셋 후 시트 미러 갱신 → 화면 즉시 반영
+  Logger.log('요일 리셋 완료: ' + cleared + '/' + rows.length + '명');
+}
+
+
+function reassignStaleLeads() {
+  try {
+    // 1) 화이트리스트 활성자 로드 (assignOne과 동일 기준)
+    var sr = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + STATUS_DB_ID + '/query', {
+      method: 'post', contentType: 'application/json',
+      headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+      payload: JSON.stringify({ page_size: 50, sorts: [{ property: '이름', direction: 'ascending' }] }),
+      muteHttpExceptions: true
+    });
+    var pool = [];
+    (JSON.parse(sr.getContentText()).results || []).forEach(function(p){
+      var nm = (p.properties['이름'] && p.properties['이름'].title[0]) ? p.properties['이름'].title[0].plain_text : null;
+      var ppl = (p.properties['사람'] && p.properties['사람'].people) ? p.properties['사람'].people : [];
+      var slack = '';
+      var sp = p.properties['슬랙ID'];
+      if (sp && sp.rich_text) sp.rich_text.forEach(function(t){ slack += t.plain_text; });
+      var realNm = resolveAssignName_(nm);   // ★ 표시이름 → 한글 정규화
+      // ★ [2026-10-07] 근무 활성 체크 폐기 — 화이트리스트 + People 연결만 보면 됨.
+      var _on = p.properties['활성'] ? p.properties['활성'].checkbox : false;   // [2026-12-18] 활성 ON만
+      if (_on && nm && ppl.length && ASSIGN_WHITELIST.indexOf(realNm) !== -1) {
+        pool.push({ name: realNm, id: ppl[0].id, slack: slack.trim() });
+      }
+    });
+    if (pool.length === 0) { Logger.log('reassignStaleLeads: 활성 담당자 없음 — 중단'); return; }
+
+    // ★ [2026-10-07] 타임아웃(6분 초과) 수정:
+    //   - 전체 기간 → "오늘 신청분"만 대상 (오후2시 미접촉 재배정의 원래 의도)
+    //   - 안전 상한 MAX_REASSIGN 건까지만 (혹시 많아도 6분 안 넘게)
+    var TODAY = Utilities.formatDate(new Date(), 'GMT+9', 'yyyy-MM-dd');
+    var MAX_REASSIGN = 200;
+
+    // 2) 오늘 신청 + 상태 신규 + 담당자 있음 + 메모 없음 수집
+    var targets = [];
+    var hasMore = true, cursor = null, loops = 0;
+    while (hasMore && loops < 30) {
+      loops++;
+      var body = {
+        page_size: 100,
+        filter: { and: [
+          { property: '상태',   select: { equals: '신규' } },
+          { property: '신청일', date:   { equals: TODAY } }   // ★ 오늘 것만
+        ]}
+      };
+      if (cursor) body.start_cursor = cursor;
+      var res = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + DATABASE_ID + '/query', {
+        method: 'post', contentType: 'application/json',
+        headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+        payload: JSON.stringify(body), muteHttpExceptions: true
+      });
+      if (res.getResponseCode() !== 200) { Logger.log('reassign 조회 실패: ' + res.getResponseCode() + ' ' + res.getContentText().slice(0,200)); break; }
+      var data = JSON.parse(res.getContentText());
+      (data.results || []).forEach(function(page){
+        var props = page.properties;
+        // 담당자_P 비어있으면 재배정 대상 아님 (assignAllUnassigned가 처리)
+        var _pp = props['담당자_P'];
+        if (!_pp || !_pp.people || !_pp.people.length) return;
+        // '내용'에 [✓] 흔적 있으면 = 이미 상담/파싱됨 → 건너뜀
+        var content = '';
+        if (props['내용'] && props['내용'].rich_text) content = props['내용'].rich_text.map(function(t){return t.plain_text;}).join('');
+        if (content.indexOf('[✓]') !== -1) return;   // 처리된 리드 제외
+        var curId = (props['담당자_P'] && props['담당자_P'].people && props['담당자_P'].people[0]) ? props['담당자_P'].people[0].id : '';
+        targets.push({ id: page.id, curId: curId });
+      });
+      hasMore = data.has_more; cursor = data.next_cursor;
+      if (targets.length >= MAX_REASSIGN) { Logger.log('reassign: 상한 ' + MAX_REASSIGN + '건 도달 — 이후 생략'); break; }
+      Utilities.sleep(300);
+    }
+    if (targets.length > MAX_REASSIGN) targets = targets.slice(0, MAX_REASSIGN);
+    if (targets.length === 0) { Logger.log('reassignStaleLeads: 오늘 미처리 리드 없음'); return; }
+
+    // 3) 균등 랜덤 재배정 — 리드 순서 셔플 후 pool에 라운드로빈으로 분배 (= 균등)
+    for (var i = targets.length - 1; i > 0; i--) {   // Fisher-Yates 셔플
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = targets[i]; targets[i] = targets[j]; targets[j] = tmp;
+    }
+    for (var k = pool.length - 1; k > 0; k--) {
+      var m = Math.floor(Math.random() * (k + 1));
+      var tp = pool[k]; pool[k] = pool[m]; pool[m] = tp;
+    }
+
+    var assigned = 0, counts = {};
+    pool.forEach(function(p){ counts[p.name] = 0; });
+    var START = Date.now(), BUDGET_MS = 320000;   // 320초 = 6분 한도 전에 안전 종료
+    for (var t = 0; t < targets.length; t++) {
+      if (Date.now() - START > BUDGET_MS) { Logger.log('reassign: 시간 예산 초과 — ' + t + '건에서 안전 종료'); break; }
+      var who = pool[t % pool.length];   // 라운드로빈 = 균등
+      var resp = UrlFetchApp.fetch('https://api.notion.com/v1/pages/' + targets[t].id, {
+        method: 'patch', contentType: 'application/json',
+        headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+        payload: JSON.stringify({ properties: { '담당자_P': { people: [{ id: who.id }] } } }),
+        muteHttpExceptions: true
+      });
+      if (resp.getResponseCode() === 200) { assigned++; counts[who.name]++; }
+      else Logger.log('reassign 패치 실패 ' + targets[t].id.substring(0,8) + ': ' + resp.getResponseCode());
+      Utilities.sleep(350);
+    }
+
+    // 4) 슬랙 요약 알림 (선택)
+    var summary = Object.keys(counts).map(function(n){ return n + ' ' + counts[n]; }).join(' · ');
+    Logger.log('reassignStaleLeads 완료 — 재배정 ' + assigned + '/' + targets.length + '건 · ' + summary);
+    try {
+      if (SLACK_WEBHOOK_URL) {
+        UrlFetchApp.fetch(SLACK_WEBHOOK_URL, {
+          method: 'post', contentType: 'application/json',
+          payload: JSON.stringify({ text: '🔄 미처리 리드 재배정 (오후2시) — 총 ' + assigned + '건\n' + summary }),
+          muteHttpExceptions: true
+        });
+      }
+    } catch(e){ Logger.log('재배정 슬랙 실패(무시): ' + e); }
+  } catch (err) { Logger.log('reassignStaleLeads 에러: ' + err.toString()); }
+}
+
+
+// ============================================
+// [안전망 2026-12-04] 메타 시트 ↔ 노션 대조 — 시트엔 있는데 노션에 없는 리드 재삽입
+//   대상: SHEET_CONFIGS 중 type 'meta' 시트, 최근 META_RECON_DAYS일, S열(19)이 DONE/SKIP/SKIP_TEST 아닌 행
+//   ⚠️ 웹훅(processWebhookLead)으로 들어간 건은 노션엔 있는데 S열이 비어 있음 → 번호+이름으로 노션 확인 후
+//      이미 있으면 등록 안 하고 S열에 DONE만 찍음 (중복 생성 방지)
+//   우혜림 분리 폼(EXCLUDED_FORM_IDS)은 스킵
+//   알림톡·CAPI는 안 보냄 (며칠 지난 리드에 뒤늦게 발송 방지). 배정·슬랙 멘션은 sendBulkToNotion→assignOne이 처리
+//   먼저 reconcileMetaLeads_DryRun() 으로 대상 확인 → reconcileMetaLeads() 실행
+// ============================================
+var META_RECON_DAYS = 14;
+
+function reconcileMetaLeads_DryRun() { reconcileMetaLeads_(true); }
+function reconcileMetaLeads()        { reconcileMetaLeads_(false); }
+
+function reconcileMetaLeads_(DRY) {
+  var _t0 = Date.now();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var since = new Date(); since.setDate(since.getDate() - META_RECON_DAYS);
+  // 노션 최근 (META_RECON_DAYS+7)일 번호셋 — 시트 날짜와 노션 신청일 오차 여유
+  var existingPhones = _reconcileRecentPhoneSet_(META_RECON_DAYS + 7);
+  var recovered = [], marked = 0, skipped = 0, stopped = false;
+
+  for (var s = 0; s < SHEET_CONFIGS.length && !stopped; s++) {
+    var config = SHEET_CONFIGS[s];
+    if (config.type !== 'meta') continue;
+    var sheet = ss.getSheetByName(config.name);
+    if (!sheet) continue;
+    var lastRow = sheet.getLastRow();
+    if (lastRow < 2) continue;
+    var rows  = sheet.getRange(2, 1, lastRow - 1, 18).getValues();
+    var flags = sheet.getRange(2, META_DONE_COL, lastRow - 1, 1).getValues();
+
+    for (var i = 0; i < rows.length; i++) {
+      var flag = String(flags[i][0] || '').trim();
+      if (flag === 'DONE' || flag === 'SKIP' || flag === 'SKIP_TEST') continue;   // ERROR·빈칸만 대상
+      var data = parseBulkRow(rows[i]);
+      if (!data.fullName && !data.phone) continue;
+      var d = new Date(data.createdTime);
+      if (isNaN(d.getTime()) || d < since) continue;
+      var rowNo = i + 2;
+
+      if (isMetaTestData(data)) { if (!DRY) sheet.getRange(rowNo, META_DONE_COL).setValue('SKIP_TEST'); skipped++; continue; }
+      if (EXCLUDED_FORM_IDS.indexOf(capiStripPrefix(data.formId)) !== -1) {   // 우혜림 분리 폼
+        if (!DRY) sheet.getRange(rowNo, META_DONE_COL).setValue('SKIP'); skipped++; continue;
+      }
+
+      var cleanPhone = formatMetaPhone(data.phone).replace(/-/g, '').trim();
+      var name = String(data.fullName || '').trim();
+      if (existingPhones[cleanPhone] && notionHasNameForPhone_(cleanPhone, name, existingPhones)) {
+        // 이미 노션에 있음(웹훅 등) → DONE만
+        if (!DRY) sheet.getRange(rowNo, META_DONE_COL).setValue('DONE');
+        marked++;
+        continue;
+      }
+
+      if (Date.now() - _t0 > RECONCILE_TIME_BUDGET_MS) { stopped = true; break; }
+      if (DRY) {
+        Logger.log('  [누락] ' + config.name + ' ' + rowNo + '행 · ' + (name || '미입력') + ' · ' + formatMetaPhone(data.phone) + ' · ' + data.createdTime);
+        recovered.push({ name: name || '미입력', phone: formatMetaPhone(data.phone) });
+        continue;
+      }
+      try {
+        sendBulkToNotion(data, config.source, existingPhones);   // 실패 시 throw
+        sheet.getRange(rowNo, META_DONE_COL).setValue('DONE');
+        recovered.push({ name: name || '미입력', phone: formatMetaPhone(data.phone) });
+        try { sendMetaToSlack(data); } catch (e1) {}
+        Utilities.sleep(400);
+      } catch (err) {
+        sheet.getRange(rowNo, META_DONE_COL).setValue('ERROR: ' + err.toString().substring(0, 100));
+        Logger.log('reconcileMeta 실패 ' + config.name + ' ' + rowNo + '행: ' + err);
+        if (String(err).indexOf('is not a property') !== -1) { stopped = true; break; }   // 스키마 문제면 전체 중단
+      }
+    }
+  }
+
+  Logger.log((DRY ? '[DryRun] ' : '') + 'reconcileMetaLeads — 누락 ' + recovered.length + '건'
+    + (DRY ? '(등록 안 함)' : ' 재삽입') + ' / 이미 노션에 있음(DONE 표시) ' + marked + '건 / 스킵 ' + skipped + '건'
+    + (stopped ? ' · ⏳ 중단됨 — 다시 실행하면 이어서' : ''));
+  if (!DRY && recovered.length) notifyReconcile(recovered);
+}
+
+// 10분 트리거 (선택) — 1회 실행하면 이후 자동
+function installReconcileMetaTrigger() {
+  var t = ScriptApp.getProjectTriggers();
+  for (var i = 0; i < t.length; i++) if (t[i].getHandlerFunction() === 'reconcileMetaLeads') ScriptApp.deleteTrigger(t[i]);
+  ScriptApp.newTrigger('reconcileMetaLeads').timeBased().everyMinutes(10).create();
+  Logger.log('reconcileMetaLeads 10분 트리거 설치 완료');
+}
+
+// ============================================
+// [2026-12-05] Form Responses 1 전체 대조 + S열 DONE 표시
+//   배경: 9/3 이후 폼 경로(onFormSubmit·reconcileFormLeads)가 시트에 DONE을 안 찍음 → S열이 비어도 누락인지 알 수 없음.
+//         reconcileFormLeads는 최근 3일만 봐서 그보다 오래된 누락은 영구히 안 잡힘.
+//   이 함수: 최근 FORM_AUDIT_DAYS일 폼 응답을 노션(번호+이름)과 대조
+//     · 노션에 있음 → S열 DONE
+//     · 노션에 없음 → DryRun은 로그만 / 실행은 노션 삽입 후 성공 시 DONE (알림톡 안 보냄)
+//   ⚠️ 함께 고칠 것: sendToNotion 함수 안
+//        touchPhoneMap(existingPhones, cleanPhone);  다음 줄에  return true;
+//        catch (err) { Logger.log('노션 에러: ' + err.toString()); }  →  { Logger.log('노션 에러: ' + err.toString()); return false; }
+//      (안 고치면 실패해도 성공으로 보고 DONE을 찍어버림)
+// ============================================
+var FORM_DONE_COL   = 19;    // S열
+var FORM_AUDIT_DAYS = 100;   // 9/3 이후 전부 커버
+
+function auditFormLeads_DryRun() { auditFormLeads_(true); }
+function auditFormLeads()        { auditFormLeads_(false); }
+
+function auditFormLeads_(DRY) {
+  var t0 = Date.now();
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(FORM_SHEET_NAME);
+  if (!sheet) { Logger.log('폼 시트 없음'); return; }
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return;
+  var rows  = sheet.getRange(2, 1, lastRow - 1, 11).getValues();
+  var flags = sheet.getRange(2, FORM_DONE_COL, lastRow - 1, 1).getValues();
+  var since = new Date(); since.setDate(since.getDate() - FORM_AUDIT_DAYS);
+  var phones = _reconcileRecentPhoneSet_(FORM_AUDIT_DAYS + 7);
+  var have = 0, missing = [], junk = 0, fail = 0, nameDiff = 0, stopped = false;
+
+  for (var i = 0; i < rows.length; i++) {
+    if (String(flags[i][0] || '').trim()) continue;              // 이미 표시된 행
+    var r = rows[i], rowNo = i + 2;
+    var d = (r[0] instanceof Date) ? r[0] : new Date(r[0]);
+    if (!d || isNaN(d.getTime()) || d < since) continue;
+    var name = String(r[1] || '').trim(), phone = String(r[2] || '').trim();
+    if (isReconcileJunk(name, phone)) { if (!DRY) sheet.getRange(rowNo, FORM_DONE_COL).setValue('SKIP'); junk++; continue; }
+    var cp = _normKrPhone_(phone);
+    // 예전에 +82 그대로 노션에 들어간 건(숫자 8210…)도 같은 번호로 인정
+    var alt = '82' + cp.substring(1);
+    if (!phones[cp] && phones[alt]) cp = alt;
+    if (phones[cp] && notionHasNameForPhone_(cp, name, phones)) {
+      if (!DRY) sheet.getRange(rowNo, FORM_DONE_COL).setValue('DONE');
+      have++; continue;
+    }
+    // 번호는 노션에 있는데 이름만 다름 = 상담원이 노션 이름을 고친 경우가 대부분 → 넣지 않고 확인용 표시
+    if (phones[cp]) {
+      Logger.log('  [이름다름·확인] ' + rowNo + '행 · 폼 "' + name + '" ↔ 노션 "' + (phones[cp].names || []).join('/') + '" · ' + formatPhone(phone));
+      if (!DRY) sheet.getRange(rowNo, FORM_DONE_COL).setValue('DONE(이름다름)');
+      nameDiff++; continue;
+    }
+    if (Date.now() - t0 > RECONCILE_TIME_BUDGET_MS) { stopped = true; break; }
+    if (DRY) { Logger.log('  [누락] ' + rowNo + '행 · ' + Utilities.formatDate(d, 'Asia/Seoul', 'M/d HH:mm') + ' · ' + (name || '미입력') + ' · ' + formatPhone(phone)); missing.push({ name: name || '미입력', phone: formatPhone(phone) }); continue; }
+    var ok = sendToNotion([r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10]], phones);
+    if (ok === true) { sheet.getRange(rowNo, FORM_DONE_COL).setValue('DONE'); missing.push({ name: name || '미입력', phone: formatPhone(phone) }); }
+    else { sheet.getRange(rowNo, FORM_DONE_COL).setValue('ERROR'); fail++; }
+    Utilities.sleep(400);
+  }
+  Logger.log((DRY ? '[DryRun] ' : '') + 'auditFormLeads — 노션에 있음 ' + have + '건' + (DRY ? '' : '(DONE 표시)') + ' / 이름다름 ' + nameDiff + '건'
+    + ' / 누락 ' + missing.length + '건' + (DRY ? '' : ' 재삽입') + ' / 실패 ' + fail + ' / 정크 ' + junk
+    + (stopped ? ' · ⏳ 시간예산 — 다시 실행하면 이어서' : ''));
+  if (!DRY && missing.length) notifyReconcile(missing);
+}
+
+// +82 / 82 / 공백·하이픈 섞인 번호 → 01012345678 (노션 저장형 숫자와 맞춤)
+function _normKrPhone_(raw) {
+  var p = String(raw || '').replace(/[^0-9]/g, '');
+  if (p.indexOf('8210') === 0) p = '0' + p.substring(2);
+  else if (p.indexOf('82010') === 0) p = p.substring(2);
+  if (p.length === 10 && p.charAt(0) !== '0') p = '0' + p;
+  return p;
+}
+
+// [2026-12-15] 기간을 넓혀서 메타 시트 빈칸 정리 (기본 14일 → 90일)
+function reconcileMetaLeadsWide_DryRun(){ META_RECON_DAYS = 90; reconcileMetaLeads_(true); }
+function reconcileMetaLeadsWide()       { META_RECON_DAYS = 90; reconcileMetaLeads_(false); }
+
+// 구글폼 랜딩 파라미터(I열) → 노션 유입경로. [2026-12-20] google·ig 추가 (전엔 빈칸으로 들어감)
+function landingToSource_(lp) {
+  var s = String(lp || '').toLowerCase().trim();
+  if (!s) return '';
+  if (s.indexOf('insta') >= 0 || s === 'ig') return '인스타그램';
+  if (s.indexOf('google') >= 0) return '구글';
+  if (s.indexOf('toss') >= 0) return '토스';          // [2026-12-20] 토스 광고 예정 — 랜딩 파라미터에 toss 넣으면 자동
+  if (s.indexOf('carrot') >= 0 || s.indexOf('daangn') >= 0) return '당근';
+  if (s.indexOf('kakao') >= 0) return '카카오';
+  if (s.indexOf('naver') >= 0) return '네이버검색';
+  if (s.indexOf('brand') >= 0) return '브랜드';
+  return '';
+}
+
+// 이미 빈칸으로 들어간 건 채우기 — 최근 30일, 유입경로 비어 있고 소스가 google/ig/toss 인 건만.
+//   _DryRun 먼저 돌려서 건수·이름 확인 → 맞으면 본 실행. 담당자·상태는 안 건드림.
+function fixFormSource_DryRun() { fixFormSource_(true); }
+function fixFormSource()        { fixFormSource_(false); }
+function fixFormSource_(DRY) {
+  var since = new Date(Date.now() - 30 * 86400000).toISOString();
+  var cursor = null, n = 0, lines = [];
+  do {
+    var body = { page_size: 100, filter: { and: [
+      { property: '신청일', date: { on_or_after: since } },
+      { property: '유입경로', select: { is_empty: true } }
+    ]}};
+    if (cursor) body.start_cursor = cursor;
+    var r = UrlFetchApp.fetch('https://api.notion.com/v1/databases/' + DATABASE_ID + '/query', {
+      method: 'post', contentType: 'application/json',
+      headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+      payload: JSON.stringify(body), muteHttpExceptions: true
+    });
+    if (r.getResponseCode() !== 200) { Logger.log('조회 실패 ' + r.getResponseCode()); return; }
+    var data = JSON.parse(r.getContentText());
+    (data.results || []).forEach(function(pg) {
+      var p = pg.properties;
+      var src = ((p['소스'] && p['소스'].rich_text) || []).map(function(t){ return t.plain_text; }).join('');
+      var to = landingToSource_(src);
+      if (!to) return;
+      var nm = ((p['이름'] && p['이름'].title) || []).map(function(t){ return t.plain_text; }).join('');
+      n++; lines.push(nm + '(' + src + '→' + to + ')');
+      if (!DRY) {
+        UrlFetchApp.fetch('https://api.notion.com/v1/pages/' + pg.id, {
+          method: 'patch', contentType: 'application/json',
+          headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+          payload: JSON.stringify({ properties: { '유입경로': { select: { name: to } } } }), muteHttpExceptions: true
+        });
+        Utilities.sleep(350);
+      }
+    });
+    cursor = data.has_more ? data.next_cursor : null;
+  } while (cursor);
+  Logger.log((DRY ? '[DryRun] ' : '[적용] ') + '유입경로 채움 ' + n + '건: ' + lines.join(', '));
+}
+
+// ════════════════════════════════════════════════════════════
+// [2026-12-21] 구글애즈·토스애즈 광고 ID → 광고명
+//   워커(toss-lead)가 구글폼 '유입 출처'에 'toss__id:캠페인:광고세트:광고' / 'google__id:캠페인:광고그룹:소재' 로 넣음
+//   → sendToNotion 이 '광고ID매핑' 탭에서 광고명을 찾아 노션 '캠페인' 칸에 넣음
+//   · 매핑에 없으면 '토스_소재123…' 처럼 숫자로 들어감 → 매핑 채운 뒤 refillAdLeadNames() 로 광고명으로 바꿈
+//   · 광고 리드는 '광고리드_로그' 탭에 한 줄씩 남음(소급용)
+// ════════════════════════════════════════════════════════════
+var AD_MAP_SHEET = '광고ID매핑';
+var AD_LOG_SHEET = '광고리드_로그';
+var AD_LOG_HEAD  = ['수신시각', '채널', '캠페인ID', '광고세트ID', '광고ID', '캠페인칸', '노션페이지', '이름'];
+
+// ID → 광고명. 광고(소재) > 광고세트·광고그룹 > 캠페인 순으로 찾고, 없으면 숫자로
+function adNameOf_(ch, ids) {
+  var map = adMap_();
+  var pick = function (k, v) { return (v != null && v !== '') ? map[ch + '|' + k + '|' + String(v)] : ''; };
+  return pick('광고', ids.a) || pick('광고세트', ids.s) || pick('캠페인', ids.c)
+      || (ids.a ? ch + '_소재' + ids.a : ids.s ? ch + '_세트' + ids.s : ch + '_캠페인' + (ids.c || ''));
+}
+function adMap_() {
+  var sh = adSheet_(AD_MAP_SHEET, ['채널(구글/토스)', '구분(캠페인/광고세트/광고)', 'ID', '광고명']);
+  var out = {};
+  if (!sh || sh.getLastRow() < 2) return out;
+  sh.getRange(2, 1, sh.getLastRow() - 1, 4).getDisplayValues().forEach(function (r) {
+    var c = String(r[0]).trim(), k = String(r[1]).trim(), id = String(r[2]).trim().replace(/\.0+$/, ''), n = String(r[3]).trim();
+    if (k === '광고그룹') k = '광고세트';
+    if (k === '소재') k = '광고';
+    if (c && k && id && n) out[c + '|' + k + '|' + id] = n;
+  });
+  return out;
+}
+function adSheet_(name, head) {
+  var ss = SpreadsheetApp.openById(WORK_SS_ID);
+  var sh = ss.getSheetByName(name);
+  if (!sh) {
+    if (!head || !head.length) return null;
+    sh = ss.insertSheet(name);
+    sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
+    sh.getRange('B:E').setNumberFormat('@');   // ID는 긴 숫자라 글자로 보관(지수표기 방지)
+  }
+  return sh;
+}
+
+// 매핑을 나중에 채웠을 때 — 숫자로 들어간 건들의 노션 캠페인 칸을 광고명으로. DryRun 먼저
+function refillAdLeadNames_DryRun() { refillAdLeadNames_(true); }
+function refillAdLeadNames()        { refillAdLeadNames_(false); }
+function refillAdLeadNames_(DRY) {
+  var log = adSheet_(AD_LOG_SHEET, []);
+  if (!log || log.getLastRow() < 2) { Logger.log('광고리드_로그 없음'); return; }
+  var rows = log.getRange(2, 1, log.getLastRow() - 1, 8).getDisplayValues(), n = 0, lines = [];
+  rows.forEach(function (r, i) {
+    if (!r[6]) return;
+    var now = adNameOf_(r[1], { c: r[2], s: r[3], a: r[4] });
+    if (now === r[5]) return;
+    n++; lines.push(r[7] + ' ' + r[5] + '→' + now);
+    if (DRY) return;
+    UrlFetchApp.fetch('https://api.notion.com/v1/pages/' + r[6], {
+      method: 'patch', contentType: 'application/json',
+      headers: { 'Authorization': 'Bearer ' + NOTION_TOKEN, 'Notion-Version': '2022-06-28' },
+      payload: JSON.stringify({ properties: { '캠페인': { rich_text: [{ text: { content: now } }] } } }), muteHttpExceptions: true
+    });
+    log.getRange(i + 2, 6).setValue(now);
+    Utilities.sleep(350);
+  });
+  Logger.log((DRY ? '[DryRun] ' : '[적용] ') + '광고명 바뀔 건 ' + n + '건: ' + lines.join(', '));
+}

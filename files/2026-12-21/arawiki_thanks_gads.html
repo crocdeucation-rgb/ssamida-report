@@ -1,0 +1,88 @@
+<meta name="robots" content="noindex,nofollow,noarchive"><!-- 아라위키 신청 완료 페이지 (/thanks) — 아임웹 코드 위젯에 붙여넣기 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!-- 토스 픽셀 설치 스크립트 (토스애즈 가이드 원문 그대로) -->
+<script>
+!function(t){try{if("function"==typeof t.TossPixel)return;if("function"!=typeof Proxy)return
+;!function(t){function n(n){var r=new Proxy({},{get:function(e,i){
+if("string"==typeof i&&"then"!==i&&"toJSON"!==i){if(!(i in e))e[i]=function(){try{
+t._tpq.push([n,i,Array.prototype.slice.call(arguments)])}catch(t){}return r};return e[i]}}})
+;return r}n(),t._tpq=Array.isArray(t._tpq)?t._tpq:[],t.TossPixel=n}(t)
+;var n=t.document,r=n.createElement("script");r.type="text/javascript",r.async=!0,
+r.src="https://static.toss.im/lex/v1.js",(n.head||n.documentElement).appendChild(r)}catch(t){return}
+}(window);
+</script>
+<style>
+  /* 상세페이지와 같은 폰트(프리텐다드)로 통일. 아임웹이 제목에 자기 폰트를 직접 지정하므로 강제 적용 */
+  #ars-thanks, #ars-thanks * { font-family:'Pretendard Variable','Pretendard','Noto Sans KR','Apple SD Gothic Neo',sans-serif !important; }
+  #ars-thanks { background:#fff; padding:96px 24px 120px; text-align:center; }
+  #ars-thanks .box { max-width:520px; margin:0 auto; }
+  #ars-thanks .ico { width:72px; height:72px; border-radius:50%; background:#eef2ff; color:#2248c8; font-size:34px; font-weight:900; display:flex; align-items:center; justify-content:center; margin:0 auto 24px; }
+  #ars-thanks h1 { font-size:clamp(24px,4vw,32px); font-weight:900; color:#1a1a1a; letter-spacing:-.04em; line-height:1.35; word-break:keep-all; }
+  #ars-thanks h1 span { color:#2248c8; }
+  #ars-thanks p { margin-top:14px; font-size:15px; color:#666; line-height:1.8; word-break:keep-all; }
+  #ars-thanks ol { margin:32px 0 0; padding:20px 24px; list-style:none; background:#f5f7ff; border-radius:14px; text-align:left; }
+  #ars-thanks li { font-size:14px; color:#1a1a1a; line-height:1.7; padding:6px 0; word-break:keep-all; }
+  #ars-thanks li b { color:#2248c8; margin-right:8px; }
+  #ars-thanks a.btn { display:inline-block; margin-top:32px; background:#2248c8; color:#fff; font-size:15px; font-weight:700; padding:16px 32px; border-radius:12px; text-decoration:none; }
+</style>
+
+<div id="ars-thanks">
+  <div class="box">
+    <div class="ico">✓</div>
+    <h1>공부방법 무료 상담 신청이<br><span>완료</span>되었습니다</h1>
+    <p>남겨주신 연락처로 담당 선생님이 전화드립니다.</p>
+    <ol>
+      <li><b>1</b>담당 선생님이 전화로 상담 일정을 잡습니다</li>
+      <li><b>2</b>아이의 노트필기와 공부습관을 같이 봅니다</li>
+      <li><b>3</b>겨울방학 공부방법을 안내해 드립니다</li>
+    </ol>
+    <a class="btn" href="/">아라온스쿨 더 둘러보기</a>
+  </div>
+</div>
+
+<script>
+(function(){
+  /* ▼ 토스 픽셀: 토스애즈 > 광고 도구 > 전환 및 추적 연동 에서 만든 전환 추적 코드 ID를 따옴표 안에 붙여넣기 (비워두면 아무것도 보내지 않음) ▼ */
+  var TOSS_PIXEL_CODE = '4081845812533512666';
+
+  /* ▼ 구글 애즈: 목표 > 전환 > 웹사이트 액션 > 태그 설정 > 직접 설치 화면의 값 2개만 붙여넣기 (비워두면 아무것도 보내지 않음) ▼ */
+  var GADS_ID    = '';   // 예: 'AW-1234567890'
+  var GADS_LABEL = '';   // 예: 'AbCdEfGhIjKlMnOp'  (send_to 의 / 뒤 부분)
+
+  // 구글 태그 불러오기 (사이트에 이미 있으면 다시 안 불러옴)
+  if (GADS_ID) {
+    window.dataLayer = window.dataLayer || [];
+    if (typeof window.gtag !== 'function') {
+      window.gtag = function(){ window.dataLayer.push(arguments); };
+      var gs = document.createElement('script');
+      gs.async = true; gs.src = 'https://www.googletagmanager.com/gtag/js?id=' + GADS_ID;
+      (document.head || document.documentElement).appendChild(gs);
+      window.gtag('js', new Date());
+    }
+    window.gtag('config', GADS_ID);
+  }
+
+  // 폼을 실제로 제출하고 넘어온 경우에만 전환을 1번 보냄 (새로고침·직접 접속은 제외)
+  var ok = false;
+  try {
+    ok = sessionStorage.getItem('ars_lead_done') === '1';
+    sessionStorage.removeItem('ars_lead_done');
+  } catch(e) {}
+  if (!ok) return;
+
+  // ⓪ 토스 픽셀: 상담 신청(리드) 1건. 위 TOSS_PIXEL_CODE 가 비어 있으면 보내지 않음
+  if (TOSS_PIXEL_CODE && typeof window.TossPixel === 'function') {
+    try { window.TossPixel(TOSS_PIXEL_CODE).lead({ lead_type:'Consultation', event_id:'lead_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8), custom_param1:'arawiki_complete' }); } catch (e) {}
+  }
+
+  // ① 구글 애즈: 상담 신청 전환 1건. 위 GADS_ID·GADS_LABEL 이 비어 있으면 보내지 않음
+  if (GADS_ID && GADS_LABEL && typeof window.gtag === 'function') {
+    try { window.gtag('event', 'conversion', { send_to: GADS_ID + '/' + GADS_LABEL }); } catch (e) {}
+  }
+
+  // ② 메타: 지금 Lead 이벤트를 다른 곳에서 안 보내고 있을 때만 맨 앞 // 를 지움
+  // if (typeof fbq === 'function') fbq('track', 'Lead');
+
+  // ③ 챗GPT 광고: 계정 만들고 받은 전환 코드를 여기에 넣음
+})();
+</script>

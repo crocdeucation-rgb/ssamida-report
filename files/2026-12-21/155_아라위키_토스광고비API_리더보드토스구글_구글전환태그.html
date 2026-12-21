@@ -1,0 +1,88 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>아라위키 토스 광고비 API · 구글 전환 태그</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"><style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#F4F5EF;color:#171A14;font:16px/1.75 Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:40px 22px 80px}
+h1{font-size:26px;line-height:1.35;letter-spacing:-.02em;margin:0 0 18px;font-weight:800}
+h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-top:1px solid #D9DCCF;font-weight:800}
+h3{font-size:17px;margin:26px 0 8px;font-weight:700}
+p,li{font-size:15.5px}
+a{color:#4E6A0A;word-break:break-all}
+code{background:#E8EADF;border-radius:4px;padding:1px 5px;font:13.5px/1.5 ui-monospace,Consolas,monospace}
+pre{background:#1D2118;color:#E9EDDC;border-radius:10px;padding:14px;overflow-x:auto}pre code{background:none;color:inherit;padding:0}
+.tw{overflow-x:auto;margin:12px 0;border:1px solid #D9DCCF;border-radius:10px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
+th,td{padding:9px 12px;border-bottom:1px solid #E6E8DD;text-align:left;vertical-align:top}
+th{background:#EEF0E6;font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid #9DB23A;background:#fff}
+li.todo{list-style:none;margin-left:-18px}
+hr{border:0;border-top:1px solid #D9DCCF;margin:28px 0}
+@media(max-width:560px){main{padding:24px 14px 60px}h1{font-size:21px}h2{font-size:18px}}
+</style><!--ssr-mobile--><style>@media(max-width:900px){html{-webkit-text-size-adjust:100%}
+img,video,svg{max-width:100%;height:auto}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+pre,code{white-space:pre-wrap;word-break:break-all}}</style></head><body><main><h1>12/21 업무 정리 — 토스 광고비 API 연동 · 리더보드 토스/구글 채널 · 구글애즈 전환 태그</h1>
+<p>이전 문서: 151 (토스 픽셀·토스 소재·웹훅)</p>
+<h2>1. 토스애즈 소재 심사</h2>
+<ul>
+<li>반려 사유 2건 처리: ① 랜딩에 로고 없음 → 상세페이지 히어로에 로고 추가(151 참고) ② 세로형 영상 하단 자막이 토스 문구와 겹침 → 안전영역 재인코딩</li>
+<li>결과: S1 겨울방학계획표 · S2 오답노트 · S3 노트필기(저요) <strong>3종 노출중</strong>. 노트릴스 재편집은 반려, 사용자가 직접 처리</li>
+</ul>
+<h2>2. 토스 광고비 → 광고비 시트 자동 수집 (완료, 실행 확인)</h2>
+<ul>
+<li>근거 문서: 토스애즈 API 문서는 <code>toss-ads.gitbook.io/toss-ads</code> (광고주 가이드 <code>/guide</code>와 별도 공간)</li>
+<li>토큰: <code>POST https://oauth2.cert.toss.im/token</code> (client_credentials, scope <code>ads:report.read</code>, 유효 약 1년)</li>
+<li>리포트: <code>POST https://tossads-api.toss.im/v1/reports/query</code> (period 최대 190일, KST)</li>
+<li><code>spend</code> = <strong>VAT 제외</strong> → 저장소 규칙 "전 채널 VAT 별도 통일"과 일치</li>
+<li>무상/유상 구분 필드 없음</li>
+<li>키 발급: 광고주센터 광고계정 → 광고도구 → API 키 (계정장만), 권한 = 맞춤 보고서 조회</li>
+<li>스크립트 속성(대쉬보드 GAS): <code>TOSS_CLIENT_ID</code>, <code>TOSS_CLIENT_SECRET</code>, <code>TOSS_FREE_TOTAL = 5000000</code> (지갑에 들어온 무상 500만)</li>
+<li>함수: <code>tossSpendSync()</code> → 광고비 시트(AD_SPEND_SS_ID)의 <code>토스애즈</code> 탭을 매번 새로 씀</li>
+<li>칸: A 날짜 · B 캠페인 · C TOSS · D 노출 · E 클릭 · F 소진비용(VAT제외) · G 리드(토스집계) · J 무상금액 · L1 갱신시각/무상잔여</li>
+<li>무상 계산: 누적 소진액이 TOSS_FREE_TOTAL에 닿을 때까지 J=F (무상 먼저 소진 가정)</li>
+<li>트리거 <code>setupTossSpendTrigger()</code>: 매일 07시·19시 (메타 저장 19:30 전)</li>
+<li>첫 실행 16:41: 1행, 소진 33,490원, 무상잔여 4,966,510</li>
+<li><strong>확인 필요</strong>: 며칠 뒤 지갑 감소액과 API 소진비용 비교. 지갑 감소액 ≈ 소진비용×1.1이면 TOSS_FREE_TOTAL을 4545455로 변경</li>
+</ul>
+<h2>3. 대쉬보드 GAS 수정 (v4, 파일 Code_토스구글_20261221.gs)</h2>
+<ul>
+<li><code>srcToChannel</code>: <code>toss</code>/<code>toss_test</code> → <strong>토스</strong>, <code>google</code>/<code>youtube</code> → <strong>구글</strong> (전엔 둘 다 기타)</li>
+<li>ROUTE_KEYS·channelLabel·코호트 라벨에 토스·구글 추가</li>
+<li><code>sumSpendFromSheet</code> 옵션 추가: <code>gross</code>(무상 포함), <code>freeOnly</code>(무상만). 기본은 기존대로 J(무상) 차감</li>
+<li>광고비 탭: <code>토스애즈</code>, <code>구글애즈</code>(구글은 탭만 준비, 입력 방법 미정)</li>
+<li><strong>토스 무상 원칙 (사용자 확정: 광고비에 합치면 안 되고 무료 표시 필수)</strong></li>
+<li>총괄 합계(<code>_그로스_총괄</code>)·유입경로별 합계·전체 광고비/전체 ROAS·담당자 투입원가 → 토스 <strong>제외</strong></li>
+<li>토스 줄 광고비 = 무상 포함 소진액(CPL 계산용), ROAS = <code>'무상'</code> 문자열</li>
+<li><code>_타채널_토스</code> 행: 소진액 / 무상 / 구글 금액 기록</li>
+<li>캠페인 표 광고비: 캠페인명 <code>토스</code>/<code>구글</code> 줄에 채널 광고비 연결</li>
+<li>사용자 할 일: v4로 교체 → <code>getLeadStats</code> → <code>dashFirestorePush</code></li>
+</ul>
+<h2>4. 통합 리더보드 dashboard.html (커밋 완료)</h2>
+<ul>
+<li>레포 <code>crocdeucation-rgb/image</code> main, 커밋 <code>8005852</code></li>
+<li>캠페인 성과 표 토스 줄: 채널 배지 옆 노란 <code>무상</code> 배지, 광고비 칸 <code>₩금액 무상</code>, ROAS <code>무상</code>(갈색), 모바일 줄 <code>(무상)</code></li>
+<li>화면 확인은 아직 안 함</li>
+</ul>
+<h2>5. 리더보드에 토스 줄이 안 보이는 이유 (미해결)</h2>
+<ul>
+<li>캠페인 표는 이번 달 DB ≥ 1인 비메타 채널만 표시. 구글 줄(DB 8)은 보임 → 채널 분류 코드는 동작</li>
+<li>노션 <code>소스 = toss</code> 리드가 0건 → 확인할 것: ① 토스애즈 탭 G칸(토스 집계 리드) ② Form_Responses I열 <code>toss</code> 행 ③ 시트→노션 동기화가 유입페이지를 소스로 옮기는지</li>
+</ul>
+<h2>6. 구글애즈 디맨드젠</h2>
+<ul>
+<li>예산: 총액 5,000,000 / 12/18~1/18 (32일) → 하루 약 156,250원 지출은 정상</li>
+<li>진행 단계 '전환수 문제가 감지됨' = /complete에 전환 태그 없음. 전환수 최대화 입찰이 학습 불가</li>
+<li>결정: <strong>예산 증액 보류</strong>, 전환 태그 먼저. 전환 쌓이고 CPL 메타 수준(4만원대) 근접 시 증액 검토</li>
+<li>완료 페이지 코드 <code>arawiki_thanks_gads.html</code> 전달: 상단 <code>GADS_ID</code>, <code>GADS_LABEL</code> 두 값만 채우면 gtag 로드 + <code>ars_lead_done</code> 있을 때만 conversion 전송. 비어 있으면 아무것도 안 보냄. 토스 픽셀 그대로</li>
+<li>사용자 할 일: 목표 → 전환 → 웹사이트 액션 → 태그 설정 → 직접 설치에서 ID·라벨 복사 → 값 '값 사용 안 함' → 아임웹 완료 페이지 교체 → 테스트 신청 1건 → 다음 날 '최근 전환 기록됨' 확인</li>
+</ul>
+<h2>7. 남은 일</h2>
+<ul>
+<li class="todo">☐ 대쉬보드 GAS v4 교체·실행 (<code>getLeadStats</code> → <code>dashFirestorePush</code>), <code>setupTossSpendTrigger</code> 1회</li>
+<li class="todo">☐ 토스 리드 노션 유입 경로 확인(5번)</li>
+<li class="todo">☐ 구글 전환 ID·라벨 입력, 완료 페이지 교체, 테스트</li>
+<li class="todo">☐ 구글 광고비 대시보드 연동 방식 결정 (<code>구글애즈</code> 탭)</li>
+<li class="todo">☐ 토스 무상 VAT 기준 확인(2번)</li>
+<li class="todo">☐ 151 잔여: 상세페이지 v3 아임웹 교체, 다른 아라위키 페이지 고민 entry/동의문, Cloudflare FORWARD_TEST 삭제·테스트 행 삭제, 노트릴스 재편집(사용자)</li>
+</ul></main></body></html>

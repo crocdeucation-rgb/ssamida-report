@@ -1,0 +1,152 @@
+// 토스애즈·구글애즈 리드폼 웹훅 → 아라위키 구글폼(기존 시트·자동배정 흐름)으로 전달
+// [2026-12-21] 광고 ID를 유입 출처에 같이 실음('toss__id:캠페인:광고세트:광고') → 아라위키가 광고ID매핑 탭으로 광고명 변환
+//              구글애즈 웹훅은 /google 주소로 받음 (구글애즈 리드양식 '키' = GOOGLE_LEAD_KEY)
+// Cloudflare Workers 용. 비밀값은 코드에 넣지 말고 Worker 설정 > 변수 및 비밀(Secret)에 넣는다.
+//   TOSS_SECRET   : 토스애즈 웹훅 시크릿 키 (필수)
+//   GOOGLE_LEAD_KEY : 구글애즈 리드양식 웹훅의 '키' 칸 값 (구글 연결할 때만)
+//   FORWARD_TEST  : "1" 이면 테스트 발송(is_test:true)도 이름 앞에 [테스트]를 붙여 시트로 보낸다. 평소엔 비워 둔다.
+
+const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeYs19kwrsbgIhMTItn9QdE2Jb8nRXnf_flRRH1iuyX5Rwwjw/formResponse';
+const ENTRY = {
+  name:    'entry.1233276013', // 학생 이름
+  phone:   'entry.1555829677', // 휴대폰 번호
+  grade:   'entry.1586487334', // 학년
+  concern: 'entry.1729197554', // 고민 (메모)
+  source:  'entry.872243997',  // 유입 출처
+};
+const MAX_SKEW_SEC = 300;
+
+export default {
+  async fetch(request, env) {
+    if (request.method !== 'POST') return new Response('ok', { status: 200 });
+    if (new URL(request.url).pathname === '/google') return handleGoogle(request, env);
+
+    // 1) 원본 바이트 그대로 읽기 (서명은 원본으로 계산)
+    const raw = await request.text();
+    const ts = request.headers.get('X-TossAds-Timestamp') || '';
+    const sigHeader = request.headers.get('X-TossAds-Signature') || '';
+
+    // 2) 시각 확인 (300초)
+    const now = Math.floor(Date.now() / 1000);
+    if (!/^\d+$/.test(ts) || Math.abs(now - Number(ts)) > MAX_SKEW_SEC) {
+      return new Response('stale', { status: 401 });
+    }
+
+    // 3) 서명 확인: HMAC-SHA256("{timestamp}.{body}"), 헤더 "v1=hex[,v1=hex]"
+    if (!env.TOSS_SECRET) return new Response('no secret', { status: 500 });
+    const expected = await hmacHex(env.TOSS_SECRET, ts + '.' + raw);
+    const sent = sigHeader.split(',').map(s => s.trim().replace(/^v1=/, '').toLowerCase());
+    if (!sent.some(s => safeEqual(s, expected))) {
+      return new Response('bad signature', { status: 401 });
+    }
+
+    // 4) 내용 읽기 (모르는 필드는 무시)
+    let d;
+    try { d = JSON.parse(raw); } catch (e) { return new Response('bad json', { status: 400 }); }
+
+    if (d.is_test && env.FORWARD_TEST !== '1') {
+      return new Response('test ok', { status: 200 }); // 테스트는 시트에 안 넣고 성공만 응답
+    }
+
+    const cols = Array.isArray(d.user_column_data) ? d.user_column_data : [];
+    const qs = Array.isArray(d.submitted_content) ? d.submitted_content : [];
+    const col = (...keys) => pick(cols, c => c.column_name, c => c.string_value, keys);
+    const ans = (...keys) => pick(qs, q => q.question, q => (q.answer || []).join(', '), keys);
+
+    const parentName = col('이름', 'name');
+    const phone = (col('전화', '휴대', '연락', 'phone') || '').replace(/[^0-9]/g, '');
+    const child = ans('이름');
+    const grade = ans('학년');
+    const worry = ans('걱정', '고민');
+
+    const memo = '[토스 리드폼]'
+      + (worry ? ' 고민: ' + worry : '')
+      + (parentName ? ' / 신청자: ' + parentName : '')
+      + ' / lead_id ' + d.lead_id
+      + ' / ad ' + d.ad_id;
+
+    if (d.is_test) {
+      // 테스트 발송일 때만 토스가 보낸 원본을 로그에 남긴다 (실제 리드는 남기지 않음)
+      console.log('TEST_PAYLOAD ' + raw);
+    }
+
+    const p = new URLSearchParams();
+    p.append(ENTRY.name, (d.is_test ? '[테스트] ' : '') + (child || parentName || '(이름 없음)'));
+    p.append(ENTRY.phone, phone);
+    p.append(ENTRY.grade, grade || '확인필요'); // 구글폼 필수 칸이라 비면 거절됨
+    p.append(ENTRY.concern, memo);
+    p.append(ENTRY.source, (d.is_test ? 'toss_test' : 'toss') + '__id:' + (d.campaign_id ?? '') + ':' + (d.ad_set_id ?? '') + ':' + (d.ad_id ?? ''));
+
+    // 5) 구글폼으로 전달. 실패하면 5xx를 돌려 토스가 재전송하게 한다(최대 2회).
+    try {
+      const r = await fetch(FORM_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: p.toString(),
+        signal: AbortSignal.timeout(3500),
+      });
+      if (!r.ok) {
+        const empty = Object.entries(ENTRY).filter(([, id]) => !p.get(id)).map(([k]) => k);
+        console.log('FORM_FAIL ' + r.status + ' empty=' + empty.join(',')
+          + ' cols=' + JSON.stringify(cols.map(c => c.column_name))
+          + ' qs=' + JSON.stringify(qs.map(q => q.question)));
+        return new Response('form ' + r.status + ' empty=' + empty.join(','), { status: 502 });
+      }
+    } catch (e) {
+      return new Response('form error', { status: 502 });
+    }
+    return new Response('ok', { status: 200 });
+  },
+};
+
+// ── 구글애즈 리드양식 웹훅 (/google) ──
+//   구글은 서명 대신 본문의 google_key 로 확인. 검색 캠페인은 캠페인 ID만 오고, 광고그룹·소재 ID는 동영상·디맨드젠만 옴
+async function handleGoogle(request, env) {
+  let d;
+  try { d = JSON.parse(await request.text()); } catch (e) { return new Response('bad json', { status: 400 }); }
+  if (!env.GOOGLE_LEAD_KEY || d.google_key !== env.GOOGLE_LEAD_KEY) return new Response('bad key', { status: 401 });
+  if (d.is_test && env.FORWARD_TEST !== '1') return new Response('test ok', { status: 200 });
+  const cols = Array.isArray(d.user_column_data) ? d.user_column_data : [];
+  const byId = (...ids) => { const h = cols.find(c => ids.includes(String(c.column_id || '').toUpperCase())); return h ? String(h.string_value || '').trim() : ''; };
+  const byName = (...keys) => pick(cols, c => c.column_name, c => c.string_value, keys);
+  const parentName = byId('FULL_NAME', 'FIRST_NAME') || byName('이름', 'name');
+  let phone = (byId('PHONE_NUMBER') || byName('전화', '휴대', '연락', 'phone')).replace(/[^0-9]/g, '');
+  if (phone.startsWith('82')) phone = '0' + phone.slice(2);
+  const child = byName('자녀 이름', '학생 이름', '학생명');
+  const grade = byName('학년');
+  const worry = byName('걱정', '고민');
+  const memo = '[구글 리드폼]' + (worry ? ' 고민: ' + worry : '') + (parentName ? ' / 신청자: ' + parentName : '') + ' / lead_id ' + d.lead_id;
+  const p = new URLSearchParams();
+  p.append(ENTRY.name, (d.is_test ? '[테스트] ' : '') + (child || parentName || '(이름 없음)'));
+  p.append(ENTRY.phone, phone);
+  p.append(ENTRY.grade, grade || '확인필요');
+  p.append(ENTRY.concern, memo);
+  p.append(ENTRY.source, (d.is_test ? 'google_test' : 'google') + '__id:' + (d.campaign_id ?? '') + ':' + (d.adgroup_id ?? '') + ':' + (d.creative_id ?? ''));
+  try {
+    const r = await fetch(FORM_URL, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: p.toString(), signal: AbortSignal.timeout(3500) });
+    if (!r.ok) { console.log('GFORM_FAIL ' + r.status + ' cols=' + JSON.stringify(cols.map(c => c.column_id + '/' + c.column_name))); return new Response('form ' + r.status, { status: 502 }); }
+  } catch (e) { return new Response('form error', { status: 502 }); }
+  return new Response('ok', { status: 200 });
+}
+
+function pick(list, keyOf, valOf, keys) {
+  for (const k of keys) {
+    const hit = list.find(x => String(keyOf(x) || '').toLowerCase().includes(k.toLowerCase()));
+    if (hit) return String(valOf(hit) || '').trim();
+  }
+  return '';
+}
+
+async function hmacHex(secret, msg) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const buf = await crypto.subtle.sign('HMAC', key, enc.encode(msg));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function safeEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let r = 0;
+  for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return r === 0;
+}
