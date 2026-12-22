@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>team.html 할 일 시안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#111827;--sub:#6b7280;--line:#e6e9f0;--blue:#1a73e8;--green:#0f9d58;--purple:#9333ea;--amber:#f4b400;--red:#e11d48}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Pretendard',-apple-system,system-ui,sans-serif}
+body{background:var(--bg);color:var(--ink);padding:24px;font-size:14px}
+.wrap{max-width:880px;margin:0 auto}
+.note{font-size:12px;color:var(--sub);margin-bottom:12px;line-height:1.6}
+.card{background:var(--card);border-radius:16px;box-shadow:0 1px 2px rgba(16,24,40,.06),0 4px 16px rgba(16,24,40,.04);overflow:hidden}
+.hd{display:flex;align-items:center;gap:10px;padding:16px 20px 12px;border-bottom:1px solid var(--line)}
+.hd .t{font-weight:800;font-size:16px;letter-spacing:-.3px}
+.cnt{display:flex;gap:6px;margin-left:auto}
+.cnt span{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#f1f3f8;color:var(--sub)}
+.cnt .od{background:#fde8ee;color:var(--red)}
+.cnt .td{background:#e8f0fe;color:var(--blue)}
+.cnt .dn{background:#e6f4ea;color:var(--green)}
+.flt{display:flex;flex-wrap:wrap;gap:6px;padding:10px 20px;border-bottom:1px solid var(--line);align-items:center}
+.chip{font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;color:#374151;cursor:pointer;display:inline-flex;gap:5px;align-items:center}
+.chip b{font-weight:800;color:var(--red)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.on b{color:#ffb4c3}
+.sp{flex:1}
+.sec-t{font-size:11.5px;font-weight:800;color:var(--sub);padding:14px 20px 6px;letter-spacing:.2px;display:flex;gap:6px;align-items:center}
+.sec-t.red{color:var(--red)}
+.it{display:grid;grid-template-columns:22px 84px 1fr auto;gap:12px;align-items:center;padding:11px 20px;border-top:1px solid #f2f4f8;transition:background .15s}
+.it:hover{background:#fafbfe}
+.ck{width:20px;height:20px;border-radius:6px;border:2px solid #cbd2e0;cursor:pointer;display:grid;place-items:center;background:#fff}
+.ck:hover{border-color:var(--green)}
+.it.done .ck{background:var(--green);border-color:var(--green)}
+.it.done .ck::after{content:'✓';color:#fff;font-size:13px;font-weight:900}
+.due{font-size:12.5px;font-weight:800;text-align:center;padding:5px 0;border-radius:8px;background:#f1f3f8;color:#374151;line-height:1.25}
+.due small{display:block;font-size:10.5px;font-weight:600;opacity:.75}
+.due.over{background:var(--red);color:#fff}
+.due.now{background:#1a73e8;color:#fff}
+.main{min-width:0}
+.l1{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px}
+.tg-call{background:#e8f0fe;color:#1a56db}
+.tg-mid{background:#f3e8ff;color:#7e22ce}
+.tg-fu{background:#e6f4ea;color:#137333}
+.tg-re{background:#fff4d6;color:#a16207}
+.tg-new{background:#fde8ee;color:#be123c}
+.nm{font-weight:800;font-size:14.5px;color:var(--ink);text-decoration:none}
+.nm:hover{text-decoration:underline}
+.gr{font-size:12px;color:var(--sub);font-weight:600}
+.as{font-size:11px;font-weight:700;color:#fff;padding:2px 8px;border-radius:999px}
+.l2{font-size:12px;color:var(--sub);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.l2 b{color:#374151;font-weight:700}
+.steps{display:inline-flex;gap:4px;align-items:center}
+.st{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:5px;background:#f1f3f8;color:#9aa1ad}
+.st.ok{background:#e6f4ea;color:#137333}
+.st.cur{background:#ede9fe;color:#6d28d9;outline:1.5px solid #c4b5fd}
+.memo{font-size:12px;color:#4b5563;background:#f8f9fc;border-radius:6px;padding:3px 8px}
+.act{display:flex;gap:6px;opacity:.95}
+.btn{font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;color:#374151;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#b9c2d3}
+.btn.ok{background:var(--green);color:#fff;border-color:var(--green)}
+.it.done{opacity:.5}
+.it.done .nm{text-decoration:line-through}
+.pop{position:absolute;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:10px;display:none;z-index:9;width:230px}
+.pop .r{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.pop input{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;margin-bottom:6px}
+.fold{padding:12px 20px;font-size:12.5px;color:var(--sub);font-weight:700;cursor:pointer;border-top:1px solid var(--line);background:#fafbfe}
+.mgr{margin-top:16px}
+.mgr table{width:100%;border-collapse:collapse;font-size:13px}
+.mgr th{font-size:11.5px;color:var(--sub);font-weight:700;text-align:right;padding:8px 14px;border-bottom:1px solid var(--line)}
+.mgr th:first-child,.mgr td:first-child{text-align:left}
+.mgr td{padding:9px 14px;text-align:right;border-bottom:1px solid #f2f4f8;font-weight:700}
+.mgr td.r{color:var(--red)}
+.legend{margin-top:16px;font-size:12px;color:var(--sub);line-height:1.8;background:#fff;border-radius:12px;padding:14px 18px}
+.legend b{color:var(--ink)}
+</style><!--ssr-mobile--><meta name="robots" content="noindex,nofollow,noarchive"><style>@media(max-width:900px){html{-webkit-text-size-adjust:100%}
+img,video,svg{max-width:100%;height:auto}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+pre,code{white-space:pre-wrap;word-break:break-all}}</style></head><body>
+<div class="wrap">
+<div class="note">시안 · 가짜 데이터 · 기준 시각 12/22(화) 20:30 · 버튼은 눌러볼 수 있음(저장 안 됨). '🎯 이번달 업무 시스템' 공지 카드는 없애고 이 카드가 가운데 칸 전체를 씀.</div>
+
+<div class="card" style="position:relative">
+  <div class="hd"><span class="t">✅ 오늘 할 일</span>
+    <div class="cnt"><span class="od" id="c-od">지남 0</span><span class="td" id="c-td">오늘 0</span><span class="dn" id="c-dn">완료 0</span></div>
+  </div>
+  <div class="flt" id="flt"></div>
+  <div id="list"></div>
+  <div class="fold" id="fold-up" onclick="toggleUp()">▸ 내일 이후 <span id="c-up">0</span>건 미리 보기</div>
+  <div id="uplist" style="display:none"></div>
+  <div class="fold" id="fold-dn" onclick="toggleDn()">▸ 오늘 끝낸 것 <span id="c-dn2">0</span>건</div>
+  <div id="dnlist" style="display:none"></div>
+  <div class="pop" id="pop">
+    <div style="font-size:12px;font-weight:800;margin-bottom:8px">언제 다시 띄울까?</div>
+    <div class="r"><span class="chip" onclick="snooze(1)">1시간 뒤</span><span class="chip" onclick="snooze('tmr')">내일 오전</span><span class="chip" onclick="snooze('exam')">시험 끝난 뒤</span></div>
+    <input type="datetime-local" id="pop-dt">
+    <input type="text" id="pop-memo" placeholder="메모 (예: 기말 끝나고 12/27 통화 약속)">
+    <div class="r" style="margin:0"><span class="btn ok" onclick="snooze('dt')">저장</span><span class="btn" onclick="closePop()">취소</span></div>
+  </div>
+</div>
+
+<div class="card mgr">
+  <div class="hd"><span class="t">👀 담당자별 (관리자용)</span><span class="cnt"><span>오늘 기준</span></span></div>
+  <table><thead><tr><th>담당자</th><th>남은 할 일</th><th>기한 지남</th><th>오늘 완료</th><th>평균 처리</th></tr></thead><tbody id="mgr"></tbody></table>
+</div>
+
+<div class="legend">
+<b>할 일이 생기는 규칙</b><br>
+· <span class="tag tg-new">미접촉</span> 배정 후 1시간 동안 기록 없음 → 즉시 뜸<br>
+· <span class="tag tg-mid">중간관리</span> 방문일 3일 전부터 뜸 (잡은 날짜 같이 표시)<br>
+· <span class="tag tg-call">확인콜</span> 방문 전날 뜸, 기한 = 방문 3시간 전<br>
+· <span class="tag tg-fu">팔로업</span> 방문 다음 날, 아직 오더·결보 아니면 뜸<br>
+· <span class="tag tg-re">재연락</span> 홀딩·부재로 바꿀 때 넣은 '다음 연락일'에 뜸 (없으면 홀딩 7일·부재 다음 날)<br>
+<b>한 리드 = 한 줄</b> — 방문 건은 중간관리 → 확인콜 → 팔로업이 한 줄에서 단계로 넘어감(완료하면 다음 단계가 그날 다시 뜸)<br>
+<b>완료</b> = 노션 내용에 <code>[√] 확인콜 12/22 20:31</code> 기록 · <b>연기</b> = 다음 연락일 저장 · 같은 단계는 다시 안 뜸
+</div>
+</div>
+
+<script>
+var NOW=new Date('2026-12-22T20:30:00+09:00');
+var COL={'안준섭':'#4338ca','김인태':'#0369a1','김성윤':'#7c3aed','김민성':'#65a30d','김예원':'#e11d48'};
+var DN='일월화수목금토';
+function D(s){return new Date(s+'+09:00')}
+// 가짜 데이터
+var T=[
+ {id:1,type:'new',name:'서유빈',gr:'중3',as:'김성윤',due:'2026-12-22T19:58',info:'배정 18:58 · 기록 없음',src:'아라온스쿨'},
+ {id:2,type:'visit',stage:'call',name:'송은석',gr:'중2',as:'안준섭',due:'2026-12-22T17:00',visit:'2026-12-22T20:00',set:'2026-12-19',src:'메타 · 1210_05_주2회_숙제관리'},
+ {id:3,type:'re',name:'문예진',gr:'고2',as:'김인태',due:'2026-12-22T19:10',memo:'주 2회 60분 수업, 주 1회 30분 코칭 46만원 폼 — 통화 약속',st:'부재'},
+ {id:4,type:'visit',stage:'call',name:'김채은',gr:'중1',as:'김인태',due:'2026-12-23T16:00',visit:'2026-12-23T19:00',set:'2026-12-20',src:'메타 · 1210_05'},
+ {id:5,type:'visit',stage:'fu',name:'박지온',gr:'중2',as:'김민성',due:'2026-12-22T12:00',visit:'2026-12-21T18:30',set:'2026-12-18',src:'구글 · 쇼츠_노트필기'},
+ {id:6,type:'visit',stage:'mid',name:'정재윤',gr:'중3',as:'안준섭',due:'2026-12-22T23:59',visit:'2026-12-25T15:00',set:'2026-12-20',src:'메타 · 방학점검'},
+ {id:7,type:'re',name:'김하은',gr:'중2',as:'김예원',due:'2026-12-22T11:00',memo:'기말 끝나고 연락 달라 — 12/22 이후',st:'홀딩'},
+ {id:8,type:'visit',stage:'mid',name:'이다은',gr:'중2',as:'김인태',due:'2026-12-22T23:59',visit:'2026-12-24T19:00',set:'2026-12-22',src:'메타 · 1210_05'},
+ {id:9,type:'re',name:'조윤지',gr:'초6',as:'안준섭',due:'2026-12-23T10:00',memo:'부재 2회',st:'부재'},
+ {id:10,type:'visit',stage:'mid',name:'한태윤',gr:'고2',as:'안준섭',due:'2026-12-26T00:00',visit:'2026-12-29T19:00',set:'2026-12-22',src:'메타 · 1210_04'},
+ {id:11,type:'new',name:'윤서아',gr:'초5',as:'김예원',due:'2026-12-22T21:05',info:'배정 20:05 · 기록 없음',src:'토스 · 겨울방학_배너1'}
+];
+var ME=null, showUp=false, showDn=false, popId=null;
+function tagOf(t){var k=t.type==='visit'?t.stage:t.type;return {new:['tg-new','미접촉'],mid:['tg-mid','중간관리'],call:['tg-call','확인콜'],fu:['tg-fu','팔로업'],re:['tg-re','재연락']}[k];}
+function fmtD(d){return (d.getMonth()+1)+'/'+d.getDate()+'('+DN[d.getDay()]+')'}
+function hm(d){return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function sameDay(a,b){return a.toDateString()===b.toDateString()}
+function dueBox(t){var d=D(t.due),diff=d-NOW;
+  if(diff<0){var h=Math.round(-diff/3600000);return '<div class="due over">'+(h<24?h+'시간':Math.round(h/24)+'일')+' 지남<small>'+(sameDay(d,NOW)?hm(d):fmtD(d))+'</small></div>'}
+  if(diff<3600000) return '<div class="due now">'+Math.max(1,Math.round(diff/60000))+'분 뒤<small>'+hm(d)+'</small></div>';
+  if(sameDay(d,NOW)) return '<div class="due">'+(t.due.slice(11)==='23:59'?'오늘 중':hm(d))+'<small>오늘</small></div>';
+  return '<div class="due">'+fmtD(d)+'<small>'+(t.due.slice(11,16)==='00:00'?'':hm(d))+'</small></div>';}
+function steps(t){if(t.type!=='visit')return '';var o=['mid','call','fu'],L={mid:'중간관리',call:'확인콜',fu:'팔로업'},i=o.indexOf(t.stage);
+  return '<span class="steps">'+o.map(function(k,j){return '<span class="st '+(j<i?'ok':j===i?'cur':'')+'">'+(j<i?'✓ ':'')+L[k]+'</span>'}).join('<span style="color:#cbd2e0">›</span>')+'</span>';}
+function row(t){var tg=tagOf(t),v=t.visit?D(t.visit):null,l2='';
+  if(t.type==='visit') l2='<span>방문 <b>'+fmtD(v)+' '+hm(v)+'</b></span><span>잡은 날 <b>'+fmtD(D(t.set+'T00:00'))+'</b> ('+Math.round((NOW-D(t.set+'T00:00'))/86400000)+'일 전)</span>'+steps(t);
+  else if(t.type==='re') l2='<span>'+t.st+'</span><span class="memo">'+t.memo+'</span>';
+  else l2='<span>'+t.info+'</span><span>'+t.src+'</span>';
+  return '<div class="it'+(t.done?' done':'')+'" data-id="'+t.id+'"><div class="ck" onclick="done('+t.id+')" title="완료"></div>'+dueBox(t)+
+  '<div class="main"><div class="l1"><span class="tag '+tg[0]+'">'+tg[1]+'</span><a class="nm" href="#" onclick="return false">'+t.name+'</a><span class="gr">'+t.gr+'</span><span class="as" style="background:'+COL[t.as]+'">'+t.as+'</span></div><div class="l2">'+l2+'</div></div>'+
+  '<div class="act">'+(t.done?'<span class="btn" onclick="undo('+t.id+')">되돌리기</span>':'<span class="btn ok" onclick="done('+t.id+')">완료</span><span class="btn" onclick="openPop(event,'+t.id+')">연기</span><span class="btn" onclick="skip('+t.id+')" title="해당 없음">제외</span>')+'</div></div>';}
+function render(){
+  var mine=T.filter(function(t){return !ME||t.as===ME}),
+      open=mine.filter(function(t){return !t.done&&!t.skip}),
+      over=open.filter(function(t){return D(t.due)<NOW}).sort(function(a,b){return D(a.due)-D(b.due)}),
+      today=open.filter(function(t){var d=D(t.due);return d>=NOW&&sameDay(d,NOW)}).sort(function(a,b){return D(a.due)-D(b.due)}),
+      up=open.filter(function(t){var d=D(t.due);return d>NOW&&!sameDay(d,NOW)}).sort(function(a,b){return D(a.due)-D(b.due)}),
+      dn=mine.filter(function(t){return t.done});
+  var h='';
+  if(over.length) h+='<div class="sec-t red">● 기한 지남 '+over.length+'</div>'+over.map(row).join('');
+  h+='<div class="sec-t">오늘 '+today.length+'</div>'+(today.length?today.map(row).join(''):'<div style="padding:14px 20px;color:#9aa1ad;font-size:13px">오늘 남은 할 일 없음 🎉</div>');
+  document.getElementById('list').innerHTML=h;
+  document.getElementById('uplist').innerHTML=up.map(row).join('');
+  document.getElementById('dnlist').innerHTML=dn.map(row).join('');
+  document.getElementById('c-od').textContent='지남 '+over.length;
+  document.getElementById('c-td').textContent='오늘 '+today.length;
+  document.getElementById('c-dn').textContent='완료 '+dn.length;
+  document.getElementById('c-up').textContent=up.length;
+  document.getElementById('c-dn2').textContent=dn.length;
+  document.getElementById('fold-up').firstChild.textContent=(showUp?'▾':'▸')+' 내일 이후 ';
+  document.getElementById('fold-dn').firstChild.textContent=(showDn?'▾':'▸')+' 오늘 끝낸 것 ';
+  var who=Object.keys(COL),f='<span class="chip'+(ME?'':' on')+'" onclick="setMe(null)">전체</span>';
+  who.forEach(function(n){var c=T.filter(function(t){return t.as===n&&!t.done&&!t.skip&&D(t.due)<NOW}).length;f+='<span class="chip'+(ME===n?' on':'')+'" onclick="setMe(\''+n+'\')">'+n+(c?' <b>'+c+'</b>':'')+'</span>'});
+  f+='<span class="sp"></span><span class="chip">🔔 미접촉만</span><span class="chip">📅 방문 건만</span>';
+  document.getElementById('flt').innerHTML=f;
+  document.getElementById('mgr').innerHTML=who.map(function(n){var a=T.filter(function(t){return t.as===n}),o=a.filter(function(t){return !t.done&&!t.skip});
+    var od=o.filter(function(t){return D(t.due)<NOW}).length;return '<tr><td><span class="as" style="background:'+COL[n]+'">'+n+'</span></td><td>'+o.length+'</td><td class="'+(od?'r':'')+'">'+od+'</td><td>'+a.filter(function(t){return t.done}).length+'</td><td style="color:#9aa1ad">—</td></tr>'}).join('');
+}
+function setMe(n){ME=n;render()}
+function done(id){var t=T.find(function(x){return x.id===id});
+  if(t.type==='visit'&&t.stage!=='fu'){var nx=t.stage==='mid'?'call':'fu';T.push({id:Date.now(),type:'visit',stage:nx,name:t.name,gr:t.gr,as:t.as,visit:t.visit,set:t.set,src:t.src,
+    due:nx==='call'?new Date(D(t.visit).getTime()-3*3600000+9*3600000).toISOString().slice(0,16):t.visit.slice(0,10)+'T23:59'});}
+  t.done=true;render()}
+function undo(id){T.find(function(x){return x.id===id}).done=false;render()}
+function skip(id){T.find(function(x){return x.id===id}).skip=true;render()}
+function toggleUp(){showUp=!showUp;document.getElementById('uplist').style.display=showUp?'':'none';render()}
+function toggleDn(){showDn=!showDn;document.getElementById('dnlist').style.display=showDn?'':'none';render()}
+function openPop(e,id){popId=id;var p=document.getElementById('pop'),r=e.target.getBoundingClientRect(),c=p.parentNode.getBoundingClientRect();p.style.display='block';p.style.top=(r.bottom-c.top+6)+'px';p.style.left=Math.max(10,r.right-c.left-230)+'px'}
+function closePop(){document.getElementById('pop').style.display='none'}
+function snooze(k){var t=T.find(function(x){return x.id===popId}),d;
+  if(k===1)d=new Date(NOW.getTime()+3600000);else if(k==='tmr')d=D('2026-12-23T10:00');else if(k==='exam')d=D('2026-12-27T10:00');
+  else{var v=document.getElementById('pop-dt').value;if(!v)return;d=D(v)}
+  var m=document.getElementById('pop-memo').value;if(m){t.type='re';t.memo=m;t.st=t.st||'연기'}
+  t.due=new Date(d.getTime()+9*3600000).toISOString().slice(0,16);closePop();render()}
+render();
+</script>
+</body></html>

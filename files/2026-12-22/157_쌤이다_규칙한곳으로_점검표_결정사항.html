@@ -1,0 +1,123 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>쌤이다 규칙 한 곳으로 — 점검표</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"><style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#F4F5EF;color:#171A14;font:16px/1.75 Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:40px 22px 80px}
+h1{font-size:26px;line-height:1.35;letter-spacing:-.02em;margin:0 0 18px;font-weight:800}
+h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-top:1px solid #D9DCCF;font-weight:800}
+h3{font-size:17px;margin:26px 0 8px;font-weight:700}
+p,li{font-size:15.5px}
+a{color:#4E6A0A;word-break:break-all}
+code{background:#E8EADF;border-radius:4px;padding:1px 5px;font:13.5px/1.5 ui-monospace,Consolas,monospace}
+pre{background:#1D2118;color:#E9EDDC;border-radius:10px;padding:14px;overflow-x:auto}pre code{background:none;color:inherit;padding:0}
+.tw{overflow-x:auto;margin:12px 0;border:1px solid #D9DCCF;border-radius:10px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
+th,td{padding:9px 12px;border-bottom:1px solid #E6E8DD;text-align:left;vertical-align:top}
+th{background:#EEF0E6;font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid #9DB23A;background:#fff}
+li.todo{list-style:none;margin-left:-18px}
+hr{border:0;border-top:1px solid #D9DCCF;margin:28px 0}
+@media(max-width:560px){main{padding:24px 14px 60px}h1{font-size:21px}h2{font-size:18px}}
+</style><!--ssr-mobile--><style>@media(max-width:900px){html{-webkit-text-size-adjust:100%}
+img,video,svg{max-width:100%;height:auto}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+pre,code{white-space:pre-wrap;word-break:break-all}}</style></head><body><main><h1>157. 쌤이다 규칙 한 곳으로 모으기 — 점검표 · 결정 사항 (2026-12-22)</h1>
+<h2>왜</h2>
+<ul>
+<li>같은 규칙을 파일마다 따로 들고 있음 → 바꿀 때마다 어딘가 남음(12/21 30분 차감 엔진별 불일치, 12/22 상담 확정 시간 칸 30분 단위).</li>
+<li>사용자 지시: 상단 메뉴를 하나로 통일했던 것처럼 규칙도 한 곳에서 읽게. 응급조치 금지. 고친 뒤 다른 문제가 안 터지게 규칙을 면밀히 점검.</li>
+</ul>
+<h2>방식</h2>
+<ul>
+<li>규칙표 하나 → 서버(ASP) · 화면(JS) · 결제 브리지(파이썬)가 같이 읽음. 손으로 값을 쓰지 않음.</li>
+<li>상품 속성(판매 여부·길이·주N회·회차·차감·가산)은 DB 상품표가 유일한 기준 → 코드 안 상품 코드 목록 제거.</li>
+<li>단계마다 기계 대조 + 서버 시험(되돌림). 결제 단계는 전 과정 시험.</li>
+<li>재발 방지: 패치 생성 때 규칙표 밖 하드코딩이 있으면 패치 생성 거부(예정).</li>
+</ul>
+<h2>점검표 (tools/rules_audit.py)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>규칙</th>
+<th>들고 있는 곳</th>
+<th>발견된 어긋남</th>
+<th>12/22 처리</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1 수업 간격 10분</td>
+<td>SQL 11개 파일, 화면 GAP 3곳, 문구 41곳</td>
+<td>화면 「30분 간격」 문구</td>
+<td>rl1 — 화면은 ops-hours 한 곳, 문구 정리. 서버 검사는 이미 전부 10분</td>
+</tr>
+<tr>
+<td>R2 시간 단위 10분</td>
+<td>화면 step 27개 파일</td>
+<td>시간표 창 기본 30, 쌤 가능 시간 표 30</td>
+<td>cd1·rl1</td>
+</tr>
+<tr>
+<td>R3 운영 시간대</td>
+<td>12개 파일</td>
+<td>평일 15시 / 08시 혼재</td>
+<td>rl1 — 매일 08:00, ops-hours 한 곳</td>
+</tr>
+<tr>
+<td>R4 판매 상품 목록</td>
+<td>13개 파일 + 결제 브리지</td>
+<td>16/13/10개로 서로 다름</td>
+<td>pr1 — DB 뷰 v_ss_products 한 곳</td>
+</tr>
+<tr>
+<td>R5 상품→길이·주N회</td>
+<td>15개 파일</td>
+<td>식이 파일마다 따로</td>
+<td>남음(다음 단계)</td>
+</tr>
+<tr>
+<td>R6 정가 가산</td>
+<td>3개 파일 + py</td>
+<td>—</td>
+<td>결제 브리지만 pr1, 나머지 남음</td>
+</tr>
+<tr>
+<td>R7 첫 결제 할인 2만</td>
+<td>9개 파일 12곳</td>
+<td>—</td>
+<td>남음</td>
+</tr>
+<tr>
+<td>R8 과목 매핑</td>
+<td>49개 파일</td>
+<td>57곳에 코칭 없음</td>
+<td>남음</td>
+</tr>
+<tr>
+<td>R9 학년→과정·학년대</td>
+<td>14개 파일</td>
+<td>—</td>
+<td>남음</td>
+</tr>
+<tr>
+<td>R10 회당 차감·정산</td>
+<td>5개 파일</td>
+<td>(정정) 30분 정산은 이미 절반</td>
+<td>코칭 50%는 cd1</td>
+</tr>
+<tr>
+<td>R11 무료수업 30분</td>
+<td>4개 파일</td>
+<td>—</td>
+<td>정상</td>
+</tr>
+</tbody>
+</table></div>
+<h2>결정 사항 (12/22)</h2>
+<ul>
+<li>순서: ① 시간 → ② 상품 → ③ 과목·학년·할인. 단계마다 서버 시험 후 적용.</li>
+<li>코칭은 쌤이 한다. <strong>쌤 수수료 = 코칭 결제액의 50%</strong>(10만 → 5만). 「코칭 정산 제외」(sx1)는 폐기.</li>
+<li>주2회 30분 실제 과목 수업 쌤 정산 = 60분 단가의 절반(이미 정산 계산에 있었음). 학생 수강권은 1회 차감.</li>
+<li>회원 정보는 한 곳(회원 행)에만 저장, 고치는 곳도 「회원 정보 수정」 하나. 알림톡 받는 학부모는 알림톡 칸에서.</li>
+</ul></main></body></html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>쌤이다 12/22 전체 정리</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"><style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#F4F5EF;color:#171A14;font:16px/1.75 Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:40px 22px 80px}
+h1{font-size:26px;line-height:1.35;letter-spacing:-.02em;margin:0 0 18px;font-weight:800}
+h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-top:1px solid #D9DCCF;font-weight:800}
+h3{font-size:17px;margin:26px 0 8px;font-weight:700}
+p,li{font-size:15.5px}
+a{color:#4E6A0A;word-break:break-all}
+code{background:#E8EADF;border-radius:4px;padding:1px 5px;font:13.5px/1.5 ui-monospace,Consolas,monospace}
+pre{background:#1D2118;color:#E9EDDC;border-radius:10px;padding:14px;overflow-x:auto}pre code{background:none;color:inherit;padding:0}
+.tw{overflow-x:auto;margin:12px 0;border:1px solid #D9DCCF;border-radius:10px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
+th,td{padding:9px 12px;border-bottom:1px solid #E6E8DD;text-align:left;vertical-align:top}
+th{background:#EEF0E6;font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid #9DB23A;background:#fff}
+li.todo{list-style:none;margin-left:-18px}
+hr{border:0;border-top:1px solid #D9DCCF;margin:28px 0}
+@media(max-width:560px){main{padding:24px 14px 60px}h1{font-size:21px}h2{font-size:18px}}
+</style><!--ssr-mobile--><style>@media(max-width:900px){html{-webkit-text-size-adjust:100%}
+img,video,svg{max-width:100%;height:auto}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+pre,code{white-space:pre-wrap;word-break:break-all}}</style></head><body><main><h1>166. 쌤이다 12/22 전체 정리 — 규칙 한 곳으로 · 코칭 정산 · 수강권 관리 · 결제/회원 정보 고치기</h1>
+<blockquote><p>학생 이름은 가림(공개 페이지). 모든 패치는 서버 시험 후 적용(pa2만 화면 확인 대기), 패치마다 서버에 백업 있음.</p></blockquote>
+<p>작성 2026-12-22 23:3x. 앞 문서 156(12/21), 157(규칙 한 곳으로 점검표·결정). 다음 대화는 이 문서 + 157부터.</p>
+<h2>0. 오늘의 원칙 (사용자 지시)</h2>
+<ul>
+<li>「한 개념 = 한 곳」. 페이지마다 같은 규칙·데이터를 따로 읽고 쓰는 구조를 없앤다(상단 메뉴 통일과 같은 방식). 응급조치 금지.</li>
+<li>고칠 때마다 다른 데가 안 터지게: 패치마다 서버에서 실제로 돌리는 시험(되돌림) → 적용.</li>
+</ul>
+<h2>1. 서버 적용 현황 (순서대로)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>패치</th>
+<th>상태</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cc9</td>
+<td>적용(전제)</td>
+<td>상담 확정 시간 10분 칸, 옛 개통·OT 10분, 무료수업 쌤 후보 겹침 10분</td>
+</tr>
+<tr>
+<td>sx1</td>
+<td><strong>폐기</strong></td>
+<td>「코칭 정산 제외」 — 13:43 결정 번복으로 미적용. 로컬은 원래대로 되돌림</td>
+</tr>
+<tr>
+<td>cd1</td>
+<td>15:23 적용</td>
+<td>① 공통 시간표 창(ss-slotpick) 기본 칸 30→10분(원인: step 기본값 30) ② 정규 확정 추가 과목(코칭 포함) 시간 = 본 과목과 같은 「쌤 시간표에서 고르기」, 저장 전 다른 과목 시간도 학생 수업으로 표시(extraBusy) ③ 코칭 쌤 정산 = 결제액/회수 × 0.5 (settlement_policy SPLineSql·SPStudentSql) ④ 추가 과목 담당 쌤에게도 배정 웹푸시. 백업 Desktop\cd1\backup_20261222_152258</td>
+</tr>
+<tr>
+<td>rl1</td>
+<td>15:31 적용</td>
+<td>간격·단위·운영시간을 ops-hours 한 곳에서(ops-hours.js GAP·STEP, ops_hours.asp OpsStep·OpsGap). 시간표 창이 평일 15시를 따로 박아둔 것 → 공통 운영시간(매일 08:00) 읽기. 「가능 시간 안에 다 안 들어감」 칸(줄무늬) 따로 표시. 쌤 가능 시간 표 10분 칸. 아라 픽 GAP/STEP 공통. 「30분 간격」「평일 15:00~24:00」 문구 정리. 백업 Desktop\rl1\backup_20261222_153142</td>
+</tr>
+<tr>
+<td>DB 134</td>
+<td>19:34 실행</td>
+<td><code>dbo.v_ss_products</code> 뷰 = 수강권 규칙 한 곳(판매 구분 sale_role MAIN/ADDON, 길이·주N회·차감·월 회차·정가 가산·코칭). product_memo <code>ss_*</code> 키, 없으면 코드에서 계산. 판매 16개에 ss_sale_role 기록(정규 13 + 코칭 ADDON 3). 10월 옛 상품 16개는 판매 안 함(NULL)</td>
+</tr>
+<tr>
+<td>pr1(pr1b)</td>
+<td>19:45 적용</td>
+<td>코드 13곳에 박힌 상품 코드 목록 → <code>v_ss_products</code> 하위 조회. 결제 브리지 PRICES 가격표 제거(금액·정가 가산·길이·회차·코칭을 뷰에서, RULE_JOIN/RULE_COLS). 설정 → 「수강권 관리」(products.asp, 최고관리자): 판매 구분·사용·이름·월 금액 수정, 틀 복사로 새 수강권. 브리지 재시작 PID 17640. 백업 Desktop\pr1b\backup_20261222_194502</td>
+</tr>
+<tr>
+<td>ve1</td>
+<td>20:17 적용</td>
+<td>학생 카드 「결제 없이 바로 등록」 → 「결제 정보 · 계약서 고치기」: 방식·금액·카드사·할부·승인번호(입금자)·승인일·담당·메모(이유 필수). VISIT_PAID 한 줄을 고쳐 씀 + VISIT_PAID_EDIT(전·후). 계약서·전표 추가(sales_photo_upload mid=회원)·지우기(SALES_PHOTO → DELETED, 파일은 남김). 백업 Desktop\ve1\backup_20261222_201716</td>
+</tr>
+<tr>
+<td>pa1</td>
+<td>20:22 적용 → pa2로 대체</td>
+<td>다른 학부모를 메모 기록(MEMBER_NOTE/PARENT2)에 둔 첫 시안. 사용자 지적(위/다른 학부모 선택이 어색, 회원 정보를 여기저기서 고침)으로 pa2가 덮음</td>
+</tr>
+<tr>
+<td>DB 135</td>
+<td>20:34 실행</td>
+<td>pick_members 에 parent2_name·parent2_phone 추가. 메모 기록 주소 3건 → address1 이동(주소 있는 회원 5/55). PARENT2 이동 0건</td>
+</tr>
+<tr>
+<td>pa2</td>
+<td>20:35 적용(시험 스크립트 없이)</td>
+<td>회원 정보 = pick_members 한 행. 고치는 곳 = 「회원 정보 수정」 하나(학생·🔔학부모·학부모 2·주소·상세주소·학교·학년). 학생 카드 주소 「수정」 없앰, 메모 쪽 주소 저장 막음, 결제 없이 등록 주소도 address1로. 알림톡 칸 「학부모 알림톡 받는 분」(학부모 2 연락처 있을 때만) → parent_recv_proc.asp 가 두 분 자리를 맞바꿈 + PARENT_RECV 기록. 한 분이면 자동으로 받음. 「계정 · 가입」 → 「계정 · 등록일」. 백업 Desktop\pa2\backup_20261222_203502</td>
+</tr>
+</tbody>
+</table></div>
+<p>로컬 커밋(staging): cd1 8b19aaf · rl1 46a6a87 · pr1 9b0a807 · ve1 b26b065 · pa2 3a5ecf9. staff: pr1 b873ff2.</p>
+<h2>2. 확정된 결정</h2>
+<ul>
+<li>코칭은 쌤이 한다. <strong>쌤 수수료 = 코칭 결제액의 50%</strong> (10만 → 5만, 회당 12,500 / 10,000 / 5,000, 무료 0). 추가 과목 또는 과목 추가로 붙임.</li>
+<li>정규 확정 한 번에 추가 과목(코칭 포함)도 수업방·배정·수강권·원장·일정 생성 → 학생·쌤 시간표, 쌤톡에 같이 뜸(cc5부터).</li>
+<li>30분 수업 쌤 정산은 이미 60분 단가의 절반(settlement_policy). 157 문서의 R10 지적은 옛 파일 기준이라 정정함.</li>
+<li>운영 시간 = 매일 08:00~24:00 (oh1, 12/17 확정) — 시간표 창도 이제 이 값.</li>
+<li>옛 「수학 코칭권 40분」(32·36·40·44, 15만)은 판매 0건 → 수강권 관리에서 끌 것.</li>
+<li>학부모: 회원 학부모 칸 = 알림톡 받는 분. 모든 발송이 이 칸만 읽으므로 받는 분 바꾸기는 맞바꾸기로 처리(발송 코드는 손대지 않음).</li>
+</ul>
+<h2>3. 서버 시험 결과 (전부 되돌림)</h2>
+<ul>
+<li>cd1t: 코칭 회당 몫 12,500/10,000/5,000, 11~12월 정산 25줄 변화 0, 푸시 insert OK.</li>
+<li>pr1t: 판매 목록 12/13곳 동일(다른 1곳 = 수행평가 상품 표 10→16, 의도), 결제 금액 48건 동일. pr1t2: 수강권 관리 저장·만들기 OK(관리자 0으로 시험한 첫 실패는 스크립트 실수).</li>
+<li>ve1t: 결제 정보 고치기 OK, 고친 기록 1, 계약서 지우기 OK, 없는 파일 막힘, 되돌림 확인.</li>
+<li>pa1t: 4단계 OK. <strong>pa2t는 돌리지 않고 적용</strong> → 화면 확인 필요.</li>
+</ul>
+<h2>4. 산출물 (PC <code>Desktop\ssamida</code>)</h2>
+<ul>
+<li>패치 zip: <code>ssamida_patch_cd1.zip</code> · <code>_rl1</code> · <code>_pr1b</code>(pr1은 base 오류로 미사용) · <code>_ve1</code> · <code>_pa1</code> · <code>_pa2</code> · (<code>_sx1</code> 폐기)</li>
+<li>DB 명령: <code>sql_134_cmd.txt</code>(staging/db/134_product_rules_view.sql) · <code>sql_135_cmd.txt</code>(staging/db/135_member_parent2_address.sql)</li>
+<li>시험 명령: <code>cd1t_cmd.txt</code> · <code>cd1q.py</code> · <code>pr1t_cmd.txt</code> · <code>pr1t2_cmd.txt</code> · <code>ve1t_cmd.txt</code> · <code>pa1t_cmd.txt</code> · <code>pa2t_cmd.txt</code>(미실행)</li>
+<li>새 화면·처리: <code>wcms/admin/products.asp</code>(수강권 관리) · <code>visit_paid_edit_proc.asp</code> · <code>parent_recv_proc.asp</code></li>
+<li>도구: <code>_patchkit/mkpatch.py</code> — 줄바꿈 섞인 파일에서 원문 그대로 맞으면 그대로 쓰도록 수정. <code>tools/rules_audit.py</code>(점검표)</li>
+<li>프로젝트 문서 157 갱신(코칭 50% 번복, 30분 정산 정정, cd1 요약)</li>
+</ul>
+<h2>5. 아직 안 한 것 / 확인할 것</h2>
+<p><strong>화면 확인</strong>
+- pa2: 회원 정보 수정에서 학부모 2·주소 저장 → 학생 카드 표시, 알림톡 칸 「받는 분」 바꾸기·되돌리기, 주소 옆 「수정」 없어짐.
+- ve1: 계약서 실제 올리기(회원에 바로 붙이기)는 화면에서 아직 안 해봄.
+- rl1: 쌤 가능 시간 등록 표 10분 칸 모양, 시간표 창 평일 오전 열림.
+- pr1: 수강권 관리 화면, 정규 확정 수강권 목록 동일 여부.</p>
+<p><strong>개인정보 (긴급)</strong>
+- 회원 240(최*영, 12/19 농협 420,000원) — 카드번호 16자리가 ① 결제 메모 ② 통화 기록 12/21 20:10 에 그대로 있음. 메모는 「결제 정보 고치기」에서 끝자리만 남기고, 통화 기록은 「삭제」. 고치기 전 기록(VISIT_PAID_EDIT before_data)에도 남으므로 지울 SQL 필요하면 요청.</p>
+<p><strong>규칙 한 곳으로 남은 단계 (157 순서)</strong>
+1. 상품 속성 2단계: 수업 길이·주N회·정가 가산을 코드 끝(<code>_30</code>, <code>_12_</code>)으로 계산하는 24곳(R5·R6) → <code>v_ss_products</code> 읽기. 그 뒤 수강권 관리에서 길이·주N회·가산도 수정 가능하게.
+2. 과목 매핑(51곳, 코칭 빠진 57곳) · 학년대/과정 · 첫 결제 할인 2만(17곳) → 규칙표 하나.
+3. 결제 브리지 additional_checkout.py 의 <code>_4_60/_8_60…</code> 코드 조건(line 40) 정리.
+4. 패치 만들 때 규칙표 밖 하드코딩 막는 검사(mkpatch lint).
+5. teacher_availability_list.js 30분 글줄(옛 체크박스 동기화) 정리 여부.</p>
+<p><strong>기타</strong>
+- 수행평가 상품 화면(catalog_performance) 표가 16개 표시 — 수강권 관리로 대체 가능.
+- ve1로 승인번호를 고쳐도 수강권 메모(package_memo)의 승인 정보는 안 바뀜(표시용).
+- member_update_proc.asp 는 어디서도 안 부르는 옛 파일(회원 표 전체 수정) — 지울 대상.
+- 학부모 앱 「내 정보」(class/profile)는 학부모 2를 아직 모름.
+- 12/18~12/20 일일보고 미작성(제안만).
+- GitHub push(사용자 PC): <code>staging</code> 과 <code>staff</code> 각각 <code>git push origin main</code>. .git 안 index.lock/HEAD.lock 먼저 지울 것. 비밀값 3개는 이미 원격에 있던 것(이번 커밋 변경 없음) — 개발사 초대 전 교체(문서 110).</p></main></body></html>
