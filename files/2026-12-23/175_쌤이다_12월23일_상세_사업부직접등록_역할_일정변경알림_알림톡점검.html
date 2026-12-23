@@ -1,0 +1,163 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>쌤이다 12/23 상세</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"><style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#F4F5EF;color:#171A14;font:16px/1.75 Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:40px 22px 80px}
+h1{font-size:26px;line-height:1.35;letter-spacing:-.02em;margin:0 0 18px;font-weight:800}
+h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-top:1px solid #D9DCCF;font-weight:800}
+h3{font-size:17px;margin:26px 0 8px;font-weight:700}
+p,li{font-size:15.5px}
+a{color:#4E6A0A;word-break:break-all}
+code{background:#E8EADF;border-radius:4px;padding:1px 5px;font:13.5px/1.5 ui-monospace,Consolas,monospace}
+pre{background:#1D2118;color:#E9EDDC;border-radius:10px;padding:14px;overflow-x:auto}pre code{background:none;color:inherit;padding:0}
+.tw{overflow-x:auto;margin:12px 0;border:1px solid #D9DCCF;border-radius:10px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
+th,td{padding:9px 12px;border-bottom:1px solid #E6E8DD;text-align:left;vertical-align:top}
+th{background:#EEF0E6;font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid #9DB23A;background:#fff}
+li.todo{list-style:none;margin-left:-18px}
+hr{border:0;border-top:1px solid #D9DCCF;margin:28px 0}
+@media(max-width:560px){main{padding:24px 14px 60px}h1{font-size:21px}h2{font-size:18px}}
+</style><!--ssr-mobile--><style>@media(max-width:900px){html{-webkit-text-size-adjust:100%}
+img,video,svg{max-width:100%;height:auto}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+pre,code{white-space:pre-wrap;word-break:break-all}}</style></head><body><main><h1>175. 쌤이다 12/23 전체 정리 — dr1b · sn1 · sn2 · 사업부 직접 등록 · 역할 · 일정 변경 알림 · 알림톡 점검</h1>
+<p>작성 2026-12-23 23:50. 문서 166(12/22)의 뒤.</p>
+<h2>1. 패치 현황</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>패치</th>
+<th>내용</th>
+<th>상태</th>
+<th>커밋</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dr1</td>
+<td>역할(기본 역할 + 하는 일) · 사업부 직접 등록 · 정기/1회 첫 결제 허용</td>
+<td><strong>쓰지 않음.</strong> 서버 lead_board.asp가 12/19 다른 작업으로 달라서 검증 단계에서 중단(변경 없음)</td>
+<td>staging 69e7257 · staff 4d2c5f6</td>
+</tr>
+<tr>
+<td><strong>dr1b</strong></td>
+<td>dr1과 같고 lead_board 스크립트 버전 한 줄만 앞부분 매칭으로 바꿈</td>
+<td><strong>적용 완료 19:37.</strong> 54/54 일치, 브리지 재시작 PID 31688, 5개 화면 302(500 없음). 백업 <code>Desktop\dr1b\backup_20261223_193718</code></td>
+<td>staging 50e848e</td>
+</tr>
+<tr>
+<td>sn1</td>
+<td>일정 변경 제안·요청·답을 종 알림 + 기기 푸시로, 알림에서 바로 수락 창, 아래 버튼을 쌤톡 위로, 알림톡 학생용 짝 실패 기록</td>
+<td><strong>만듦 · 서버 테스트 전(sn1t 미실행) · 미적용</strong></td>
+<td>staging 55f9731 · staff 10249e7</td>
+</tr>
+<tr>
+<td>sn2</td>
+<td>운영팀 일정 변경(옮기기·요일·보강)은 학부모·학생 알림톡 항상(화면 체크 고정 + 서버 강제)</td>
+<td><strong>만듦 · 미적용</strong></td>
+<td>staging 1683ab0</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>서버 테스트 dr1t: <strong>OK 36 / FAIL 0</strong>(세 루트 저장, 운영 배정까지 이어짐, 정기 회원 결제 안내·결제 브리지 허용, 일반 회원은 그대로 막힘, 잘못된 입력 7가지 차단, 화면 SQL 4개, 하는 일 SQL). DB에 남은 것 없음.</li>
+<li>dr1b 적용 sha 중 내 PC 커밋과 다른 3개: lead_board.asp · lead_detail_api.asp · lead-panel.js. <strong>서버에만 있는 12/19 「parent-manual」 변경 때문.</strong> 이 3개를 통째로 바꾸는 작업 전에는 서버 파일을 먼저 받아와야 함.</li>
+</ul>
+<h3>적용 명령(남은 것)</h3>
+<ol>
+<li>sn1 서버 테스트: <code>바탕화면\ssamida\sn1t_cmd.txt</code> 내용 실행 → <code>FAIL 0</code> 확인</li>
+<li>sn1 적용 + 웹푸시 워커 재시작</li>
+</ol>
+<pre><code>Expand-Archive -Force &quot;$env:USERPROFILE\Desktop\ssamida_patch_sn1.zip&quot; &quot;$env:USERPROFILE\Desktop\sn1&quot;; &amp; &quot;$env:USERPROFILE\Desktop\sn1\apply.ps1&quot; *&gt; &quot;$env:USERPROFILE\Desktop\sn1.txt&quot;; Get-Content &quot;$env:USERPROFILE\Desktop\sn1.txt&quot;; Stop-ScheduledTask -TaskName 'SSAMIDA_WebPush'; Start-Sleep 2; Start-ScheduledTask -TaskName 'SSAMIDA_WebPush'
+</code></pre>
+<ol start="3">
+<li>sn2 적용</li>
+</ol>
+<pre><code>Expand-Archive -Force &quot;$env:USERPROFILE\Desktop\ssamida_patch_sn2.zip&quot; &quot;$env:USERPROFILE\Desktop\sn2&quot;; &amp; &quot;$env:USERPROFILE\Desktop\sn2\apply.ps1&quot; *&gt; &quot;$env:USERPROFILE\Desktop\sn2.txt&quot;; Get-Content &quot;$env:USERPROFILE\Desktop\sn2.txt&quot;
+</code></pre>
+<h2>2. dr1b — 무엇이 바뀌었나</h2>
+<h3>역할: 기본 역할 + 하는 일 (CRM 표준 방식 — 사용자 승인)</h3>
+<ul>
+<li>직원 관리에서 부서(마스터·운영 관리자·마케터·사업부·쌤 매니저) 위에 「📞 리드 콜」「🏠 방문」 체크. 저장 = <code>ADMIN_PROFILE $.caps</code>("LEAD,VISIT").</li>
+<li>마케터 = 리드 콜, 사업부 = 방문이 기본(체크 없이도 켜짐). 「상담부」 → 「마케터」로 이름 변경.</li>
+<li>방문 체크 → 방문 담당 후보, 상단 맨 앞 「오늘」, 직접 등록. 리드 콜 체크 → 리드 보드.</li>
+<li>판정 한 곳: <code>_includes/role_access.asp</code> RoleCan / SalesAllowed / SalesOwnOnly / RoleCanSql. 화면마다 따로 하던 SALES·MARKETER 비교 교체(오늘·저장·사진 올리기·사진 보기·상단 메뉴·리드 보드·리드 옆 창).</li>
+<li>현재 계정(테스트 출력 기준): 사업부 = 김현식·서경윤·정원호·김민섭, 마케터 = test002, 나머지 마스터(김인태 포함). <strong>김현식 계정 2개(사업부·마스터).</strong></li>
+</ul>
+<h3>사업부 직접 등록 (휴대폰 한 화면 <code>sales_register.asp</code>)</h3>
+<ul>
+<li>「오늘」 맨 위 「＋ 직접 등록」. 칸: 학생 이름·학년·학교·학생 연락처(선택), 학부모 이름(선택)·연락처(필수)·주소, 과목·수강권(최대 3), 결제 방식, 희망 요일(버튼)·시간대(한 줄), 첫 수업 시작일(선택), 특이사항(늘어나는 여러 줄, 줄바꿈 유지), 가입 안내 받을 사람(학부모/학생).</li>
+<li>루트 3개</li>
+<li>① <strong>현장 결제 완료</strong>: 카드사·할부·승인번호·금액·승인일(오늘 자동)·계약 기간·승인 법인 + 계약서·전표 사진 필수 → 결제 기록 VISIT_PAID(과목 줄 전부 「쌤·시간 나중에 배정」) → 운영 온보딩 「바로 등록 — 쌤 배정 대기」.</li>
+<li>② <strong>정기 결제</strong> / ③ <strong>1회 결제(기간 1~6개월)</strong>: 결제 기록 없음(매출 아님) → 운영 온보딩 「📝 사업부 등록 — 쌤 배정 후 결제 안내」 → 운영이 쌤·시간을 정해 학생 카드 「과목 추가 결제 안내」로 결제를 받음. 사업부가 고른 과목·수강권·정기/1회·기간이 버튼 하나로 채워짐.</li>
+<li>공통: 회원(바로 등록 VISIT, 아이디는 받는 사람이 가입 링크에서 직접 정함) + 등록 기록 <code>SALES_REG</code> + 가입 링크(14일). 저장하면 가입 안내 알림톡(48 학부모 / 49 학생) 바로 요청.</li>
+<li>「오늘」 「📝 내가 등록한 집」: 가입·결제·배정 상태만, 가입 안내 다시 보내기. <strong>배정 버튼 없음.</strong></li>
+<li>학생 카드 「사업부 직접 등록」 칸: 과목·수강권·희망·첫 수업일·특이사항 전문.</li>
+<li>첫 결제 열기: <code>add_subject_api</code>(NOBASE 예외) + 결제 브리지 <code>additional_checkout.py other_purchase</code>(SALES_REG 허용). <strong>첫 결제 2만 원 할인 없음.</strong></li>
+<li>중복 막기: 같은 학생(이름+학부모 번호), 같은 승인번호, 코칭↔수강권 불일치, 같은 과목 두 줄, 지난 첫 수업일, 번호 오류.</li>
+</ul>
+<h2>3. 결정 사항 (12/23)</h2>
+<ul>
+<li>역할은 「기본 역할 + 하는 일 체크」.</li>
+<li>사업부 직접 등록 루트는 3개 모두(현장 결제 / 정기 / 1회).</li>
+<li>회원가입은 어떤 경우든 받는 사람(학부모, 또는 학생에게 보내면 학생)이 직접. 사업부는 간단 계약 정보만 휴대폰으로.</li>
+<li><strong>사업부는 배정에 절대 관여하지 않음.</strong> 쌤·시간은 운영팀만.</li>
+<li>②·③ 결제는 <strong>운영팀이 쌤·시간 배정한 뒤 결제 안내</strong>(가입 직후 바로 결제 아님).</li>
+<li>이 경로 첫 결제 2만 원 할인 <strong>안 넣음</strong>.</li>
+<li>희망 요일·시간은 따로 짧은 칸, 특이사항은 길게 쓰는 칸.</li>
+<li>일정 변경: <strong>제안 단계 카톡은 만들지 않음.</strong> 확정되면 나가는 알림(18 학부모 · 39 학생)을 확실히.</li>
+<li>45번(쌤 프로필 추천)은 카카오 심사 통과(11/30 「반려」 기록은 옛 상태).</li>
+</ul>
+<h2>4. 조사 결과</h2>
+<h3>황*린(member 238) 일정 변경 알림 안 옴</h3>
+<ul>
+<li>쌤(김하늘) 변경은 「제안」(TEACHER_PROPOSAL) → 학생이 수락해야 확정 + 알림톡 18·39.</li>
+<li>제안 알림은 스터디룸 오른쪽 아래 작은 버튼뿐이었고 <strong>쌤톡 버튼에 가려</strong> 못 봄. 카톡·종 알림 없음 → 수락 안 됨 → 12/24 수업 18:30 그대로.</li>
+<li>조치: sn1(종 알림·푸시·버튼 위치). 당장은 아린이가 수락하거나, 운영이 학생 카드에서 12/24·12/31을 12:00으로 옮기기(sn2 전이면 「학부모 알림톡 요청」 체크 필수).</li>
+</ul>
+<h3>확정된 일정 변경 알림 대조(최근 30일)</h3>
+<ul>
+<li>12건 전부 운영팀 화면에서 변경. <strong>8건은 「학부모 알림톡 요청」 체크가 꺼진 채 저장 → 안 나감</strong>(기본값이 꺼짐). 체크한 4건은 모두 나감, 막힘 0. 12/16 이후 3건은 학생용 39도 나감.</li>
+<li>쌤 제안 → 학생 수락 확정 건은 30일 동안 0건. 쌤 경로는 학부모 알림이 항상 켜짐.</li>
+<li>조치: sn2.</li>
+</ul>
+<h3>알림톡 템플릿 전수 점검(1~52)</h3>
+<ul>
+<li>🔴 고칠 것</li>
+<li><strong>52 비밀번호 재설정</strong>: 발송 사용 꺼짐·0건. 지금까지 「비밀번호 찾기」 요청 0건이라 피해는 없음. <strong>비즈고 승인 상태 확인 후 켜기.</strong></li>
+<li><strong>43 무료수업 확정(학생)</strong>: 46은 12건 나갔는데 43은 0건(학생 번호 있던 대상 1건). 학생용 짝 실패가 기록 없이 삼켜지고 있었음 → sn1에서 실패 이유 기록(BIZGO_TWIN_SKIPPED).</li>
+<li><strong>31 대입지도 요약 도착</strong>: 켜짐·0건·보내는 버튼 없음.</li>
+<li><strong>14·15·21 결제일·카드 변경 관련</strong>: 켜짐·0건. 카드 등록(BOUND) 13건은 첫 결제·교체가 섞여 구분 불가 → 결제 누적 작업 때 같이.</li>
+<li>🟡 등록만 하고 연결 안 함: 28 방문 상담 일정 안내, 29 일반결제(1회) 안내(1회는 26으로 나감) — 만들지 끌지 결정 필요.</li>
+<li>⚪ 대체돼서 안 씀: 2→25, 9→26, 23→44, 24→46·18, 40→17. 27·41·42는 번호만 빔.</li>
+<li>🟢 정상(드묾): 7, 8, 12, 13, 13-1, 19, 20, 37, 40s.</li>
+<li>30일 발송 실패: 카카오 A306 5건(22·30), 번호 오류 4건(3).</li>
+</ul>
+<h3>결제 정보 고치기 = 덮어쓰기</h3>
+<ul>
+<li>ve1 「결제 정보 · 계약서 고치기」는 VISIT_PAID 한 건을 고쳐 씀(이력은 VISIT_PAID_EDIT에만). 다음 달 결제·카드 변경을 넣으면 앞 결제가 사라지고 매출도 한 건.</li>
+<li>정기결제 카드 변경은 학부모가 결제 정보 화면(billing_info)에서 직접 가능, 기록은 쌓임. <strong>운영 화면에 카드 변경 이력이 안 보임.</strong></li>
+<li>제안(사용자 확인 대기): 현장 결제 「취소 후 재승인」(원래 결제 취소 표시 + 새 승인 추가, 둘 다 남고 매출은 순액) · 「결제 추가」(새 줄로 쌓임, 회차·계약 기간은 안 바꿈) · 학생 카드 결제 내역 목록 + 등록 카드 이력 · 결제 관리에 <strong>승인일시</strong> 칸(온라인은 KISPG 승인일시, 현장은 승인 시각 입력칸 추가) · 매출 읽는 곳(대시보드·결제 관리·리더보드 조회 주소·학생 정보) 반영.</li>
+</ul>
+<h2>5. 산출물 (바탕화면\ssamida)</h2>
+<ul>
+<li>패치 zip: <code>ssamida_patch_dr1.zip</code>(쓰지 않음) · <code>ssamida_patch_dr1b.zip</code>(적용) · <code>ssamida_patch_sn1.zip</code> · <code>ssamida_patch_sn2.zip</code></li>
+<li>서버 테스트·조회 명령: <code>dr1t_cmd.txt</code>(실행·통과) · <code>sn1t_cmd.txt</code>(미실행) · <code>arin_cmd.txt</code>(황*린 기록) · <code>tpl_audit_cmd.txt</code> · <code>tpl_audit2_cmd.txt</code>(알림톡 점검, 실행) · <code>notice_check_cmd.txt</code>(일정 변경 알림 대조, 실행)</li>
+<li>생성기·원본: <code>_patchkit/dr1.py</code>·<code>dr1.json</code>·<code>dr1_src/</code>(sales_register.asp · sales_register_proc.asp · sales-register.js · sales-register.css)·<code>dr1t.py</code> / <code>sn1.py</code>·<code>sn1.json</code>·<code>sn1t.py</code> / <code>sn2.py</code>·<code>sn2.json</code> / <code>_build_dr1b</code>(edits.json 수정본)</li>
+</ul>
+<h2>6. 남은 일</h2>
+<ol>
+<li>sn1 서버 테스트 → 적용 → 웹푸시 워커 재시작. sn2 적용. 적용 후 테스트 계정으로 「이 수업 옮기기」 → 알림톡 칸에 「일정 변경」 확인.</li>
+<li>황*린 12/24 수업 시간 처리(아린 수락 또는 운영이 12:00으로 옮기기).</li>
+<li>직원 관리: 김인태 = 마케터 + 방문, 리드만 치는 마스터 계정 → 마케터, 김현식 계정 2개 정리.</li>
+<li>휴대폰 확인(정원호 계정): 「＋ 직접 등록」 화면, 계약서·전표 사진 올리기. 테스트 계정·번호로 1건 후 마스터가 삭제.</li>
+<li>52번 비즈고 승인 확인 후 켜기 → 테스트 계정으로 「비밀번호 찾기」.</li>
+<li>43번: sn1 적용 후 실패 기록으로 원인 확인.</li>
+<li>31·28·29 만들지 결정.</li>
+<li>현장 결제 누적(취소 후 재승인·결제 추가)·카드 변경 이력·결제 관리 승인일시 — 사용자 확인 후 제작(14·15·21 같이).</li>
+<li>②·③ 결제 화면 제목이 「추가 과목 신청」으로 보임 — 바꿀지 결정.</li>
+<li>이전부터: 회원 240 카드번호 16자리 2곳 삭제, 규칙 한 곳으로 남은 단계(R5/R6 등), 옛 수학 코칭권 끄기, GitHub push(lock 파일은 .git 안에서 stale-* 로 옮겨 둠).</li>
+<li>서버에만 있는 12/19 parent-manual 변경(lead_board.asp·lead_detail_api.asp·lead-panel.js)을 내 PC 사본에 받아오기.</li>
+</ol></main></body></html>

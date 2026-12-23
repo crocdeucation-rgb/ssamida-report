@@ -1,0 +1,134 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>12/23 전체 정리</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"><style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#F4F5EF;color:#171A14;font:16px/1.75 Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:40px 22px 80px}
+h1{font-size:26px;line-height:1.35;letter-spacing:-.02em;margin:0 0 18px;font-weight:800}
+h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-top:1px solid #D9DCCF;font-weight:800}
+h3{font-size:17px;margin:26px 0 8px;font-weight:700}
+p,li{font-size:15.5px}
+a{color:#4E6A0A;word-break:break-all}
+code{background:#E8EADF;border-radius:4px;padding:1px 5px;font:13.5px/1.5 ui-monospace,Consolas,monospace}
+pre{background:#1D2118;color:#E9EDDC;border-radius:10px;padding:14px;overflow-x:auto}pre code{background:none;color:inherit;padding:0}
+.tw{overflow-x:auto;margin:12px 0;border:1px solid #D9DCCF;border-radius:10px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
+th,td{padding:9px 12px;border-bottom:1px solid #E6E8DD;text-align:left;vertical-align:top}
+th{background:#EEF0E6;font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid #9DB23A;background:#fff}
+li.todo{list-style:none;margin-left:-18px}
+hr{border:0;border-top:1px solid #D9DCCF;margin:28px 0}
+@media(max-width:560px){main{padding:24px 14px 60px}h1{font-size:21px}h2{font-size:18px}}
+</style><!--ssr-mobile--><style>@media(max-width:900px){html{-webkit-text-size-adjust:100%}
+img,video,svg{max-width:100%;height:auto}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+pre,code{white-space:pre-wrap;word-break:break-all}}</style></head><body><main><h1>175. 12/23 전체 정리 — 쌤이다 패치(dr1b · sn1 · sn2) · 알림톡 전수 점검 · 학습코칭 덱 36장</h1>
+<p>외부유출 금지. 작성 2026-12-23 밤. 앞 문서: 쌤이다 166·157, 학습코칭 174.
+근거: 12/23 작업 대화 「수업 재개설 문의」 「RUN 메소드 기획안 수정」, 프로젝트 문서 167~174. 서버를 새로 조회하지는 않았고, 적용 여부는 대화에 남은 출력 기준이다.</p>
+<h2>0. 12/24에 먼저 할 것</h2>
+<ol>
+<li><strong>황*린 12/24 수업 시간</strong>: 마지막으로 확인한 학생 카드에는 12/24·12/31 모두 18:30. 쌤이 제안한 시간은 12:00. 학생이 수락하거나 운영팀이 「이 수업 옮기기」로 옮겨야 바뀐다. sn2 적용 전에 옮기면 「학부모 알림톡 요청」을 직접 체크한다.</li>
+<li><strong>sn1 서버 테스트 → 적용, sn2 적용</strong>: 적용 출력을 아직 못 받음.</li>
+<li><strong>학습코칭 발표(12/24)</strong>: 덱 36장 + 설계 근거 문서 18쪽 인쇄.</li>
+</ol>
+<h2>1. 쌤이다 패치</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>패치</th>
+<th>내용</th>
+<th>상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dr1</td>
+<td>역할 「기본 역할 + 하는 일(리드 콜·방문)」, 사업부 직접 등록</td>
+<td>서버 테스트 OK 36 / FAIL 0. 적용은 중단(lead_board.asp 가 12/19 다른 작업으로 달라져 있었음, 변경된 파일 없음). dr1b로 대체</td>
+</tr>
+<tr>
+<td>dr1b</td>
+<td>dr1과 같고 lead_board.asp 스크립트 버전 한 줄만 다시 맞춤</td>
+<td><strong>서버 적용 완료.</strong> 54곳 일치, 결제 브리지 재시작(PID 31688), 5개 화면 302. 로그인한 실제 화면은 미확인</td>
+</tr>
+<tr>
+<td>sn1</td>
+<td>쌤 일정 변경 제안·요청·수락을 🔔 종 알림 + 기기 푸시로, 누르면 수락 창, 쌤톡에 가려진 버튼 위치, 학생용 알림톡 미발송 이유 기록</td>
+<td><strong>zip 생성. 서버 테스트·적용 출력 없음</strong></td>
+</tr>
+<tr>
+<td>sn2</td>
+<td>운영팀 옮기기·요일 바꾸기·보강은 학부모·학생 알림톡 항상 발송(화면 고정 + 서버 강제). 결석·휴강은 기본 켜짐, 끌 수 있음</td>
+<td><strong>zip 생성, 정적 검사 통과. 적용 출력 없음</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>로컬 커밋(dr1): staging 69e7257, staff 4d2c5f6. dr1b는 staging에 추가 커밋.</p>
+<h3>dr1b 상세</h3>
+<ul>
+<li>직원 관리: 「리드 콜」 「방문」 체크. 「상담부」 → 「마케터」. 판정은 role_access.asp 한 곳.</li>
+<li>사업부 「오늘」: 「＋ 직접 등록」(휴대폰 한 화면), 「내가 등록한 집」(가입·결제·배정 상태, 가입 안내 재발송).</li>
+<li>결제 3가지: ① 현장 결제 완료(승인 정보 + 계약서·전표 사진 필수) ② 정기 ③ 1회.</li>
+<li>운영: ①은 「바로 등록 — 쌤 배정 대기」, ②③은 「사업부 등록 — 쌤 배정 후 결제 안내」. 결제 안내 칸에 사업부가 고른 내용이 채워짐.</li>
+<li>서버와 로컬이 다른 파일 3개: lead_board.asp, lead_detail_api.asp, lead-panel.js. 통째로 바꾸기 전에 서버 파일을 먼저 받아올 것.</li>
+</ul>
+<h3>확정된 결정</h3>
+<ul>
+<li>회원가입은 받은 사람(학부모, 또는 아이)이 직접 한다.</li>
+<li>사업부는 배정에 관여하지 않는다. 쌤·시간 배정은 운영팀만.</li>
+<li>정기·1회 건은 운영팀이 배정한 뒤 결제 안내를 보낸다. 이 경로에는 첫 결제 할인 없음.</li>
+<li>제안 단계 카톡은 만들지 않는다. 확정되면 나가는 알림(18·19, 학생용 39·40s)만 확실히 나가게 한다.</li>
+</ul>
+<h2>2. 원인 확인 · 점검</h2>
+<ul>
+<li><strong>황*린 일정 변경</strong>: 쌤 변경은 학생에게 「제안」으로 가고 수락해야 확정된다. 제안 알림은 쌤톡 버튼에 가려진 작은 버튼뿐이었고 카톡은 없었다.</li>
+<li><strong>확정된 일정 변경 30일 12건 중 8건</strong>이 알림톡 요청 없음. 전부 운영팀 변경에서 학부모 알림 체크가 꺼져 있던 건 → sn2.</li>
+<li><strong>알림톡 템플릿 전수 점검</strong></li>
+<li>52 비밀번호 재설정: 발송 꺼짐, 요청 0건. 비즈고 승인 확인 후 켜기.</li>
+<li>45 쌤 프로필 추천: 심사 통과·켜짐. 아직 사용 0건.</li>
+<li>43 무료수업 확정(학생): 대상 1건이 있었는데 미발송. 짝 연결 점검 필요(sn1에는 미발송 이유 기록만 들어감).</li>
+<li>31 대입지도 요약: 보내는 버튼 없음. 28 방문 상담 안내·29 1회 결제 안내: 꺼짐·미연결.</li>
+<li>14·15·21 결제일·카드 변경: 발송 0건. 결제 누적 작업 때 확인.</li>
+<li>발송 실패 30일 9건(카카오 A306 5건, 번호 오류 4건).</li>
+</ul>
+<h2>3. 설계만 하고 안 만든 것 (답 대기)</h2>
+<ul>
+<li>현장 결제 누적: 「취소 후 재승인」 「결제 추가」, 학생 카드 결제 내역·등록 카드 이력, 결제 관리 승인일시 칸, 매출 집계 반영. 현장 「결제 추가」는 회차·계약 기간을 바꾸지 않는 안.</li>
+<li>사업부 정기·1회 건의 학부모 결제 화면 제목이 「추가 과목 신청」으로 보임. 바꿀지.</li>
+<li>31·28·29번을 만들지 끌지.</li>
+</ul>
+<h2>4. 학습코칭</h2>
+<ul>
+<li>레벨 체계 교체: 트랙 상품(메디컬·SKY·인서울·특목·내신) 폐기 → <strong>등급 레벨 L1~L4</strong>(성적·목표) + <strong>학습 레벨 READY·CORE·PRIME·APEX</strong>(지금 푸는 문제 깊이), 둘 다 과목별.</li>
+<li>등급 레벨은 쌤이다 성적 엔진 결과로 계산. 중등 95점 컷 폐기. 엔진은 전 과목 평균이라 과목별 계산은 따로 연결해야 함.</li>
+<li>덱 17장 → 26장 → 31장 → 36장. 설계 근거 번호를 장마다 표시.</li>
+<li>회원 흐름 시안에 1:1/공부방 전환, 학사일정·수행·시험 대비, 근거 탭 추가.</li>
+<li>학교 한 곳 통로: 학교알리미에서 그 학교만 받기·자르기 1.9~2.2초(네 학교 실측). AI 읽기 단계는 아직 안 돌려봄.</li>
+</ul>
+<h2>5. 상담</h2>
+<ul>
+<li>시강 결제콜 1건(예비 중3 여학생, 이공계 희망, 영어 필요성 인식). 어머님이 아이와 아직 얘기 전이라 보류. 고교학점제 브리핑함. 후속 카톡·재통화 문안은 대화에서 작성, 발송 여부 기록 없음.</li>
+</ul>
+<h2>6. 산출물</h2>
+<p><strong>쌤이다 (PC 바탕화면 ssamida)</strong>
+- 패치: ssamida_patch_dr1.zip(미사용) · ssamida_patch_dr1b.zip · ssamida_patch_sn1.zip · ssamida_patch_sn2.zip
+- 테스트: dr1t_cmd.txt · sn1t_cmd.txt
+- 조회: arin_cmd.txt · tpl_audit_cmd.txt · tpl_audit2_cmd.txt · notice_check_cmd.txt</p>
+<p><strong>학습코칭</strong>
+- 올인원 과외 브리핑 덱 36장: https://claude.ai/artifact/8NED934Tgs8tZo5KnW63sc
+- 설계 근거 문서: https://claude.ai/artifact/M9ZvLzxWvmbaaGGHxdsErS
+- RUN 회원 흐름 시안: https://claude.ai/artifact/2ttdUxSC7Vr95xGSKKbSFA
+- 학교 한 곳 시험 플랜 시안(비공개 아티팩트)
+- 파일: RUN_Design_Rationale_Handout.pdf(18쪽) · RUN_All-in-One_Learning_Coaching_System.html · RUN_Student_Journey_Prototype.html · RUN_School_Exam_Planner_Prototype.html
+- 코드: ssamida/staff/school_hub/one/school_one.py · units_math_m2_2.json
+- 프로젝트 문서 167~174</p>
+<p><strong>보고</strong>: 12/22 마케팅 총괄보고 커밋·push(17a8287). 12/23 보고서는 이 문서 작성 시점에 커밋 기록 없음.</p>
+<h2>7. 남은 일</h2>
+<ul>
+<li>직원 관리: 김인태 「마케터 + 방문」, 리드만 치는 계정 마스터 → 마케터, 김현식 계정 2개 정리</li>
+<li>정원호 계정 휴대폰으로 직접 등록 화면·사진 올리기 확인(테스트 번호)</li>
+<li>12/22에서 이어짐, 처리 기록 없음: 회원 240 카드번호 2곳 삭제, pa2 화면 확인, 아라위키 Code.gs·대시보드 getLeadStats 12/22본 교체, 옛 코칭권 4종 끄기, GitHub push</li>
+<li>규칙 한 곳으로 다음 단계(157·166)</li>
+<li>학습코칭: 등급 레벨 구간 확정, 영어·국어·과학 레벨 칸 쌤 확인, 옛 자료의 트랙 이름 교체, 시험 플랜 시안의 실제 학교 이름 처리, 상표·광고 규정</li>
+</ul>
+<p>외부 유출 시 민·형사상 책임을 지게 됩니다</p></main></body></html>

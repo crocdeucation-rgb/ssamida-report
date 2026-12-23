@@ -1,0 +1,118 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>학습코칭 등급 레벨 · 학습 레벨</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"><style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#F4F5EF;color:#171A14;font:16px/1.75 Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:40px 22px 80px}
+h1{font-size:26px;line-height:1.35;letter-spacing:-.02em;margin:0 0 18px;font-weight:800}
+h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-top:1px solid #D9DCCF;font-weight:800}
+h3{font-size:17px;margin:26px 0 8px;font-weight:700}
+p,li{font-size:15.5px}
+a{color:#4E6A0A;word-break:break-all}
+code{background:#E8EADF;border-radius:4px;padding:1px 5px;font:13.5px/1.5 ui-monospace,Consolas,monospace}
+pre{background:#1D2118;color:#E9EDDC;border-radius:10px;padding:14px;overflow-x:auto}pre code{background:none;color:inherit;padding:0}
+.tw{overflow-x:auto;margin:12px 0;border:1px solid #D9DCCF;border-radius:10px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
+th,td{padding:9px 12px;border-bottom:1px solid #E6E8DD;text-align:left;vertical-align:top}
+th{background:#EEF0E6;font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid #9DB23A;background:#fff}
+li.todo{list-style:none;margin-left:-18px}
+hr{border:0;border-top:1px solid #D9DCCF;margin:28px 0}
+@media(max-width:560px){main{padding:24px 14px 60px}h1{font-size:21px}h2{font-size:18px}}
+</style><!--ssr-mobile--><style>@media(max-width:900px){html{-webkit-text-size-adjust:100%}
+img,video,svg{max-width:100%;height:auto}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+pre,code{white-space:pre-wrap;word-break:break-all}}</style></head><body><main><h1>등급 레벨과 학습 레벨 분리, 설계 근거 문서, 덱 36장 (2026-12-23 밤)</h1>
+<p>대외비. 주식회사 아이스캔 소유. 173(L1 READY~L4 APEX를 한 이름으로 쓰던 안)을 대신한다.</p>
+<ul>
+<li>덱 36장: https://claude.ai/artifact/8NED934Tgs8tZo5KnW63sc</li>
+<li>설계 근거 문서(온라인, 수정 가능): https://claude.ai/artifact/M9ZvLzxWvmbaaGGHxdsErS</li>
+<li>파일: RUN_Design_Rationale_Handout.pdf(A4 18쪽 인쇄용), RUN_All-in-One_Learning_Coaching_System.html, RUN_Student_Journey_Prototype.html, RUN_School_Exam_Planner_Prototype.html</li>
+</ul>
+<h2>사용자 피드백</h2>
+<ul>
+<li>12월 24일 발표. 설계 근거 문서를 인쇄해 나눠 주고, 화면에서는 "설계 근거는 몇 다시 몇"이라고 짚는다</li>
+<li>L1~L4가 학년 레벨처럼 보여 헷갈린다</li>
+<li>처음의 RUN 메디컬 같은 것도 학년이 아니라 레벨이었다. 학습 레벨과 등급 레벨을 따로 두는 게 낫겠다</li>
+</ul>
+<h2>정한 체계 (레벨은 두 가지, 모두 과목마다)</h2>
+<ul>
+<li>등급 레벨 L1~L4: 성적과 목표. 학교 성적과 학생의 목표로 정하고 학교 시험이 끝날 때 바뀐다</li>
+<li>학습 레벨 READY, CORE, PRIME, APEX: 지금 연습하는 문제의 깊이. 진단과 풀이 기록으로 정하고 2주 연속 같은 결과일 때 쌤 확인 뒤 바뀐다. 앞에 L 숫자를 붙이지 않는다</li>
+<li>표기 예: 고1 · 수학 등급 L3 → 목표 L4 · 학습 PRIME</li>
+<li>학년은 학교에서 배우는 내용, 개념 상태(첫걸음~완주)는 개념 하나의 이해도</li>
+<li>READY는 "지난 학년 문제"가 아니라 "이번 단원에 필요한 앞 개념". 학교 진도는 자기 학년 그대로 나간다</li>
+</ul>
+<h2>등급 레벨은 쌤이다 성적 엔진이 계산한다 (23:30 수정, 아래 표의 중학교 점수 컷과 목표 예시는 폐기)</h2>
+<ul>
+<li>사용자 지적: 중등 95점 이상 = L4는 허술하다. 쌤이다에 학군지 보정과 성적 반영 엔진이 이미 있다</li>
+<li>중학생: 학교, 사는 곳, 과목 점수 → 학교알리미 공시 전국 중학교 점수 분포(2024) + 학군 보정(districtTier) + 학년 가중(중3×3, 중2×2, 중1×1) → 고1 예상 5등급 (문서 97 ew8)</li>
+<li>고등학생: 내신 5등급 → 9등급 환산. 부산시교육청 88개교 14,331명 + 경기진학지도협의회 63개교 16,110명 실측 (문서 98)</li>
+<li>목표: 지망 대학·학과 → 목표 사다리, 필요 평균, 남은 학기 필요 등급, 가능·빠듯·불가 (문서 119)</li>
+<li>등급 레벨 = 엔진이 낸 등급을 네 구간으로 읽은 것: 1등급 L4, 2등급 L3, 3등급 L2, 4~5등급 L1. 목표 등급마다 필요한 학습 레벨은 APEX, PRIME, CORE, READY 마치기 (둘 다 제안)</li>
+<li>한계: 엔진은 전 과목 평균 등급을 낸다. 과목별 등급 레벨은 과목별 계산을 따로 연결해야 한다. 학군 보정의 세부 계산은 이번에 코드로 확인하지 않았다</li>
+<li>두 레벨을 한 학생에게 같이 붙이는 방식은 흔하지 않다. 학원은 보통 성적 반 편성 하나만, 문제집·적응형 서비스는 난이도 단계 하나만 쓴다</li>
+</ul>
+<h2>등급 레벨 구간 (첫 안, 폐기)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>등급 레벨</th>
+<th>고등 내신 5등급제</th>
+<th>중학교 시험</th>
+<th>목표 예시</th>
+<th>도달할 학습 레벨</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L4</td>
+<td>1등급, 상위 10%</td>
+<td>95점 이상</td>
+<td>의약학, 최상위권 대학, 특목·자사고</td>
+<td>APEX</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>2등급, 34%까지</td>
+<td>85~94점</td>
+<td>인서울</td>
+<td>PRIME</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>3등급, 66%까지</td>
+<td>70~84점</td>
+<td>한 등급 올리기</td>
+<td>CORE</td>
+</tr>
+<tr>
+<td>L1</td>
+<td>4~5등급</td>
+<td>70점 미만</td>
+<td>기본 되찾기</td>
+<td>READY를 마친다</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>고등 구간은 2025년 고교 신입생부터 적용된 내신 5등급제(뉴시스 2023-12-27). 중학교 구간, 목표 예시, 도달할 학습 레벨은 제안이고 합격을 뜻하지 않는다</li>
+<li>쓰임: 목표 등급이 어디까지 갈지를, 학습 레벨이 오늘 풀 문제를 정한다</li>
+<li>어긋날 때: 등급 L3·학습 CORE는 섞이면 흔들리니 떨어지기 전에 섞어 풀기. 등급 L2·학습 PRIME은 시간, 실수, 서술형 감점을 본다</li>
+<li>등급은 순위라 문제를 정하는 데는 쓰지 않는다</li>
+</ul>
+<h2>덱에서 바뀐 것</h2>
+<ul>
+<li>새 장: 3 레벨 구분, 4 같은 단원의 레벨별 문제(중2 일차함수, 고1 이차함수), 5 등급 레벨과 학습 레벨, 8 첫날부터 시험까지, 14 학습 레벨이 올라가는 조건</li>
+<li>모든 장 오른쪽 위에 "설계 근거 1-3" 같은 번호. 발표 멘트 끝에도 번호가 붙는다</li>
+<li>2장 일주일 표는 버튼 없이 처음부터 이어진 상태</li>
+</ul>
+<h2>설계 근거 문서 차례</h2>
+<p>1 레벨(1-1~1-9) / 2 흐름(2-1~2-7) / 3 복습(3-1~3-8) / 4 문항 / 5 진단과 배정 / 6 학교 시험과 수행평가 / 7 AI 에이전트와 사람 / 8 출처 19건 / 9 현재 상태와 정할 것</p>
+<h2>남은 것</h2>
+<ul>
+<li>등급 레벨 구간과 목표 예시 확정, 광고에 쓸 때 규정 확인</li>
+<li>영어·국어·과학 학습 레벨 칸은 과목 쌤 확인</li>
+<li>36장 개념 기획안, 종합 정리, UI 시안은 옛 트랙 이름 그대로</li>
+<li>학교 시험 플랜 시안의 실제 학교 이름</li>
+</ul></main></body></html>
