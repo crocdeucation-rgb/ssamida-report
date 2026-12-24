@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>12/24 전체 정리</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"><style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#F4F5EF;color:#171A14;font:16px/1.75 Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:40px 22px 80px}
+h1{font-size:26px;line-height:1.35;letter-spacing:-.02em;margin:0 0 18px;font-weight:800}
+h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-top:1px solid #D9DCCF;font-weight:800}
+h3{font-size:17px;margin:26px 0 8px;font-weight:700}
+p,li{font-size:15.5px}
+a{color:#4E6A0A;word-break:break-all}
+code{background:#E8EADF;border-radius:4px;padding:1px 5px;font:13.5px/1.5 ui-monospace,Consolas,monospace}
+pre{background:#1D2118;color:#E9EDDC;border-radius:10px;padding:14px;overflow-x:auto}pre code{background:none;color:inherit;padding:0}
+.tw{overflow-x:auto;margin:12px 0;border:1px solid #D9DCCF;border-radius:10px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
+th,td{padding:9px 12px;border-bottom:1px solid #E6E8DD;text-align:left;vertical-align:top}
+th{background:#EEF0E6;font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid #9DB23A;background:#fff}
+li.todo{list-style:none;margin-left:-18px}
+hr{border:0;border-top:1px solid #D9DCCF;margin:28px 0}
+@media(max-width:560px){main{padding:24px 14px 60px}h1{font-size:21px}h2{font-size:18px}}
+</style><!--ssr-mobile--><style>@media(max-width:900px){html{-webkit-text-size-adjust:100%}
+img,video,svg{max-width:100%;height:auto}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+pre,code{white-space:pre-wrap;word-break:break-all}}.wn{color:#C8102E;font-weight:700;font-size:13px;text-align:right;margin:0 0 14px}.wf{color:#C8102E;font-weight:700;text-align:right;margin-top:40px;font-size:14px}</style></head><body><main><p class="wn">대외비 · 주식회사 아이스캔 소유 · 외부유출 금지</p><h1>12/24 전체 정리 — 네이버 로그분석 · 모비온 · 쌤이다 계약 등록/정기결제 · 쌤톡 · 학습코칭</h1>
+<p>작성 2026-12-24 밤. 쌤이다 운영 패치 중 적용 출력을 확인하지 못한 것은 「확인 필요」로 적음.</p>
+<h2>1. 네이버 프리미엄 로그분석 (모비온 광고용)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>사이트</th>
+<th>상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>arawiki.kr(아임웹)</td>
+<td>공통 코드 = Header Code, 전환 = 완료 페이지 코드 위젯. 실제 사이트에서 코드 확인</td>
+</tr>
+<tr>
+<td>www.ssamida.com</td>
+<td>nv1(134개 파일) 19:15 + nv2(frontend-20260929 폴더) 적용. 공개 페이지 46곳에 코드 1번씩, 상담 페이지 방문 신호 확인</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>쌤이다 홈페이지(메인·상담·FAQ·선생님 소개 등)는 <code>frontend-20260929</code> 폴더의 파일이 나감. nv1이 이 폴더를 빠뜨려 nv2로 보충. 공개 페이지를 고칠 때는 루트와 이 폴더를 둘 다 볼 것</li>
+<li>전환은 별도 완료 페이지 없이 접수 성공 응답에서 1회 전송. 대상: 랜딩·상담 신청, 접수, 컨설팅 예약, 글이다 신청. 중복 제외</li>
+<li>로그인·가입·회원·결제·쌤/학생 화면은 개인정보 때문에 제외</li>
+<li>안 한 것: 실제 테스트 신청으로 전환이 잡히는지 확인 / 모비온 자체 스크립트(받지 못함) / nv2를 로컬·깃에 반영(nv1은 로컬 커밋, push 안 함)</li>
+</ul>
+<h2>2. 모비온</h2>
+<ul>
+<li>매체 정리 페이지와 세팅값 작성(비공개 페이지)</li>
+<li>공식 자료 확인: 고정 배너 CPC 250원, 최소 100만 원(VAT 별도)</li>
+</ul>
+<h2>3. 쌤이다 운영</h2>
+<h3>적용 확인</h3>
+<ul>
+<li>ts1 담당 쌤 변경 때 과목도 변경(DB 136)</li>
+<li>bp1 정기결제를 쌤이 아니라 수강(배정)에 묶음</li>
+<li>cu1·cu2·cu3 쌤톡: 잘림 수정, 운영팀·미확인 탭, 「여기까지 읽음」</li>
+<li>계약 등록(옛 직접 등록) 화면: 운영팀 요청서대로 개편, 이름 「선결제 / 정기결제」 — sr10까지</li>
+<li>bp2 첫 달 현장 결제 후 정기결제 약정 + 26번 카드 등록 안내 — 서버 테스트 20/20, 워커 재시작</li>
+</ul>
+<h3>확인 필요</h3>
+<ul>
+<li>sr11 정기결제는 계약서·결제 정보 없음(상자 전체 숨김) — 적용 출력 없음</li>
+<li>wk1 스터디룸·티칭룸 주간 시간표 — DB 137 생성, 서버 테스트 29/29, 적용 출력 없음</li>
+<li>vc2b 배정 화면 「+ 과목 추가」, 12/23의 sn1·sn2(일정 변경 알림)</li>
+</ul>
+<h3>진행 중</h3>
+<ul>
+<li>사업부 계정에 전체 알림이 보임 → 진단 명령 결과 대기. 등급 문제면 직원 관리에서, 아니면 코드에서 거름</li>
+</ul>
+<h3>결정</h3>
+<ul>
+<li>정기결제: 현장 카드 결제·계약서 없음. 운영팀 배정 → 26번 → 학부모 카드 등록 시 1회차 결제 → 매달 자동</li>
+</ul>
+<h2>4. 학습코칭</h2>
+<ul>
+<li>브리핑 덱 40장, 설계 근거 문서(인쇄본 24쪽), UI 시안 11화면, 발표자 대본 12쪽</li>
+<li>등급 레벨을 9등급 환산 등급으로 변경, APEX는 첫날 확정하지 않고 후보로 표시</li>
+<li>운영팀 새 시안 = 본 적용 전 회원 유입용 프로토타입으로 확정</li>
+</ul>
+<h2>5. 다음 할 일</h2>
+<ol>
+<li>쌤이다 랜딩·아라위키 테스트 신청 1건씩 → 네이버 전환 확인</li>
+<li>모비온 스크립트 받으면 설치</li>
+<li>sr11·wk1·vc2b·sn1·sn2 적용 여부 확인</li>
+<li>진단 결과로 사업부 알림 정리</li>
+<li>nv2 로컬·깃 반영</li>
+<li>학습코칭 발표</li>
+</ol><p class="wf">외부 유출 시 민·형사상 책임을 지게 됩니다</p></main></body></html>
