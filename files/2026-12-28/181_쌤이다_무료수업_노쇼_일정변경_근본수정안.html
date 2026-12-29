@@ -1,0 +1,121 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>무료수업 노쇼·일정 변경 근본 수정안</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"><style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#F4F5EF;color:#171A14;font:16px/1.75 Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:40px 22px 80px}
+h1{font-size:26px;line-height:1.35;letter-spacing:-.02em;margin:0 0 18px;font-weight:800}
+h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-top:1px solid #D9DCCF;font-weight:800}
+h3{font-size:17px;margin:26px 0 8px;font-weight:700}
+p,li{font-size:15.5px}
+a{color:#4E6A0A;word-break:break-all}
+code{background:#E8EADF;border-radius:4px;padding:1px 5px;font:13.5px/1.5 ui-monospace,Consolas,monospace}
+pre{background:#1D2118;color:#E9EDDC;border-radius:10px;padding:14px;overflow-x:auto}pre code{background:none;color:inherit;padding:0}
+.tw{overflow-x:auto;margin:12px 0;border:1px solid #D9DCCF;border-radius:10px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
+th,td{padding:9px 12px;border-bottom:1px solid #E6E8DD;text-align:left;vertical-align:top}
+th{background:#EEF0E6;font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid #9DB23A;background:#fff}
+li.todo{list-style:none;margin-left:-18px}
+hr{border:0;border-top:1px solid #D9DCCF;margin:28px 0}
+@media(max-width:560px){main{padding:24px 14px 60px}h1{font-size:21px}h2{font-size:18px}}
+</style><!--ssr-mobile--><style>@media(max-width:900px){html{-webkit-text-size-adjust:100%}
+img,video,svg{max-width:100%;height:auto}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+pre,code{white-space:pre-wrap;word-break:break-all}}.wn{color:#C8102E;font-weight:700;font-size:13px;text-align:right;margin:0 0 14px}.wf{color:#C8102E;font-weight:700;text-align:right;margin-top:40px;font-size:14px}</style></head><body><main><h1>쌤이다 무료수업 노쇼·일정 변경 근본 수정안 (ns1 이후)</h1>
+<p>2026-12-28 · 계기: 221번 무료수업 (쌤 16:39 입장 · 학생 미입장 · 학부모 17:01 일정 변경 요청 → 운영팀 변경 불가)</p>
+<h2>1. 무엇이 문제였나</h2>
+<p>무료수업에는 "쌤은 들어왔는데 학생이 안 온" 상태를 처리하는 흐름이 없습니다. 네 군데가 서로 맞지 않았습니다.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>구멍</th>
+<th>실제 코드 상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>변경 요청은 받는데 처리할 길이 없음</td>
+<td>학부모 입장 링크(free-class/request.asp)는 쌤 입장 여부와 상관없이 변경·취소 요청을 받습니다. 운영팀 화면은 쌤 입장 기록만 있어도 시간 변경을 막았습니다.</td>
+</tr>
+<tr>
+<td>"입장 기록"을 쌤 기준으로 판정</td>
+<td>등록 화면 잠금(free_register_api editable), 등록 저장 검사(free_register_core), 시간 변경 검사(assignment_board_proc RESCHEDULE) 세 곳이 각각 <code>teacher_started_at</code>·<code>teacher_first_join_at</code>을 수업 진행으로 봤습니다. 쌤이 방을 연 것과 수업이 열린 것은 다릅니다.</td>
+</tr>
+<tr>
+<td>노쇼 상태가 없음</td>
+<td><code>free_status='ABSENT'</code>는 DB 제약·목록 필터(「부재 (약속 시간에 안 옴)」)·쌤이다 대시보드(「노쇼」)에 있지만, 이 값을 넣는 코드가 한 곳도 없습니다. 노쇼율은 지금 항상 0으로 보입니다.</td>
+</tr>
+<tr>
+<td>판정 규칙이 흩어짐</td>
+<td>"학생이 들어왔나"를 묻는 조건이 파일마다 따로 적혀 있어, 한 곳만 고치면 다른 화면과 어긋납니다.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>2. ns1에서 고친 것 (2026-12-28 적용 · 서버 sha 대조 완료)</h2>
+<ul>
+<li>세 곳 모두 <strong>학생 입장 기록</strong>(student_first_join_at · student_joined · student_attended · 학생 입장 로그)이 있을 때만 막습니다.</li>
+<li>쌤만 방을 연 건을 시간 변경하면: 수업방 상태를 감사 로그(FREE_TRIAL_SESSION_ARCHIVE / NO_SHOW_RESET)에 보관 → 원래 시간이 지났으면 이력에 <code>NO_SHOW</code> 한 줄 → 세션을 READY로 되돌립니다.</li>
+<li>등록 화면에 노쇼 안내를 띄웁니다.</li>
+<li>변경 파일: assignment_board_proc.asp, free_register_core.asp, free_register_api.asp, free-register.js, free_class_new.asp</li>
+<li>확인 대기: 221번 실제 저장 후 이력에 NO_SHOW + 시간 변경이 남는지</li>
+</ul>
+<h2>3. 남은 근본 수정 (우선순위순)</h2>
+<h3>① 노쇼 종결 처리 — ABSENT를 실제로 쓰기</h3>
+<ul>
+<li>배정관리·학생 카드에 「노쇼로 종결」 버튼: 사유 입력 → <code>free_status='ABSENT'</code>, 세션 보관, 토큰 폐기, 이력 <code>NO_SHOW_CLOSED</code>.</li>
+<li>종결 후 다시 잡으려면 기존 「내용 복사해 등록」 사용.</li>
+<li>효과: 대시보드 노쇼 집계가 살아나고, 연락 안 되는 노쇼 건이 대기 목록에 계속 남지 않습니다.</li>
+</ul>
+<h3>② 노쇼 자동 감지 → 운영팀 할 일</h3>
+<ul>
+<li>조건: <code>free_status='ASSIGNED'</code>, 종료 시각 + 유예(JOIN_GRACE_MINUTES) 경과, 쌤 입장 있음, 학생 입장 없음.</li>
+<li>어드민 「오늘」·인박스에 「노쇼 처리 필요」로 띄우고 버튼 두 개만: 「다시 잡기」(시간 변경) / 「노쇼 종결」.</li>
+<li>학부모 일정 변경 요청이 같이 있으면 그 요청과 한 줄로 묶습니다.</li>
+</ul>
+<h3>③ 쌤 화면 「학생이 안 들어왔어요」</h3>
+<ul>
+<li>쌤이 기다리다 방을 닫는 것 말고 보고할 수단이 없습니다. 버튼 하나로 이력 <code>TEACHER_NO_SHOW_REPORT</code> + 운영팀 웹푸시(기존 pick_free_class_history 워커가 그대로 집어감).</li>
+</ul>
+<h3>④ "학생이 들어왔나" 판정을 한 곳으로</h3>
+<ul>
+<li><code>dbo.fn_free_trial_student_entered(@free_class_id)</code> 같은 함수(또는 뷰) 하나로 만들고 위 세 곳 + 아래 ⑤가 이것만 부릅니다.</li>
+<li>12/22 「규칙 한곳으로 모으기」 방향과 같은 작업입니다.</li>
+</ul>
+<h3>⑤ 「예외 수동 완료」 막기</h3>
+<ul>
+<li>배정관리 COMPLETE는 세션이 OPEN이기만 하면 무료수업을 완료로 바꿉니다. 노쇼 건에 누르면 완료 → 결제 안내 흐름으로 넘어갈 수 있습니다.</li>
+<li>학생 입장 기록이 없으면 완료 대신 노쇼 처리로 안내합니다.</li>
+</ul>
+<h3>⑥ 변경 요청 흐름 정리</h3>
+<ul>
+<li>인박스의 일정 변경 요청 항목에서 바로 시간 변경 화면으로 가게 연결합니다(처리 완료 판정은 기존대로 UPDATED + 시간 변경).</li>
+<li>학생이 이미 들어온 수업에는 학부모 쪽 변경 요청 버튼을 숨깁니다(받아도 처리할 수 없음).</li>
+</ul>
+<h3>⑦ 확인 필요 — 보다(BODA) 방 상태</h3>
+<ul>
+<li>세션을 READY로 되돌려도 보다 쪽 마지막 상태(OPENED/ENDED)는 남습니다. 새 시간에 쌤보다 학생이 먼저 들어올 수 있는지, 쌤 재입장 시 정상인지 221번 다음 수업에서 확인합니다.</li>
+</ul>
+<h2>4. 운영팀 처리 기준 (지금부터)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>상황</th>
+<th>처리</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>쌤만 입장, 학생 미입장, 학부모가 다시 잡기 원함</td>
+<td>온보딩 화면에서 시간 바꿔 저장 → 알림톡 「확정 안내 보내기」 → 새 시간에 쌤 준비 완료</td>
+</tr>
+<tr>
+<td>쌤만 입장, 학부모 연락 안 됨</td>
+<td>① 나오기 전까지 운영팀 메모만 남기고 대기</td>
+</tr>
+<tr>
+<td>학생이 한 번이라도 들어온 수업</td>
+<td>변경 불가(정상). 새로 잡으려면 내용 복사해 새 무료수업 등록</td>
+</tr>
+</tbody>
+</table></div></main></body></html>
