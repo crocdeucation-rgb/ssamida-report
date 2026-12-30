@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>웹마케팅 결보 사유 분류와 디깅</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--ink:#1f2328;--sub:#646b75;--line:#e1e4e8;--bg:#f3f4f6;--blue:#1c92ff;--red:#d9362b}
+*{box-sizing:border-box;margin:0}
+body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;word-break:keep-all;-webkit-text-size-adjust:100%}
+.w{max-width:860px;margin:0 auto;padding:36px 18px 56px}
+.dt{color:var(--sub);font-size:14px}
+h1{font-size:28px;font-weight:800;line-height:1.3;letter-spacing:-.02em;margin:4px 0 20px}
+h2{font-size:20px;font-weight:800;margin:38px 0 6px;letter-spacing:-.01em}
+.s{color:var(--sub);font-size:14px;margin-bottom:12px}
+.top{background:var(--ink);color:#fff;border-radius:14px;padding:22px}
+.top p{font-size:18px;font-weight:700;line-height:1.5}
+.top p+p{font-weight:400;font-size:15px;margin-top:10px;color:#d4d8dd}
+.k{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.k div{background:#fff;border-radius:12px;padding:14px 16px}
+.k span{display:block;font-size:13px;color:var(--sub)}
+.k b{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.k b.b{color:var(--blue)}
+.k i{font-style:normal;font-size:13px;color:var(--sub);display:block}
+.t{background:#fff;border-radius:12px;overflow-x:auto;padding:4px 14px}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+thead th{font-size:14px;color:var(--sub);font-weight:600}
+td.a,th.a{font-weight:800}
+tr.m td{font-weight:800}
+tr.h td{background:#eef6ff}
+tr.sum td{font-weight:800;border-top:2px solid var(--line)}
+.r{color:var(--red)}.ok{color:var(--blue)}
+ul{padding-left:18px;font-size:15px}li{margin:6px 0}
+.v td{white-space:normal}
+@media(max-width:560px){h1{font-size:23px}.k{grid-template-columns:1fr}.k div{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.k span{flex:1 0 100%}table{font-size:14px}th,td{padding:9px 5px}.t{padding:4px 10px}}
+.sm{font-size:13px;color:var(--sub)}.tx{white-space:normal!important;text-align:left!important;min-width:180px}table.ap td{font-size:13.5px;vertical-align:top}table.ap td:nth-child(-n+5){white-space:nowrap}.box{background:#fff;border-radius:12px;padding:14px 18px;margin-top:12px}.box b{display:block;margin-bottom:4px}
+</style><!--ssr-mobile--><meta name="robots" content="noindex,nofollow,noarchive"><style>@media(max-width:900px){html{-webkit-text-size-adjust:100%}
+img,video,svg{max-width:100%;height:auto}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+pre,code{white-space:pre-wrap;word-break:break-all}}</style></head><body><div class="w">
+<div class="dt">2026년 12월 29일 · 결보사유관리 목록(12/2~12/28 배정, 웹마케팅) 기준</div>
+<h1>웹마케팅 결보 사유<br>분류와 디깅</h1>
+
+<div class="top"><p>결보 70건 중 가장 많은 사유는 아버지(결제권자)입니다. 20건(29%)이고, 아버지가 언급된 집은 22건입니다.</p>
+<p>아버지·카드·1년 일시 결제처럼 "누가, 어떻게 결제하나"에서 멈춘 집이 32건(46%)입니다. 그다음은 광고·통화에서 기대한 것과 방문 설명이 달랐거나 처음부터 상담만 하려던 집 15건(21%), 시간·학원 정리 12건(17%)입니다.</p>
+<p>담당자별로 보면 같은 기간(12/18~27) 김성윤·김민성·김예원은 방문의 67%가 결보, 다른 담당자는 45%입니다. 차이가 가장 큰 사유는 결제권자(방문 대비 27% 대 11%)이고, "안내와 다름·상담만"은 다른 담당자와 비슷합니다.</p></div>
+
+<div class="k">
+<div><span>결보</span><b>70건</b><i>쌤이다 계약 1건은 뺌</i></div>
+<div><span>계약서·신청서까지 쓰고 멈춤</span><b>17건</b><i>그중 아버지 9건</i></div>
+<div><span>12/22 이후 아버지 비중</span><b class="r">39%</b><i>12/21까지는 21%</i></div>
+</div>
+
+<h2>결보 사유 분류</h2><div class="s">사업부가 적은 결보 사유를 다 읽고 가장 결정적인 사유 하나로 분류. 1~3번은 오늘 오전 안준섭 대리와 정리한 분류</div>
+<div class="t"><table>
+<thead><tr><th></th><th style="text-align:left">사유</th><th>건수</th><th class="a">비율</th></tr></thead><tbody>
+<tr><td>1</td><td class="tx"><b>아버지(결제권자)가 막음</b><br><span class="sm">엄마·아이는 좋은데 카드를 가진 쪽이 반대하거나 그 자리에 없어 동의를 못 받음. 어머니가 결정권자인 집 2건 포함</span></td><td>20</td><td class="a">29%</td></tr><tr><td>2</td><td class="tx"><b>어머니 불안 — 아이 의사를 거듭 묻다 틀어짐</b><br><span class="sm">어머니는 시키고 싶은데 아이에게 "정말 할 수 있어?"를 반복하거나 아이 뜻에 결정을 넘기며 보류</span></td><td>4</td><td class="a">6%</td></tr><tr><td>3</td><td class="tx"><b>카드를 안 씀·한도 부족</b><br><span class="sm">신용카드가 없거나 한도가 안 나와 한 번에 결제를 못 함</span></td><td>6</td><td class="a">9%</td></tr><tr><td>4</td><td class="tx"><b>안내받은 것과 달랐음</b><br><span class="sm">광고·통화로 기대한 것(노트 코칭만, 1:1, 테스트만, 금액)과 방문 설명이 달라 신뢰가 깨짐</span></td><td>9</td><td class="a">13%</td></tr><tr><td>5</td><td class="tx"><b>상담·비교만 하려던 집</b><br><span class="sm">처음부터 등록이 아니라 정보 수집·여러 곳 비교가 목적</span></td><td>6</td><td class="a">9%</td></tr><tr><td>6</td><td class="tx"><b>1년 일시 결제 자체를 거부</b><br><span class="sm">방식이 싫음. 월 결제·한 달·두 달만 원함</span></td><td>6</td><td class="a">9%</td></tr><tr><td>7</td><td class="tx"><b>시간·학원 정리·시작 시기</b><br><span class="sm">학원이 많거나 이미 등록돼 시간이 없음. 방학·3월 이후로 미룸</span></td><td>12</td><td class="a">17%</td></tr><tr><td>8</td><td class="tx"><b>아이가 원하지 않음</b><br><span class="sm">아이가 필요를 못 느끼거나 의지가 없음</span></td><td>4</td><td class="a">6%</td></tr><tr><td>9</td><td class="tx"><b>온라인·과거 실패 불신</b><br><span class="sm">다른 온라인 프로그램·첫째 때 실패 경험</span></td><td>2</td><td class="a">3%</td></tr><tr><td>–</td><td class="tx"><b>기타</b><br><span class="sm">상담 시간 부족으로 마무리 못 함</span></td><td>1</td><td class="a">1%</td></tr>
+</tbody></table></div>
+
+<h2>4~5일 단위로 본 결보</h2><div class="s">배정일 기준 건수. 한 칸의 건수가 작아 비율보다 흐름으로 보는 게 맞음</div>
+<div class="t"><table>
+<thead><tr><th></th><th>12/2~6</th><th>12/7~11</th><th>12/12~16</th><th>12/17~21</th><th>12/22~26</th><th>12/27~28</th></tr></thead><tbody>
+<tr><td>1 아버지(결제권자)가 막음</td><td>2</td><td>3</td><td>0</td><td>4</td><td>8</td><td>3</td></tr><tr><td>2 어머니 불안 — 아이 의사를 거듭 묻다 틀어짐</td><td>0</td><td>0</td><td>1</td><td>2</td><td>0</td><td>1</td></tr><tr><td>3 카드를 안 씀·한도 부족</td><td>0</td><td>0</td><td>1</td><td>1</td><td>3</td><td>1</td></tr><tr><td>4 안내받은 것과 달랐음</td><td>0</td><td>0</td><td>2</td><td>2</td><td>4</td><td>1</td></tr><tr><td>5 상담·비교만 하려던 집</td><td>0</td><td>1</td><td>0</td><td>2</td><td>2</td><td>1</td></tr><tr><td>6 1년 일시 결제 자체를 거부</td><td>1</td><td>1</td><td>2</td><td>1</td><td>1</td><td>0</td></tr><tr><td>7 시간·학원 정리·시작 시기</td><td>0</td><td>5</td><td>0</td><td>5</td><td>1</td><td>1</td></tr><tr><td>8 아이가 원하지 않음</td><td>1</td><td>0</td><td>0</td><td>2</td><td>1</td><td>0</td></tr><tr><td>9 온라인·과거 실패 불신</td><td>0</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr class="sum"><td>합계</td><td>5</td><td>12</td><td>6</td><td>19</td><td>20</td><td>8</td></tr><tr class="h"><td>아버지 비율</td><td>40%</td><td>25%</td><td>0%</td><td>21%</td><td>40%</td><td>38%</td></tr>
+</tbody></table></div>
+<ul style="margin-top:12px">
+<li>아버지 사유는 12/21까지 42건 중 9건(21%)이었는데, 12/22 이후는 28건 중 11건(39%)입니다.</li>
+<li>시간·학원 정리 사유는 12/7~11(5건)과 12/17~21(5건)에 몰려 있고, 12/22 이후는 2건입니다.</li>
+<li>"안내받은 것과 달랐음"·"상담만"은 12/11 전에는 1건, 12/12 이후 14건입니다.</li>
+</ul>
+
+<h2>1. 아버지(결제권자) — 22건 디깅</h2><div class="s">주분류가 아버지인 18건 + 다른 분류에서 아버지가 언급된 4건</div>
+<div class="t"><table class="v">
+<thead><tr><th style="text-align:left">아버지가 막은 이유</th><th>건수</th><th style="text-align:left">예시</th></tr></thead><tbody>
+<tr><td class="tx">한 번에 내는 1년 결제가 싫음</td><td>8</td><td class="tx sm">엄마·아이 매우 좋음. 아버지가 한 번에 결제하는 것을 강하게 반대 · 아이 매우 좋음. 1월 학원비 이미 냄. 아버지가 1년 결제 부담으로 당일 결정 어려움(신청서 작성) · 엄마·아이 좋음. 1년 결제 부담, 아버지 카드인데 아버지 연락 안 됨(계약서 작성 후 연락 두절) 외</td></tr><tr><td class="tx">카드·결제 권한이 아버지에게 있어 동의 절차가 남음</td><td>9</td><td class="tx sm">두 아이 모두 하겠다고 함. 무료체험 요청, 아버지 카드라 "오늘은 상담만" · 엄마·아이 좋음, 18개월 신청서 사인. 들어온 아버지가 반대, 카드번호 안 옴 · 엄마·아이 좋음, 계약서 작성. 아버지 오시면 설득해 카드번호 주기로 외</td></tr><tr><td class="tx">프로그램·아이를 못 믿음</td><td>3</td><td class="tx sm">아이 좋음. 아이에 대한 믿음이 없고 아버지 허락 필요 · 나인스쿨 실패 경험. 아버지가 허락 없이 가입 불가, 야간 근무라 연락 안 됨 · 아버지가 못 시키게 하려고 동석, 듣고 생각은 바뀌었으나 시간 요청</td></tr><tr><td class="tx">그 밖(교육비 선납, 상담만인 줄)</td><td>2</td><td class="tx sm">아이 하겠다. 다음 달 교육비 80만원을 이미 내 환불 안 됨, 아버지 상의 · 다른 학원도 상담해 비교할 계획이던 집. 아버지도 상담만인 줄 앎(18개월 가계약 후 취소)</td></tr>
+</tbody></table></div>
+<ul style="margin-top:12px">
+<li>주분류가 아버지인 18건 중 14건은 사업부가 "어머니·아이 반응 좋음"이라고 적었습니다. 안준섭 대리와 정리한 "엄마·아이 好"가 숫자로도 맞습니다.</li>
+<li>아버지 22건 중 10건은 계약서·입학신청서·개통비까지 받은 상태에서 "아버지 설득 후 카드번호"로 넘어갔습니다.</li>
+<li>아버지가 상담 자리에 없었거나 연락이 안 됐다고 적힌 집이 많습니다. "오늘은 상담만 받아봐라"라고 하고 보낸 집도 있습니다. 아버지가 동석해 끝까지 들은 집(12/8)은 반대하러 왔다가 생각이 바뀌었다고 적혀 있습니다.</li>
+<li>아버지가 반대한 대상은 프로그램보다 <b>한 번에 내는 1년 결제</b>인 경우가 많습니다(8건). "남편이 한 번에 결제하는 방식은 아닌 것 같다"는 회신으로 최종 무산된 집도 있습니다.</li>
+</ul>
+
+<h2>2. 어머니 불안 — 아이 의사를 거듭 묻다 틀어짐</h2><div class="s">주분류 4건 + 아이 의사로 보류된 3건 = 7건</div>
+<ul>
+<li>어머니가 신청서를 쓰는 중에 아이에게 "너 정말 할 수 있어?"를 여러 번 묻다가 "아이들과 따로 얘기해 보겠다"로 바뀐 집이 있습니다(12/28).</li>
+<li>어머니가 "아이 뜻이 중요하다"며 결정을 아이에게 넘긴 뒤, 아이가 "학원 다니면서 생각하겠다"고 해 종료된 집(12/12)도 있습니다. 어머니는 "저는 아라온을 먼저 시작했으면 하는데"라고 회신했습니다.</li>
+<li>공통점: 처음엔 어머니·아이 모두 좋았고, 결제 직전에 아이 의사를 다시 확인하는 순간 멈췄습니다.</li>
+</ul>
+
+<h2>3. 카드를 안 씀·한도 부족 — 6건</h2>
+<ul>
+<li>신용카드가 없음 4건, 한도 부족 2건입니다. 체크카드 일시불을 쓰는 집, 아버지 카드 한 장으로 생활하는 집까지 넓히면 결제 수단이 걸린 집은 8건입니다.</li>
+<li>"다음 달 월급 나오면 한 달 결제하고 싶다", "1월에 무조건 시키겠다"처럼 하겠다는 의사는 있는데 결제 수단이 없는 경우입니다.</li>
+</ul>
+
+<h2>4. 안내받은 것과 달랐음 — 9건</h2><div class="s">광고·통화에서 생긴 기대와 방문 설명이 어긋난 경우</div>
+<ul>
+<li><b>노트 코칭·공부법 상담만 받는 줄</b> 4건: "인스타에 노트 코칭이 떠서 수업을 듣는 건지 몰랐다", "필기 점검과 코칭만 원했다".</li>
+<li><b>수업 형태</b> 2건: "화상 수업인지 몰랐다", "1:1 수업인 줄 알았다".</li>
+<li><b>통화 내용</b> 2건: "통화에서 1:1 화상·전과목 289,000원이라고 들었다(과장 광고 느낌)", "통화 때 들은 과목 수·금액과 달라 신뢰를 잃었다".</li>
+<li><b>방문 목적</b> 1건: "성향 테스트만 본다고 해서 허락했는데 가입 권유면 안 불렀다".</li>
+<li>분류 6번(1년 일시 결제 거부)에도 "이런 결제 방식이었으면 안 불렀다", "연 단위인 걸 알았으면 신청 안 했다"가 2건 있습니다. 합치면 "알았으면 안 불렀다"는 말이 나온 집이 4건입니다.</li>
+</ul>
+
+<h2>5~9. 그 밖의 사유</h2>
+<ul>
+<li><b>상담·비교만 하려던 집 6건</b>: "근처에 상담 있다고 해서 들른 것", "여러 곳 상담 받는 중", "겨울방학 정보를 얻으려고".</li>
+<li><b>1년 일시 결제 거부 6건</b>: 월 결제·한 달·두 달만 원함. 일시불만 쓰는 집은 금액이 커서 부담.</li>
+<li><b>시간·학원 정리 12건</b>: 학원 4~7곳, 방학 학원 이미 등록, 교육비 선납, 윈터스쿨 뒤 3월 시작.</li>
+<li><b>아이가 원하지 않음 4건</b>, <b>온라인·과거 실패 불신 2건</b>.</li>
+<li>코칭만 원하거나 세세한 1:1 관리를 원한 3건은 사업부가 쌤이다를 설명하거나 무료수업으로 돌렸습니다.</li>
+</ul>
+
+<h2>담당자별 결보</h2><div class="s">데일리 실적 「리드요약_원장」(12/1~12/27)의 웹마케팅 방문 134건. 결보 63건은 결보사유 목록과 방문일·학생 이름으로 맞췄음. 결보율 = 결보 ÷ 방문(계약·결보·당일취소)</div>
+<div class="t"><table>
+<thead><tr><th>담당</th><th>방문</th><th>계약</th><th>결보</th><th>취소</th><th class="a">결보율</th><th>결제권자</th><th>어머니 불안</th><th>카드</th><th>안내와 다름</th><th>상담만</th><th>1년 결제 거부</th><th>시간·학원</th><th>아이</th><th>불신</th></tr></thead><tbody>
+<tr><td>안준섭</td><td>39</td><td>20</td><td>16</td><td>3</td><td class="a">41%</td><td>3</td><td>1</td><td>1</td><td>3</td><td>1</td><td>3</td><td>3</td><td>1</td><td></td></tr><tr><td>김인태</td><td>19</td><td>8</td><td>10</td><td>1</td><td class="a">53%</td><td>2</td><td></td><td>2</td><td>2</td><td></td><td></td><td>1</td><td></td><td>2</td></tr><tr><td>서경윤</td><td>15</td><td>9</td><td>6</td><td>0</td><td class="a">40%</td><td>1</td><td></td><td></td><td></td><td>2</td><td></td><td>1</td><td></td><td></td></tr><tr class="h"><td>김민성</td><td>12</td><td>6</td><td>6</td><td>0</td><td class="a">50%</td><td>2</td><td></td><td></td><td>1</td><td>1</td><td>1</td><td></td><td>1</td><td></td></tr><tr><td>김원득</td><td>12</td><td>9</td><td>3</td><td>0</td><td class="a">25%</td><td></td><td>1</td><td></td><td>1</td><td></td><td></td><td>1</td><td></td><td></td></tr><tr class="h"><td>김성윤</td><td>9</td><td>2</td><td>7</td><td>0</td><td class="a">78%</td><td>3</td><td></td><td>1</td><td>1</td><td></td><td></td><td>2</td><td></td><td></td></tr><tr class="h"><td>김예원</td><td>9</td><td>1</td><td>7</td><td>1</td><td class="a">78%</td><td>3</td><td></td><td>1</td><td></td><td>1</td><td>1</td><td>1</td><td></td><td></td></tr><tr><td>박창건</td><td>6</td><td>2</td><td>3</td><td>1</td><td class="a">50%</td><td>2</td><td></td><td></td><td></td><td></td><td>1</td><td></td><td></td><td></td></tr><tr><td>김주환</td><td>6</td><td>4</td><td>2</td><td>0</td><td class="a">33%</td><td></td><td></td><td></td><td></td><td></td><td></td><td>1</td><td>1</td><td></td></tr><tr><td>우혜림</td><td>5</td><td>2</td><td>2</td><td>1</td><td class="a">40%</td><td>1</td><td></td><td></td><td></td><td></td><td></td><td>1</td><td></td><td></td></tr><tr><td>김우진</td><td>1</td><td>0</td><td>1</td><td>0</td><td class="a">100%</td><td></td><td>1</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>장윤호</td><td>1</td><td>1</td><td>0</td><td>0</td><td class="a">0%</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr class="sum"><td>합계</td><td>134</td><td>64</td><td>63</td><td>7</td><td class="a">47%</td><td>17</td><td>3</td><td>5</td><td>8</td><td>5</td><td>6</td><td>11</td><td>3</td><td>2</td></tr>
+</tbody></table></div>
+<ul style="margin-top:12px">
+<li>결보율은 김성윤·김예원 78%(9건 중 7건), 김민성 50%입니다. 같은 달 다른 담당자는 25~53%입니다(방문 1건뿐인 담당자 제외).</li>
+<li>안준섭은 방문 39건 중 결보 16건(41%)입니다. 결제권자·1년 결제 거부·안내와 다름·시간이 3건씩으로 한쪽에 몰리지 않습니다.</li>
+<li>김인태는 결보 10건 중 카드 2·안내와 다름 2·불신 2로 결제 수단과 신뢰 쪽이 상대적으로 많습니다. 1건은 결보 뒤 쌤이다 계약으로 바뀌었습니다.</li>
+<li>서경윤 결보 1건(12/6)은 결보사유 목록에 없어 분류하지 못했습니다.</li>
+</ul>
+
+<h2>세 사람과 같은 기간 비교</h2><div class="s">세 사람이 투입된 12/18~12/27만. 비율은 방문 대비</div>
+<div class="t"><table>
+<thead><tr><th></th><th>세 사람</th><th>다른 담당자</th></tr></thead><tbody>
+<tr><td>방문</td><td>30</td><td>38</td></tr><tr><td>결보</td><td>20 (67%)</td><td>17 (45%)</td></tr><tr><td>결제권자(아버지 등)</td><td>8 (방문의 27%)</td><td>4 (방문의 11%)</td></tr><tr><td>안내와 다름·상담만</td><td>4 (방문의 13%)</td><td>6 (방문의 16%)</td></tr><tr><td>시간·학원</td><td>3 (방문의 10%)</td><td>2 (방문의 5%)</td></tr><tr><td>카드·1년 결제 거부</td><td>4 (방문의 13%)</td><td>2 (방문의 5%)</td></tr><tr><td>어머니 불안·아이</td><td>1 (방문의 3%)</td><td>2 (방문의 5%)</td></tr>
+</tbody></table></div>
+<ul style="margin-top:12px">
+<li>같은 기간에도 세 사람은 방문의 67%가 결보, 다른 담당자는 45%입니다.</li>
+<li>가장 크게 벌어지는 사유는 <b>결제권자</b>입니다. 방문 대비 27%와 11%입니다. 다만 건수가 작아(8건과 4건) 우연일 가능성을 배제할 수 없습니다(피셔 검정 p=0.11).</li>
+<li>"안내와 다름·상담만"은 세 사람 13%, 다른 담당자 16%로 오히려 다른 담당자 쪽이 조금 높습니다. 세 사람의 통화 안내가 특히 어긋났다는 근거는 없습니다.</li>
+<li>세 사람의 결제권자 결보 8건은 아버지 7건, 어머니 1건입니다. 아버지 7건 중 6건은 계약서·신청서·개통비까지 받았거나 "아버지 카드"만 남은 상태였습니다. 방문을 잡을 때 결제권자를 확인하지 못한 집이 많았던 것으로 보입니다.</li>
+</ul>
+
+<h2>보이는 것과 정해야 할 것</h2>
+<div class="box"><b>방문 전에 줄일 수 있는 결보</b>"안내와 달랐음"·"상담만" 15건(21%)은 사업부가 가기 전, 광고와 통화에서 생긴 것입니다. 노트 콘텐츠로 들어온 집이 "노트 코칭만"으로 알고 오는 경우가 있어, 소재와 콜 오프닝·방문장 안내 문구를 맞추면 줄일 수 있는 영역입니다.</div>
+<div class="box"><b>결제권자를 방문 전에 확인</b>아버지 22건 대부분이 결제권자가 자리에 없거나 상담만인 줄 안 경우입니다. 방문을 잡을 때 "결제는 누가 하시는지, 그분도 같이 들으실 수 있는지"를 묻는 것이 방법이 될 수 있습니다.</div>
+<div class="box"><b>판단이 필요한 것</b>① 통화에서 1년 과정·한 번에 결제를 미리 알릴지 — 알리면 방문은 줄고, 안 알리면 "알았으면 안 불렀다"가 나옵니다(4건). ② 카드가 없거나 한도가 부족한 집(6~8건)과 월 결제·두 달만 원하는 집에 다른 결제 방식을 둘지. 둘 다 정책 결정이라 이 보고서에서는 정하지 않았습니다.</div>
+
+<h2>결보 70건 전체</h2><div class="s">학생 이름·연락처는 뺌. 담당은 리드요약_원장 기준, 12/28은 원장 미반영이라 빈칸</div>
+<div class="t"><table class="ap">
+<thead><tr><th>배정일</th><th>학년</th><th>지역</th><th>사업부</th><th>담당</th><th style="text-align:left">분류</th><th style="text-align:left">요약</th></tr></thead><tbody>
+<tr><td>12/2</td><td>고1</td><td>경기 안산시</td><td>김민섭</td><td>안준섭</td><td class="tx">1 아버지(결제권자)가 막음</td><td class="tx">엄마·아이 만족, 계약서·개통비. 어머니 소득이 없어 아버지가 결제해야 함</td></tr><tr><td>12/2</td><td>초4</td><td>대구 달성군</td><td>장형열</td><td>박창건</td><td class="tx">1 아버지(결제권자)가 막음</td><td class="tx">엄마·아이 좋음. 한 번에 결제는 아버지 동의 필요, 아버지 연락 안 됨</td></tr><tr><td>12/3</td><td>초5</td><td>경기 오산시</td><td>이용주</td><td>서경윤</td><td class="tx">– 기타</td><td class="tx">어머니 시간이 1시간뿐, 아이 설득에 시간 소요. 가족 일정으로 급히 종료 후 연락 두절</td></tr><tr><td>12/4</td><td>초6</td><td>충북 청주시</td><td>조건국</td><td>안준섭</td><td class="tx">8 아이가 원하지 않음</td><td class="tx">아이가 스케줄이 너무 힘들 것 같다고 함</td></tr><tr><td>12/5</td><td>중1</td><td>서울 관악구</td><td>서승호</td><td>박창건</td><td class="tx">6 1년 일시 결제 자체를 거부</td><td class="tx">밀크T·엘리하이·나인스쿨 실패. 연 단위 결제라는 걸 알았으면 신청 안 했을 것</td></tr><tr><td>12/7</td><td>초6</td><td>경남 거제시</td><td>윤경원</td><td>김인태</td><td class="tx">9 온라인·과거 실패 불신</td><td class="tx">고민거리 거의 없음, 필기·오답은 좋으나 수업 진행 신뢰 없음</td></tr><tr><td>12/7</td><td>초5</td><td>제주특별자치도 서귀포시</td><td>유두진</td><td>안준섭</td><td class="tx">6 1년 일시 결제 자체를 거부</td><td class="tx">국제학교, 한 달 과정만 원함</td></tr><tr><td>12/8</td><td>초3</td><td>전북특별자치도 전주시</td><td>서경윤</td><td>서경윤</td><td class="tx">1 아버지(결제권자)가 막음</td><td class="tx">아버지가 못 시키게 하려고 동석, 듣고 생각은 바뀌었으나 시간 요청</td></tr><tr><td>12/9</td><td>초4</td><td>부산 해운대구</td><td>장형열</td><td>안준섭</td><td class="tx">7 시간·학원 정리·시작 시기</td><td class="tx">기존 사교육과 시간이 안 맞아 정리 여부를 못 정함</td></tr><tr><td>12/9</td><td>초6</td><td>대전 유성구</td><td>조건국</td><td>안준섭</td><td class="tx">1 아버지(결제권자)가 막음</td><td class="tx">계약 단계에서 결제 권한이 아버지에게 있어 보류</td></tr><tr><td>12/9</td><td>초6</td><td>인천 미추홀구</td><td>송영주</td><td>서경윤</td><td class="tx">5 상담·비교만 하려던 집</td><td class="tx">다른 학원도 상담해 비교할 계획이던 집. 아버지도 상담만인 줄 앎(18개월 가계약 후 취소)</td></tr><tr><td>12/9</td><td>초6</td><td>서울 강남구</td><td>김기민</td><td>안준섭</td><td class="tx">7 시간·학원 정리·시작 시기</td><td class="tx">방학 학원 이미 등록, 3월부터. 중1 대비로 미리 알아보려던 상담</td></tr><tr><td>12/10</td><td>중1</td><td>서울 강동구</td><td>김기민</td><td>우혜림</td><td class="tx">7 시간·학원 정리·시작 시기</td><td class="tx">귀가 10시 넘어 화상 어려움. 과학학원 설명회 잡아 비교 예정</td></tr><tr><td>12/10</td><td>초5</td><td>경북 포항시</td><td>정원호</td><td>서경윤</td><td class="tx">7 시간·학원 정리·시작 시기</td><td class="tx">학원 7개, 당장 정리 불가. 1년 과정이면 안 한다, 아버지 반대 언급</td></tr><tr><td>12/10</td><td>초4</td><td>경기 고양시</td><td>유두진</td><td>김인태</td><td class="tx">1 아버지(결제권자)가 막음</td><td class="tx">계약서까지 썼는데 카드 결제 직전 아버지(3교대) 상의 원함</td></tr><tr><td>12/11</td><td>초6</td><td>서울 양천구</td><td>김기민</td><td>김인태</td><td class="tx">7 시간·학원 정리·시작 시기</td><td class="tx">예체능 일정이 많아 방학 때 정리 후 시작 생각</td></tr><tr><td>12/11</td><td>고1</td><td>부산 강서구</td><td>장형열</td><td>김인태</td><td class="tx">9 온라인·과거 실패 불신</td><td class="tx">어머니가 아이를 못 믿음. 첫째 때 1년 결제로 돈을 날린 경험</td></tr><tr><td>12/12</td><td>중2</td><td>경기 파주시</td><td>김인태</td><td>안준섭</td><td class="tx">6 1년 일시 결제 자체를 거부</td><td class="tx">부모가 직접 계획을 짜 줌. 1년 과정 부담, 당일 결정 어려움</td></tr><tr><td>12/12</td><td>중1</td><td>서울 송파구</td><td>김주환</td><td>안준섭</td><td class="tx">2 어머니 불안 — 아이 의사를 거듭 묻다 틀어짐</td><td class="tx">어머니는 시키고 싶어 함. 아이가 시간을 달라고 해 어머니가 아이 뜻 존중 → 학원 먼저</td></tr><tr><td>12/12</td><td>중1</td><td>서울 용산구</td><td>김기민</td><td>안준섭</td><td class="tx">4 안내받은 것과 달랐음</td><td class="tx">온라인 인식 나쁨. 공부 방법 상담해 주는 곳으로 알고 옴</td></tr><tr><td>12/14</td><td>중1</td><td>경남 김해시</td><td>윤경원</td><td>김인태</td><td class="tx">4 안내받은 것과 달랐음</td><td class="tx">통화에서 1:1 화상·전과목 289,000원이라고 들었다며 과장 광고 느낌</td></tr><tr><td>12/15</td><td>초3</td><td>충남 천안시</td><td>서경윤</td><td>김인태</td><td class="tx">3 카드를 안 씀·한도 부족</td><td class="tx">한부모, 카드 한도·금전 문제로 1월에 하겠다고 함</td></tr><tr><td>12/16</td><td>초6</td><td>경기 하남시</td><td>김민섭</td><td>안준섭</td><td class="tx">6 1년 일시 결제 자체를 거부</td><td class="tx">어머니 긍정. 할부 안 쓰고 일시불만 써서 한 번에 내는 금액이 부담. 이후 최종 불가</td></tr><tr><td>12/17</td><td>초4</td><td>서울 서초구</td><td>이용주</td><td>김원득</td><td class="tx">2 어머니 불안 — 아이 의사를 거듭 묻다 틀어짐</td><td class="tx">어머니 매우 긍정. 아이가 할 게 많다고 느껴 구몬 대체가 아니면 안 할 듯, 아이 설득 시간 필요</td></tr><tr><td>12/17</td><td>중1</td><td>경기 남양주시</td><td>서승호</td><td>안준섭</td><td class="tx">7 시간·학원 정리·시작 시기</td><td class="tx">어머니가 학원을 줄일 생각이 없어 주 1회 40분밖에 시간이 없음</td></tr><tr><td>12/18</td><td>초6</td><td>경기 부천시</td><td>김인태</td><td>안준섭</td><td class="tx">1 아버지(결제권자)가 막음</td><td class="tx">남편 카드. 상담 중 전화로 부부 싸움</td></tr><tr><td>12/18</td><td>초5</td><td>경기 남양주시</td><td>박창건</td><td>박창건</td><td class="tx">1 아버지(결제권자)가 막음</td><td class="tx">아이 좋음, 신청서·개통비. 아버지 카드인데 연락 안 됨 → 아버지가 무료체험 없으면 안 한다며 무산</td></tr><tr><td>12/18</td><td>고1</td><td>서울 중랑구</td><td>서승호</td><td>김주환</td><td class="tx">8 아이가 원하지 않음</td><td class="tx">고1, 아이 학습 의지가 거의 없음. 부모도 지쳐 있음</td></tr><tr><td>12/18</td><td>중2</td><td>충남 계룡시</td><td>서경윤</td><td>우혜림</td><td class="tx">1 아버지(결제권자)가 막음</td><td class="tx">군인 아파트, 아버지 카드 한 장으로 생활. 한 번에 결제에 불만, 아이 짜증</td></tr><tr><td>12/19</td><td>초5</td><td>서울 노원구</td><td>박은영</td><td>김성윤</td><td class="tx">4 안내받은 것과 달랐음</td><td class="tx">인스타 노트 코칭만 하는 줄 알았음. 학원 정리 어렵고 아이 셋이라 금액 부담</td></tr><tr><td>12/19</td><td>중3</td><td>충남 서산시</td><td>이용주</td><td>김예원</td><td class="tx">3 카드를 안 씀·한도 부족</td><td class="tx">신용카드를 안 써서 한 번에 결제하는 방식이 난감. 아이 반응도 미지근</td></tr><tr><td>12/19</td><td>초4</td><td>대구 수성구</td><td>서경윤</td><td>김예원</td><td class="tx">6 1년 일시 결제 자체를 거부</td><td class="tx">1년치 한 번에 결제 불가능. &quot;이런 방식이었으면 안 불렀다&quot;</td></tr><tr><td>12/19</td><td>초5</td><td>경남 진주시</td><td>윤경원</td><td>김원득</td><td class="tx">7 시간·학원 정리·시작 시기</td><td class="tx">다음 달부터 학원 시간·과정을 늘리기로 정해져 있어 소화 불가</td></tr><tr><td>12/19</td><td>중2</td><td>서울 강남구</td><td>박은영</td><td>김인태</td><td class="tx">4 안내받은 것과 달랐음</td><td class="tx">필기 점검·코칭만 원함, 라이브 수업 선생님 퀄리티에 실망(쌤이다 무료수업 제안)</td></tr><tr><td>12/19</td><td>중1</td><td>경기 화성시</td><td>김민섭</td><td>김주환</td><td class="tx">7 시간·학원 정리·시작 시기</td><td class="tx">이번 겨울엔 에듀플렉스 윈터스쿨, 3월부터 희망. 아이 마음이 바뀔 수 있어 보류(신청서 작성)</td></tr><tr><td>12/21</td><td>중1</td><td>부산 동래구</td><td>장형열</td><td>김성윤</td><td class="tx">7 시간·학원 정리·시작 시기</td><td class="tx">과고 준비로 학원이 너무 많아 정리가 관건. 이후 두 달만 해도 되냐고 문의</td></tr><tr><td>12/21</td><td>초6</td><td>경기 수원시</td><td>김현식</td><td>김예원</td><td class="tx">1 아버지(결제권자)가 막음</td><td class="tx">엄마·아이 좋음, 계약서 작성. 아버지 오시면 설득해 카드번호 주기로</td></tr><tr><td>12/21</td><td>중2</td><td>경기 시흥시</td><td>김민섭</td><td>김예원</td><td class="tx">8 아이가 원하지 않음</td><td class="tx">당일취소. 아이가 학원을 좋아해 병행하기로 했으나 부담된다고 함</td></tr><tr><td>12/21</td><td>중1</td><td>인천 서해구</td><td>김인태</td><td>김성윤</td><td class="tx">7 시간·학원 정리·시작 시기</td><td class="tx">아이 하겠다. 다음 달 교육비 80만원을 이미 내 환불 안 됨, 아버지 상의</td></tr><tr><td>12/21</td><td>중1</td><td>경기 평택시</td><td>박은영</td><td>안준섭</td><td class="tx">5 상담·비교만 하려던 집</td><td class="tx">두 아이 적극적. 어머니가 과외 등 여러 곳 비교·남편 상의, 당일 결정 단호히 거절</td></tr><tr><td>12/21</td><td>초4</td><td>부산 부산진구</td><td>장형열</td><td>서경윤</td><td class="tx">5 상담·비교만 하려던 집</td><td class="tx">겨울방학 정보를 얻으려고 잡은 상담. 여러 상담으로 아이 지침, 병행은 경제적으로 어려움</td></tr><tr><td>12/21</td><td>초6</td><td>경기 수원시</td><td>김민섭</td><td>김우진</td><td class="tx">2 어머니 불안 — 아이 의사를 거듭 묻다 틀어짐</td><td class="tx">어머니 매우 긍정. 아이가 새 프로그램에 부담, 어머니가 아이 의사를 우선해 보류</td></tr><tr><td>12/22</td><td>초4</td><td>충북 청주시</td><td>조건국</td><td>김예원</td><td class="tx">7 시간·학원 정리·시작 시기</td><td class="tx">시간표가 한 타임만 겨우 맞음. 스케줄 정리 필요</td></tr><tr><td>12/22</td><td>초4</td><td>부산 해운대구</td><td>장형열</td><td>김성윤</td><td class="tx">3 카드를 안 씀·한도 부족</td><td class="tx">엄마·아이 아주 좋음. 카드 한도가 안 나옴</td></tr><tr><td>12/22</td><td>중1</td><td>대구 수성구</td><td>윤경원</td><td>안준섭</td><td class="tx">3 카드를 안 씀·한도 부족</td><td class="tx">두 아이 하겠다고 함. 카드를 안 써서 현금 준비 시간 필요(계약서 작성)</td></tr><tr><td>12/22</td><td>중1</td><td>경기 고양시</td><td>유두진</td><td>김민성</td><td class="tx">1 아버지(결제권자)가 막음</td><td class="tx">아이 좋음. 아이에 대한 믿음이 없고 아버지 허락 필요</td></tr><tr><td>12/22</td><td>초4</td><td>서울 송파구</td><td>정원호</td><td>김원득</td><td class="tx">4 안내받은 것과 달랐음</td><td class="tx">화상 수업인 줄 모르고 들은 것과 너무 다르다며 거절. 코칭이 실시간 화상인 줄 앎</td></tr><tr><td>12/22</td><td>중1</td><td>대전 유성구</td><td>서경윤</td><td>김인태</td><td class="tx">1 아버지(결제권자)가 막음</td><td class="tx">나인스쿨 실패 경험. 아버지가 허락 없이 가입 불가, 야간 근무라 연락 안 됨</td></tr><tr><td>12/23</td><td>초5</td><td>서울 마포구</td><td>박창건</td><td>김성윤</td><td class="tx">1 아버지(결제권자)가 막음</td><td class="tx">두 아이 모두 하겠다고 함. 무료체험 요청, 아버지 카드라 &quot;오늘은 상담만&quot;</td></tr><tr><td>12/23</td><td>중2</td><td>경기 양주시</td><td>박창건</td><td>김민성</td><td class="tx">5 상담·비교만 하려던 집</td><td class="tx">등록 목적이 아니라 여러 곳 상담 중. ADHD로 세세한 관리 원함(쌤이다도 설명)</td></tr><tr><td>12/23</td><td>중1</td><td>서울 용산구</td><td>서승호</td><td>김예원</td><td class="tx">1 아버지(결제권자)가 막음</td><td class="tx">아버지·아이 긍정. 최종 결정권은 어머니라 저녁에 상의 후 연락</td></tr><tr><td>12/23</td><td>초6</td><td>충남 천안시</td><td>서경윤</td><td>김민성</td><td class="tx">6 1년 일시 결제 자체를 거부</td><td class="tx">과목까지 정했는데 한 번에 결제하는 데서 어머니가 꺾임</td></tr><tr><td>12/23</td><td>초6</td><td>인천 영종구</td><td>송영주</td><td>김성윤</td><td class="tx">1 아버지(결제권자)가 막음</td><td class="tx">엄마·아이 좋음, 18개월 신청서 사인. 들어온 아버지가 반대, 카드번호 안 옴</td></tr><tr><td>12/23</td><td>중2</td><td>서울 서초구</td><td>박은영</td><td>김민성</td><td class="tx">4 안내받은 것과 달랐음</td><td class="tx">수업 말고 코칭만, 두 달만 원함. 학원 옮길 예정(쌤이다 시강 제안)</td></tr><tr><td>12/23</td><td>중3</td><td>경기 화성시</td><td>김민섭</td><td>김민성</td><td class="tx">8 아이가 원하지 않음</td><td class="tx">상위권 아이가 자기 방식 고수, 필요 없다고 함. 어머니도 아이 의견 존중</td></tr><tr><td>12/24</td><td>초6</td><td>경기 남양주시</td><td>정원호</td><td>김예원</td><td class="tx">5 상담·비교만 하려던 집</td><td class="tx">근처에 상담이 있다고 해서 들른 것. 결정할 마음의 준비가 안 됨</td></tr><tr><td>12/24</td><td>중2</td><td>서울 양천구</td><td>박창건</td><td>김예원</td><td class="tx">1 아버지(결제권자)가 막음</td><td class="tx">엄마·아이 긍정(계약서·개통비). 이후 남편이 한 번에 결제하는 방식에 반대해 최종 무산</td></tr><tr><td>12/24</td><td>초4</td><td>충북 청주시</td><td>서경윤</td><td>안준섭</td><td class="tx">4 안내받은 것과 달랐음</td><td class="tx">성향 테스트만 본다고 해서 허락했는데 가입 권유라 불쾌. 1월 한 달 해외여행</td></tr><tr><td>12/26</td><td>중1</td><td>인천 영종구</td><td>송영주</td><td>김성윤</td><td class="tx">1 아버지(결제권자)가 막음</td><td class="tx">엄마·아이 좋음. 1년 결제 부담, 아버지 카드인데 아버지 연락 안 됨(계약서 작성 후 연락 두절)</td></tr><tr><td>12/26</td><td>중1</td><td>서울 양천구</td><td>정원호</td><td>안준섭</td><td class="tx">4 안내받은 것과 달랐음</td><td class="tx">통화 때 들은 내용(과목 수·금액)과 달라 신뢰를 잃었다며 화남. &quot;설명만이면 안 불렀다&quot;</td></tr><tr><td>12/26</td><td>중2</td><td>경기 수원시</td><td>김민섭</td><td>김민성</td><td class="tx">1 아버지(결제권자)가 막음</td><td class="tx">엄마·아이 긍정. 월 결제를 여러 번 요청, 아버지 동의 필요(개통비만 받음)</td></tr><tr><td>12/26</td><td>초6</td><td>서울 강서구</td><td>정원호</td><td>김인태</td><td class="tx">3 카드를 안 씀·한도 부족</td><td class="tx">엄마·아이 모두 하기로 함. 신용카드 없고 발급·일시불 불가</td></tr><tr><td>12/28</td><td>초6</td><td>서울 영등포구</td><td>박창건</td><td></td><td class="tx">2 어머니 불안 — 아이 의사를 거듭 묻다 틀어짐</td><td class="tx">두 아이 중 한 명만 하기로 하고 신청서 쓰던 중 어머니가 아이에게 의지를 거듭 확인하다 보류</td></tr><tr><td>12/28</td><td>중1</td><td>경기 양주시</td><td>정원호</td><td></td><td class="tx">5 상담·비교만 하려던 집</td><td class="tx">처음부터 진행할 마음 없음. 1년 과정이면 못 한다며 설명만 듣고 마무리</td></tr><tr><td>12/28</td><td>중1</td><td>부산 서구</td><td>전봉관</td><td></td><td class="tx">4 안내받은 것과 달랐음</td><td class="tx">다른 학원·과외를 막 시작함. 1:1 수업인 줄 알았고 당일 결정인 줄 몰랐음</td></tr><tr><td>12/28</td><td>중1</td><td>경기 남양주시</td><td>김인태</td><td></td><td class="tx">3 카드를 안 씀·한도 부족</td><td class="tx">엄마·아이 모두 좋음. 신용카드 없음(아버지도 카드 없음), 다음 달 월급 뒤 한 달 결제 희망</td></tr><tr><td>12/28</td><td>초6</td><td>경기 용인시</td><td>김민섭</td><td></td><td class="tx">7 시간·학원 정리·시작 시기</td><td class="tx">1년 과정 부담. 학원 4곳·캠프 일정으로 2월부터 가능</td></tr><tr><td>12/28</td><td>초6</td><td>경북 포항시</td><td>장형열</td><td></td><td class="tx">1 아버지(결제권자)가 막음</td><td class="tx">엄마·아이 매우 좋음. 아버지가 한 번에 결제하는 것을 강하게 반대</td></tr><tr><td>12/28</td><td>초5</td><td>서울 마포구</td><td>서승호</td><td></td><td class="tx">1 아버지(결제권자)가 막음</td><td class="tx">아버지는 적극적, 결정권자인 어머니가 보류. 사교육 시간 부족·경제 부담</td></tr><tr><td>12/28</td><td>초6</td><td>인천 서해구</td><td>박창건</td><td></td><td class="tx">1 아버지(결제권자)가 막음</td><td class="tx">아이 매우 좋음. 1월 학원비 이미 냄. 아버지가 1년 결제 부담으로 당일 결정 어려움(신청서 작성)</td></tr>
+</tbody></table></div>
+
+<h2>숫자 출처와 분류 방법</h2>
+<ul>
+<li><b>원본:</b> 어드민 결보사유관리 목록 (2026-12-29 내려받기). 상담지점 웹마케팅, 결과 결보 71건. 그중 1건은 쌤이다 계약 기록이라 뺐습니다.</li>
+<li><b>분류:</b> 결보사유와 특이사항을 모두 읽고, 결제를 멈추게 한 마지막 사유를 주분류로 하나 정했습니다. 사유가 겹치는 집은 아버지·1년 결제·아이 의사 등을 따로 표시해 세부 집계에 썼습니다.</li>
+<li><b>기간:</b> 배정일 기준. 12/2~6처럼 5일씩 나눴고, 마지막 칸은 12/27~28 이틀입니다.</li>
+<li><b>담당자:</b> 데일리 실적 「리드요약_원장」(12/1~12/27, 웹마케팅 방문 134건)과 방문일·학생 이름으로 맞췄습니다. 결보 목록 71건 중 63건이 맞고, 12/28 8건은 원장에 아직 없습니다. 김예원A·김민성B는 김예원·김민성으로 썼습니다.</li>
+</ul>
+
+<h2>아직 정해지지 않은 것</h2>
+<ul>
+<li>결보만 있는 목록이라, 같은 기간 계약된 집과 비교한 사유별 전환율은 알 수 없습니다.</li>
+<li>나중에 결과가 적힌 10건(특이사항)은 모두 최종 불가·연락 두절·연기입니다. 나머지 60건이 이후 계약됐는지는 원장과 대조해야 합니다.</li>
+<li>12/28 결보 8건의 담당 마케터는 원장이 반영되면 붙일 수 있습니다.</li>
+</ul>
+</div></body></html>
